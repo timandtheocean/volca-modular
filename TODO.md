@@ -1,0 +1,41 @@
+# volca modular
+
+- [x] create a bin firmware from the wav file.
+  - `python3 tools/volca_fw.py decode volcamodular_sys_0108.wav firmware/0108`
+  - `python3 tools/volca_fw.py encode firmware/0108 out.wav` (re-encode; round trip is bit-exact)
+  - format is documented in the docstring of `tools/volca_fw.py`
+  - MCU: STM32F4 (128 KiB flash / 64 KiB RAM, likely STM32F401xB)
+  - `boot.bin` = bootloader @ 0x08000000 (32 KiB, ~8.5 KiB used) - also re-flashed by every update!
+  - `app.bin` = application @ 0x08010000 (64 KiB), starts with `KORG1C` header, no vector table
+  - 0x08008000-0x0800FFFF is not part of the update (probably user data / calibration)
+- [ ] decompile  and recompile the firmware
+  - Ghidra 12.2 installed in `~/opt/ghidra_12.2_PUBLIC` (GUI: `~/opt/ghidra_12.2_PUBLIC/ghidraRun`)
+  - `tools/ghidra/analyze.sh 0108` -> project `ghidra_project/volca_modular.gpr` + `firmware/0108/decompiled.c`
+  - 371 functions (59 bootloader, 312 app). Bootloader vector table points straight into the app
+    (IRQ handlers at 0x0801xxxx, shared table at 0x0801a7ac) -> keep app addresses fixed, patch in place.
+  - TODO: identify app entry / app header fields, MIDI RX parser, CC handling, sequencer
+  - SVD register names applied (`tools/svd/`, `tools/ghidra/ApplySymbols.java`). Findings in `NOTES.md`.
+- [x] add midi channel select
+  - already in stock 1.08: hold MEMORY at power-on, pick channel, REC saves (only after the unit has received MIDI once)
+  - power-on: FUNC = global settings, REC = version, MEMORY = MIDI ch, MEMORY+PLAY = firmware update
+- [x] add sequencer midi out
+  - patch `patches/seq_midi_out.c`, build: `python3 tools/patch.py seq_midi_out` -> `build/*.wav`
+  - status: confirmed working on hardware (`build/all/volcamodular_0108_mod.wav` / `build/seq_midi_out/volcamodular_0108_seq_midi_out.wav`)
+- [ ] fix the issue that CC's are locking the controlls, so when you add patchcables with cv they are fight each other
+  - cause: knob and incoming CC 40-49 both write the same PWM control voltage (CV is summed after it in analog)
+  - patch `patches/cc_takeover.c`: soft takeover + knob hold (500 ms); host test `patches/test/test_cc_takeover.c`
+  - status: built + simulated, NOT yet tested on hardware
+- [x] try to make a new sequencer mode that is engade when you select both "bounch" and "stoch."  this mode will be like "bounch" and "stoch" combined and holding [FUNC] and dialing LPG2 cuttoff we can set the random octave changes. If the cuttoff is fully open we have full range random octave switches.
+  - patch `patches/bounce_stoch.c`, build: `python3 tools/patch.py bounce_stoch` (or combined `build/all/volcamodular_0108_mod.wav`)
+  - host test `patches/test/test_bounce_stoch.c` (36k+ notes & 2k+ steps simulated)
+  - status: confirmed working on hardware!
+- [ ] pattern-chain recording (record live/motion/step directly across chained patterns, e.g. 4 patterns = 64 steps, plus chain clear & chain save)
+  - patch `patches/chain_rec.c`, build: `python3 tools/patch.py chain_rec` (included in `build/all/volcamodular_0108_mod.wav`)
+  - host test `patches/test/test_chain_rec.c`
+  - status: built + simulated, NOT yet tested on hardware
+- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Normal; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT` + hold-step p-locks, automatic Catch Mode so sound never jumps)
+  - patch `patches/custom_seq.c`, build: `python3 tools/patch.py custom_seq` (included in `build/all/volcamodular_0108_mod.wav`)
+  - host test `patches/test/test_custom_seq.c` (all 16 modes, UI cycle, hold-step p-locks, Catch Mode)
+  - user manual: `USER_MANUAL.md`
+  - status: built + simulated, NOT yet tested on hardware
+

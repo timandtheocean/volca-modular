@@ -1,0 +1,426 @@
+1
+2
+4
+3
+— 3 —
+1 (Power) button
+Press this button to turn the volca modular on. To turn the
+volca modular off, hold this button for approximately one second.
+Auto power-off
+The power-off function will automatically turn the volca modular off
+after roughly four hours have passed with no sound being produced.
+The auto power-off function can be disabled using the global
+parameters. (See "Specifying global parameter settings".)
+DC 9V Jack
+Connect the plug end of the optional AC adapter to this jack.
+Only use the specified AC adapter. Using any AC adapter other than
+the specified model could damage the volca modular.
+CLOCK
+The CLOCK knob controls the speed of the onboard sequencer.
+Main Specifications
+ Keyboard: Multi-touch controller  Sound generators: 2VCO(triangle), 2EG, 2LPG, digital effect
+ Connectors: (Headphone) jack (ø3.5mm stereo mini-phone jack), SYNC IN jack (ø3.5mm monaural mini-phone jack, 20V maximum input level), SYNC
+OUT jack (ø3.5mm monaural mini-phone jack, 5V output level), CV IN jack (ø3.5mm TRS mini-phone jack)
+ Power supply: AA/LR6 alkaline battery x6 or AA nickel-metal hydride battery x6, DC 9V AC adapter ( )  Battery life: Approximately 5 hours
+(when using alkaline batteries)  Current consumption: 300mA
+ Dimensions (WxDxH): 193 x 115 x 39 mm / 7.60" x 4.53" x 1.54"
+ Weight: 360g/12.70oz. (excluding batteries)
+ Included items: Sync Cable x1, Patching Pin Cable (1set), Owner´s Manual, Module Reference
+ Accessories (separately sold): AC adapter (DC 9V )
+* Specifications and appearance are subject to change without notice for improvement.
+En Owner’s Manual
+Introduction
+Thank you for purchasing the Korg volca modular MICRO MODULAR SYNTHESIZER.
+This unit is an extremely compact analog modular synthesizer inspired by the “west coast” synthesis approach, paired with an elaborate sequencer that
+provides rich tuning features, suitable for both tonal and atonal musical styles.
+The modules provided include an complex sound source, two distinct function generators, two low pass gates, a random signal generator with sample and
+hold capability, some mixing and scaling utilities, and a spatial effect.
+2Modular
+These are individual sound and control modules that can be
+combined using pin cables. See the Modules section for details
+about each module.
+3
+CV–IN jack
+This jack allows you to connect two external control voltage
+sources to the volca modular. The left channel (tip) of the input is
+clipped to +/-5V and scaled down to +/-3.3V, whereas the right
+channel (ring) of the input expects a 1V/octave signal (0–+6V) and
+converts it to the volca modular’s internal pitch offset voltage control
+signal. Connecting a 3.5mm mono patch cable to this jack will result in
+the same signal being applied to the CV and Pitch Offset inputs.
+IN–SYNC–OUT (SYNC IN, SYNC OUT) jacks
+These jacks allow you to synchronize your volca modular to Korg volca,
+monotribe or other equipment—including an analog sequencer or a DAW.
+The polarity of the SYNC jacks can be set using the global parameters.
+• SYNC OUT: a 5 V pulse of 15 ms is sent at the beginning of each step.
+• SYNC IN: If this jack is connected, the internal step-clock will be
+ignored, and the volca modular sequencer will advance according to the
+pulses received here.
+(Headphone) jack
+Connecting your headphones to this 3.5mm stereo mini jack will mute the
+volca modular’s internal speaker and allow you to create music in private.
+VOLUME
+This is the master volume knob; use this to set the output level of
+volca modular.
+4
+Step buttons 1 to 16
+These function as step buttons for the sequencer and the
+keyboard.
+ (PLAY) button
+Press this button to play the sequence. Playback always starts from the
+beginning of the sequence. The  (PLAY) button will be lit up during
+playback. Pressing this button again stops playback.
+Active step mode
+While holding down the FUNC button, press the  button (ACT. STEP) to
+enter active step mode (the  button will blink). Each step of the current
+sequence can be turned on/off. Steps that are turned off are disabled and
+will be skipped during playback and recording. The button for steps that
+have been turned on will light up. When you have finished specifying the
+settings, press the FUNC button to exit active step mode.
+ (REC) button
+The performances in step buttons 1 to 16 are recorded as a sequence.
+Press the  (REC) button while stopped to enter record-ready mode (the
+button will blink), and then press the  (PLAY) button to start recording
+(the button will light up). Pressing the  (REC) button during playback
+will begin recording from the point where the button was pressed.
+Pressing the  (REC) button while recording will stop recording.
+Step recording
+While holding down the FUNC button, press the  button (STEP REC.) to
+enter step recording mode. You can sequentially input the notes for each
+step of the sequence.
+The LEDs below the step buttons indicate the current step.
+Press step button 1 to 16 to specify the note. Removing your finger from
+the keyboard stops the input and continues to the next step. The
+following operations can be performed, except while playing the
+keyboard.
+ (PLAY) button: Pressing this button plays back the sequence being
+recorded, then continues to the next step.
+ (REC) button: Pressing this button deletes the current step being
+recorded, then continues to the next step.
+FUNC button: Pressing this button exits step recording mode.
+TIP To add a silence to your note sequence, press the  (REC) button
+once, and then enter the note for the next step.
+MEMORY button
+The volca modular is equipped with 16 memory locations that are used to
+save sequences. While holding down the MEMORY button, press a step
+button between 1 and 16 to load the saved sequence.
+CHAIN function
+This function links multiple saved sequences. While holding down the
+MEMORY button, press the step buttons between 1 and 16 (where
+sequences have been saved) to specify the range of sequences that you
+want to play. The sequences in that range will play back consecutively.
+For example, if you want to play back the sequences saved to buttons 1, 2
+and 3 together in order, hold down the MEMORY button and press buttons
+1 and 3.
+WRITE (saving)
+While holding down the FUNC button, press the MEMORY button to enter
+the save-ready condition (MEMORY button blinks). In this condition, press
+a step button between 1 and 16 to save the currently selected sequence as
+sequence data with the step button that was pressed.
+Returning all sequence data to the factory defaults
+1. While holding down the FUNC and MEMORY buttons, turn the
+volca modular on.
+The  (REC) and  (PLAY) buttons will blink.
+2. Press the  (REC) button to restore the factory defaults and start
+volca modular. Press the  (PLAY) button to cancel the reset
+operation and simply start volca modular.
+Restoring the factory defaults will erase any saved sequence data.
+FUNC (function) button
+To access various volca modular functions, hold down the FUNC button
+and press the appropriate step button. The LED below the button will light
+to confirm your selection.
+FUNC+STEP 1 (SCALE) Enter scale selection mode. Scale selection
+mode allows you to select a base scale for the keyboard. By default, the
+volca modular’s keyboard is equally tempered. When a scale is selected,
+the keyboard will be remapped to only include the notes of that scale,
+with the tonic aligned to step 4. While in scale selection mode, tap the
+step corresponding to the desired scale (see table). To return to the equal
+tempered keyboard tap the currently selected scale one more time to
+deselect it. To exit scale selection mode, press the FUNC button again.
+STEP SCALE (intervals) STEP SCALE (intervals)
+3 Chromatic (1-1-1-1-1-1-1-1-1-1-1-1) 10 Lydian (2-2-2-1-2-2-1)
+4 Major (2-2-1-2-2-2-1) 11 Exitic1 (1-2-3-1-1-3-1)
+5 minor (2-1-2-2-1-2-2) 12 Exitic2 (2-2-2-2-2-2)
+6 Harmonic minor (2-1-2-2-1-2-2) 13 Japanese (1-4-2-1-4)
+7 Melodic minor (2-1-2-2-2-2-1) 14 minor Penta (3-2-2-3-2)
+8 Dorian (2-1-2-2-2-1-2) 15 Major Penta( 2-2-3-2-3)
+9 Phrugian (1-2-2-2-1-2-2) 16 Chromatic Reverse (1-1-1-1-1-1-1-1-1-1-1-1)
+FUNC+STEP 2 (TONIC) Enter the tonic selection mode. Tonic selection
+mode allows you to select the tonic for the currently selected scale, the
+note on which the scale will start. While in tonic selection mode, tap the
+step button corresponding to the desired tonic (see table). To exit tonic
+selection mode, press the FUNC button again.
+STEP 1 2 3 4 5 6 7 8 9 10 11 12
+TONIC A A♯ / B B C C♯ / D♭ D D# / E E F F# / G G G# / A
+FUNC+STEP 3 (MICROTUNING EDIT) Enter microtuning edit mode.
+Microtuning edit mode allows you to tune up or down each note of the
+selected scale to create unusual variants. While in microtuning edit mode
+press and hold the note you want to tune, and a tone will be played for
+that note. While listening to the tone, use the MICROTUNE knob to tune it
+up or down to your liking (+/- 100 cent). To exit microtuning mode press
+the FUNC button again.
+FUNC+STEP 4 (MICROTUNING CLEAR) Clear all microtuning
+adjustments.
+FUNC+STEP 5 (OCTAVE DOWN) Lowers the pitch by one octave.
+FUNC+STEP 6 (OCTAVE UP) Raises the pitch by one octave.
+FUNC+STEP 7 (RANDOMIZE NOTE) Randomizes the notes of the
+sequence.
+FUNC+STEP 8 (RANDOMIZE ACT.STEP) Randomizes the active steps
+of the sequence.
+FUNC+STEP 9 (RANDOMIZE MICRO TUNING) Randomizes microtun-
+ing.
+FUNC+STEP 10 (GATE) Makes the gate signal length shorter.
+FUNC+STEP 11 (MODE BOUNCE) Enables/disables bounce sequencer
+mode. In bounce mode, the sequencer will replay the sequence backwards
+after playing the last active step.
+FUNC+STEP 12 (MODE STOCH.) Enables/disables stochastic sequencer
+mode. In stochastic mode, at each sequencer step the next step will be
+decided randomly among four choices: one
+forward, skip one forward, one backwards,
+or repeat same step. Each time stochastic
+mode is enabled a different probability will
+be assigned to each choice.
+FUNC+STEP 13 (MOTION ON/OFF) Turns motion sequencing on/off.
+This function records adjustments made to knobs while a sequence is
+being recorded. Once the sequence has made a full cycle from the step
+where an operation was performed, record is automatically deactivated.
+TIP Motion sequencing will record adjustments to the knobs other than
+CLOCK, UTILITY and VOLUME.
+FUNC+STEP 14 (MOTION CLEAR) All recorded knob adjustments will
+be erased.
+FUNC+STEP 15 (CLEAR ACT.STEP) All active step selections will be
+erased.
+FUNC+STEP 16 (CLEAR ALL) All sequence data will be erased.
+?
+skip
+backward
+repeat
+forward
+— 4 —
+Specifying global parameter
+settings
+1. While holding down the FUNC button, turn on the volca modular.
+2. Press a step button to specify the setting for the global parameter.
+(Refer to table)
+3. When you have finished specifying the settings, press the  (REC)
+button. The settings will be saved, and the volca modular will be
+restarted. If you decide to cancel the settings, press the (PLAY)
+button.
+Step button Status
+Parameter LED lit up LED unlit
+1 Auto power-off function *Enabled Disabled
+2 Battery type selection Nickel-metal hydride *Alkaline
+3 Sync Out polarity Fall *Rise
+4 Sync In polarity Fall *Rise
+5 Tempo range settings Full (10–600) *Narrow (56–240)
+8 Sync input/output unit Once a step *Once every 2 steps
+*: Factory default setting
+Installing the batteries
+On the back panel, locate the battery compartment and slide off the
+cover. Insert the batteries—being sure to observe the correct polarity—
+and then replace the battery cover.
+Turn the volca modular off before replacing the batteries.
+Remove depleted batteries at once. Depleted batteries left in the
+battery compartment may leak over time, and may cause
+malfunctions. Also, remove the batteries if you will not be using the
+volca modular for an extended period of time.
+Do not mix partially used batteries with new ones, and do not mix
+batteries of differing types.
+* Batteries are not included, so please obtain them separately.
+Battery level indicator
+When the volca modular is turned on, the LEDs below the step buttons
+indicate the remaining amount of battery power. If all LEDs are lit up,
+the batteries are completely full. Fewer lit LEDs mean that the battery
+level is correspondingly lower.
+When using the AC adapter, the remaining battery level will not be
+indicated correctly.
+TIP Either alkaline or nickel-metal hydride batteries can be used. In
+order for the remaining battery level to be detected and indicated
+correctly, the type of batteries being used must be specified in the
+global parameters of the volca modular.
+TIP If the batteries are running low during usage of the volca modular,
+it warns you by blinking all LEDs below the step buttons simultane-
+ously. If the batteries run down completely, the volca modular
+automatically turns off.
+TIP It’s not possible to turn off the low battery warning; however, you
+will be able to continue using the volca modular until the batteries
+have run down completely.
+Getting Started
+volca modular is composed of multiple modules that can be freely
+connected to each other, allowing for a wide range of sonic possibilities
+beyond what is usually obtained via common fixed-path synthesizer
+architectures.
+Input / Output
+Each module has a unique set of inputs and outputs.
+Inputs are denoted by a thin outline, and outputs by a thick outline.
+Output
+Input
+Refer to the Modules section for detailed information about each module.
+Signals
+Connecting inputs and outputs will transmit signals between modules,
+which will in turn change the sound produced by volca modular. These
+signals are in fact variations of electrical voltage, and can be of several
+types: Audio, control, gates and triggers. Some of these modules have
+knobs which can be used to attenuate the control input signal.
+• Audio signals vary between -3.3V and +3.3V.
+TIP The protruding shape on the corners indicate audio signal outputs
+and inputs that can deal with them. However, signals are essentially
+interchangeable so feel free to experiment with unusual connections.
+• Control signals are used to modulate various parameters, they can
+either be unipolar (positive modulation), varying between 0V and +3.3V,
+or bipolar, varying between -3.3V and +3.3V (positive and negative
+modulation).
+• (Gates) are signals that quickly rise from 0V to +3.3V and hold
+that voltage for a certain duration before falling to 0V again. They are
+often used to indicate the duration of a note.
+• (Triggers) are signals that quickly rise from 0V to +3.3V, and
+quickly fall back to 0V. They are often used to denote punctual events,
+such as the resetting of an envelope generator.
+Connected
+By default modules are internally connected, so the volca modular will produce
+sound even when not connecting modules using the included pin cables.
+When connecting an input and an output with a pin cable, the default
+connection for that input will be ignored.
+Modules
+SOURCE
+Inputs: pitch, ratio, fold, mod
+Ouputs: modulator, carrier
+This module consists of a pair of triangle VCOs
+(voltage controlled oscillators), one called the
+carrier, and the other the modulator. The signal
+generated by the modulator is used to vary the
+frequency of the carrier, this process is called
+frequency modulation (FM). Frequency
+modulation allows users to create sounds with
+very rich harmonic content, and often with a
+metallic characteristic. The output signal is then passed through a wave
+folder circuit, controlled by the FOLD knob, which inverts the wave shape
+at certain thresholds in order to further increase the harmonic content.
+TIP Additionally, the oscillator’s overall tuning can be modified by holding
+the FUNC button and using the RATIO knob (+/- 50 cent).
+Since the source’s oscillators are made of discrete analog circuits their
+tuning will vary depending on environmental conditions such as heat.
+The tuning can be especially unstable just after powering up the device.
+FUNCTIONS
+This module consists of two distinct function
+generators (often called envelope generators).
+AHR generator (left)
+Inputs: gate, attack, release
+Outputs: positive, inverted, end trigger
+This is a three phase generator: attack, hold,
+and release. It generates a signal that rises
+according to the attack time at the start of a
+gate signal, holds until the end of the gate,
+then falls for the duration of the release time.
+When the release time is reached, a trigger is
+sent to the end trigger output.
+Rise-Fall generator (right)
+Inputs: trigger, shape, time
+Outputs: positive, inverted, end trigger
+This generator only has two phases, rise and fall. The shape determines
+the balance between the rise and fall time, whereas the time determines
+the overall length of the rise-fall cycle. When the cycle ends a trigger
+signal is sent to the end trigger output. By connecting the end trigger
+output to module’s own trigger input the Rise-Fall generator will start
+looping indefinitely, allowing it to be used as a continuous modulation
+source, similarly to an LFO.
+SEQUENCES
+Inputs: clock offset
+Outputs: fourth, third, half, gate, pitch
+This module is the interface to the internal
+sequencer.
+The pitch output is the pitch of the current
+step. A gate signal is sent to the gate output when a note should be
+played for the current step. A gate will also be sent to the other outputs
+according to a gate counter:
+• /4 (fourth) : once every four gate
+• /3 (third) : once every three gate
+• /2 (half) : once every two gate
+The clock offset input can be used to modify the sequencers tempo by
++/- 20BPM.
+WOGGLE
+Inputs: sample, trigger
+Outputs: stepped, smooth
+This module is a sample and hold circuit that defaults to
+sampling a pink noise source. A sample and hold circuit
+samples a voltage when triggered, and holds that voltage until triggered
+again. The sample input can be used to override the noise source and
+sample any signal. Everytime a trigger signal is received on the clock
+input, the value of the sample input is remembered and sent to the
+stepped output. The smooth output will look similar to the stepped
+output, but changes of value will glide smoothly instead of jumping
+immediately to the next sampled value.
+SPLIT
+Inputs: input 1, input 2
+Outputs: output 1-A, output 1-B, output 2-A, output 2-B
+This module duplicates an input to two different outputs, so that
+a signal can be split and connected to more than one output. Using this
+module backwards is also possible, in which case it becomes a passive
+signal mixer, combining two control or audio signals into one.
+DUAL LPG (Low Pass Gate)
+Inputs: signal, level
+Outputs: signal
+These are two individual low pass gate
+circuits, which consist of the combination of a
+low pass filter and voltage controlled
+amplifier. The level input determines both the
+gain of the input signal passed to the output,
+but also the frequencies that are let through. This means, a high level will
+give a loud and bright sound, whereas a low level will give a quiet and
+muffled sound. The maximum cutoff frequency of the low pass filter is
+determined by the CUTOFF knob.
+UTILITY
+Inputs: a, b, c
+Ouputs: a+bxc, a-bxc
+This module allows to combine and attenuate
+signals in various ways. “c” is used to attenuate input “b”, and the result
+is then added or subtracted from input “a”. All inputs can be either polar
+or bipolar, and both control and audio signals are supported. Additionally,
+when there are no connections to input “b” it defaults to 3.3V, in which
+case a fixed voltage offset can be applied to “a” by controlling the value
+of “c”.
+SPACE OUT
+Inputs: audio, amount
+Outputs: audio
+This module applies a digital spatial effect to the
+input audio signal and outputs the audio to the
+headphone jack, and the internal speaker. The
+output can be used to patch the resultant audio to
+another input.
+Start Patching!
+To begin, let’s listen to the SOURCE module isolated from the rest. First,
+remove all pin cables and power on volca modular. Make sure the volume
+is set at a reasonable level, and disable SPACE OUT by turning the
+AMOUNT knob all the way down.
+As indicated on the front panel, the SOURCE’s carrier audio output is
+internally connected to the audio input of the left unit of the DUAL LPG,
+which is in turn internally connected to SPACE OUT’s audio input. In order
+to hear the carrier’s output, the LPG needs to be “opened” by sending a
+control voltage signal to its level input. For this purpose let’s use the
+UTILITY module.
+Connect the “a+bxc” output to the left LPG level input, as illustrated
+below.
+Turn both the LPG’s CUTOFF knob and UTILITY’s “c” knob all the way up,
+and you should hear the SOURCE’s carrier audio signal. Set the MOD,
+RATIO, and FOLD knobs to various values and hear how the timbre
+changes.
+Next, let’s use the FUNCTIONS module to modulate the timbre of the
+SOURCE’s carrier signal.
+First, connect the trigger output of the Rise-Fall generator to its own
+trigger input so that it starts looping indefinitely. Then connect the
+Rise-Fall generator’s positive (+) output to the SOURCE’s mod input as
+shown below.
+Set the Rise-Fall generator knobs to various values and hear how the
+timbre is modulated at different speeds and following different curves.
+TIP If you can’t hear the timbre modulations clearly, try turning the
+SOURCE’s MOD knob counterclockwise to avoid clipping of the control
+signals.
+Now, let’s disconnect the left LPG’s level input and use the SEQUENCES’s
+gate output and the FUNCTIONS AHR-generator instead. As the panel
+indicates, both are internally connected by default so all we have to do is
+press the PLAY button to start the volca modular’s sequencer. Try setting
+the ATTACK and RELEASE knobs at various values and hear how the time
+contour and duration of the notes change.
+volca modular is about exploration and experimentation so feel free to
+connect modules in odd ways.
+

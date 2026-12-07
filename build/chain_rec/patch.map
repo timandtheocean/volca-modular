@@ -1,0 +1,101 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /home/timbos/temp/cc2tPcR5.o
+ .data          0x00000000        0x0 /home/timbos/temp/cc2tPcR5.o
+ .comment       0x00000000       0x27 /home/timbos/temp/cc2tPcR5.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/cc2tPcR5.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+PATCH            0x0801e0a0         0x00001f50         xr
+PRAM             0x2000e800         0x00000400         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /home/timbos/temp/cc2tPcR5.o
+
+.text           0x0801e0a0      0x47c
+ *(.text.*)
+ .text.cr_flush_cur_pat
+                0x0801e0a0       0x44 /home/timbos/temp/cc2tPcR5.o
+ .text.cr_allow_edit
+                0x0801e0e4        0x4 /home/timbos/temp/cc2tPcR5.o
+                0x0801e0e4                cr_allow_edit
+ .text.cr_toggle_rec
+                0x0801e0e8       0x50 /home/timbos/temp/cc2tPcR5.o
+                0x0801e0e8                cr_toggle_rec
+ .text.cr_stop_rec_flush
+                0x0801e138       0x1c /home/timbos/temp/cc2tPcR5.o
+                0x0801e138                cr_stop_rec_flush
+ .text.cr_seq_stop_flush
+                0x0801e154       0x20 /home/timbos/temp/cc2tPcR5.o
+                0x0801e154                cr_seq_stop_flush
+ .text.cr_play_load_pat
+                0x0801e174       0x24 /home/timbos/temp/cc2tPcR5.o
+                0x0801e174                cr_play_load_pat
+ .text.cr_pre_step
+                0x0801e198       0x24 /home/timbos/temp/cc2tPcR5.o
+                0x0801e198                cr_pre_step
+ .text.cr_chain_load_pat
+                0x0801e1bc       0xa0 /home/timbos/temp/cc2tPcR5.o
+                0x0801e1bc                cr_chain_load_pat
+ .text.cr_motion_step_end
+                0x0801e25c       0xa0 /home/timbos/temp/cc2tPcR5.o
+                0x0801e25c                cr_motion_step_end
+ .text.cr_step_rec_enter
+                0x0801e2fc       0x3c /home/timbos/temp/cc2tPcR5.o
+                0x0801e2fc                cr_step_rec_enter
+ .text.cr_step_rec_exit
+                0x0801e338       0x14 /home/timbos/temp/cc2tPcR5.o
+                0x0801e338                cr_step_rec_exit
+ .text.cr_step_rec_adv
+                0x0801e34c       0xd4 /home/timbos/temp/cc2tPcR5.o
+                0x0801e34c                cr_step_rec_adv
+ .text.cr_save_pat
+                0x0801e420       0x7c /home/timbos/temp/cc2tPcR5.o
+                0x0801e420                cr_save_pat
+ .text.cr_clear_all
+                0x0801e49c       0x80 /home/timbos/temp/cc2tPcR5.o
+                0x0801e49c                cr_clear_all
+ *(.text)
+ *(.rodata*)
+
+.glue_7         0x0801e51c        0x0
+ .glue_7        0x0801e51c        0x0 linker stubs
+
+.glue_7t        0x0801e51c        0x0
+ .glue_7t       0x0801e51c        0x0 linker stubs
+
+.vfp11_veneer   0x0801e51c        0x0
+ .vfp11_veneer  0x0801e51c        0x0 linker stubs
+
+.v4_bx          0x0801e51c        0x0
+ .v4_bx         0x0801e51c        0x0 linker stubs
+
+.iplt           0x0801e51c        0x0
+ .iplt          0x0801e51c        0x0 /home/timbos/temp/cc2tPcR5.o
+
+.rel.dyn        0x0801e51c        0x0
+ .rel.iplt      0x0801e51c        0x0 /home/timbos/temp/cc2tPcR5.o
+
+.bss            0x2000e800        0x4
+ *(.bss*)
+ .bss           0x2000e800        0x4 /home/timbos/temp/cc2tPcR5.o
+ *(COMMON)
+
+.data
+ *(.data*)
+
+.igot.plt       0x2000e804        0x0
+ .igot.plt      0x2000e804        0x0 /home/timbos/temp/cc2tPcR5.o
+
+/DISCARD/
+ *(.ARM.*)
+ *(.comment)
+                0x00000001                        ASSERT ((SIZEOF (.data) == 0x0), initialised data not supported in patches)
+OUTPUT(build/chain_rec/patch.elf elf32-littlearm)
+LOAD linker stubs

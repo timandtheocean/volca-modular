@@ -1,0 +1,57 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /home/timbos/temp/ccGVDxws.o
+ .data          0x00000000        0x0 /home/timbos/temp/ccGVDxws.o
+ .bss           0x00000000        0x0 /home/timbos/temp/ccGVDxws.o
+ .comment       0x00000000       0x27 /home/timbos/temp/ccGVDxws.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/ccGVDxws.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+PATCH            0x0801e0a0         0x00001f50         xr
+PRAM             0x2000e800         0x00000400         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+LOAD /home/timbos/temp/ccGVDxws.o
+
+.text           0x0801e0a0       0x90
+ *(.text.*)
+ .text.seq_note_on
+                0x0801e0a0       0x64 /home/timbos/temp/ccGVDxws.o
+                0x0801e0a0                seq_note_on
+ .text.seq_gate_release
+                0x0801e104       0x2c /home/timbos/temp/ccGVDxws.o
+                0x0801e104                seq_gate_release
+ *(.text)
+ *(.rodata*)
+
+.glue_7         0x0801e130        0x0
+ .glue_7        0x0801e130        0x0 linker stubs
+
+.glue_7t        0x0801e130        0x0
+ .glue_7t       0x0801e130        0x0 linker stubs
+
+.vfp11_veneer   0x0801e130        0x0
+ .vfp11_veneer  0x0801e130        0x0 linker stubs
+
+.v4_bx          0x0801e130        0x0
+ .v4_bx         0x0801e130        0x0 linker stubs
+
+.bss
+ *(.bss*)
+ *(COMMON)
+
+.data
+ *(.data*)
+
+/DISCARD/
+ *(.ARM.*)
+ *(.comment)
+                0x00000001                        ASSERT ((SIZEOF (.data) == 0x0), initialised data not supported in patches)
+OUTPUT(build/seq_midi_out/patch.elf elf32-littlearm)
+LOAD linker stubs

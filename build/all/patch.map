@@ -1,0 +1,248 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /home/timbos/temp/ccMAFcOT.o
+ .data          0x00000000        0x0 /home/timbos/temp/ccMAFcOT.o
+ .bss           0x00000000        0x0 /home/timbos/temp/ccMAFcOT.o
+ .comment       0x00000000       0x27 /home/timbos/temp/ccMAFcOT.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/ccMAFcOT.o
+ .text          0x00000000        0x0 /home/timbos/temp/ccwkguAv.o
+ .data          0x00000000        0x0 /home/timbos/temp/ccwkguAv.o
+ .comment       0x00000000       0x27 /home/timbos/temp/ccwkguAv.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/ccwkguAv.o
+ .text          0x00000000        0x0 /home/timbos/temp/ccVkD0Ob.o
+ .data          0x00000000        0x0 /home/timbos/temp/ccVkD0Ob.o
+ .comment       0x00000000       0x27 /home/timbos/temp/ccVkD0Ob.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/ccVkD0Ob.o
+ .text          0x00000000        0x0 /home/timbos/temp/ccZ5Ldco.o
+ .data          0x00000000        0x0 /home/timbos/temp/ccZ5Ldco.o
+ .comment       0x00000000       0x27 /home/timbos/temp/ccZ5Ldco.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/ccZ5Ldco.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+PATCH            0x0801e0a0         0x00001f50         xr
+PRAM             0x2000e800         0x00000400         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x0801e268                        cs_next_toggle_rec = cr_toggle_rec
+                0x0801e18c                        cs_next_knob_set_param = knob_set_param
+                0x0801e318                        cs_next_pre_step = cr_pre_step
+                0x0801e33c                        cs_next_load_pat = cr_chain_load_pat
+                0x0801e0a0                        cs_next_set_note = seq_note_on
+                0x0801e61c                        cs_next_clear_all = cr_clear_all
+LOAD /home/timbos/temp/ccMAFcOT.o
+LOAD /home/timbos/temp/ccwkguAv.o
+LOAD /home/timbos/temp/ccVkD0Ob.o
+LOAD /home/timbos/temp/ccZ5Ldco.o
+
+.text           0x0801e0a0     0x1ef2
+ *(.text.*)
+ .text.seq_note_on
+                0x0801e0a0       0x64 /home/timbos/temp/ccMAFcOT.o
+                0x0801e0a0                seq_note_on
+ .text.seq_gate_release
+                0x0801e104       0x2c /home/timbos/temp/ccMAFcOT.o
+                0x0801e104                seq_gate_release
+ .text.cc_set_param
+                0x0801e130       0x5c /home/timbos/temp/ccwkguAv.o
+                0x0801e130                cc_set_param
+ .text.knob_set_param
+                0x0801e18c       0x94 /home/timbos/temp/ccwkguAv.o
+                0x0801e18c                knob_set_param
+ .text.cr_flush_cur_pat
+                0x0801e220       0x44 /home/timbos/temp/ccVkD0Ob.o
+ .text.cr_allow_edit
+                0x0801e264        0x4 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e264                cr_allow_edit
+ .text.cr_toggle_rec
+                0x0801e268       0x50 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e268                cr_toggle_rec
+ .text.cr_stop_rec_flush
+                0x0801e2b8       0x1c /home/timbos/temp/ccVkD0Ob.o
+                0x0801e2b8                cr_stop_rec_flush
+ .text.cr_seq_stop_flush
+                0x0801e2d4       0x20 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e2d4                cr_seq_stop_flush
+ .text.cr_play_load_pat
+                0x0801e2f4       0x24 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e2f4                cr_play_load_pat
+ .text.cr_pre_step
+                0x0801e318       0x24 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e318                cr_pre_step
+ .text.cr_chain_load_pat
+                0x0801e33c       0xa0 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e33c                cr_chain_load_pat
+ .text.cr_motion_step_end
+                0x0801e3dc       0xa0 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e3dc                cr_motion_step_end
+ .text.cr_step_rec_enter
+                0x0801e47c       0x3c /home/timbos/temp/ccVkD0Ob.o
+                0x0801e47c                cr_step_rec_enter
+ .text.cr_step_rec_exit
+                0x0801e4b8       0x14 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e4b8                cr_step_rec_exit
+ .text.cr_step_rec_adv
+                0x0801e4cc       0xd4 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e4cc                cr_step_rec_adv
+ .text.cr_save_pat
+                0x0801e5a0       0x7c /home/timbos/temp/ccVkD0Ob.o
+                0x0801e5a0                cr_save_pat
+ .text.cr_clear_all
+                0x0801e61c       0x80 /home/timbos/temp/ccVkD0Ob.o
+                0x0801e61c                cr_clear_all
+ .text.cs_rnd   0x0801e69c        0x8 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_rnd8  0x0801e6a4       0x10 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_led   0x0801e6b4        0x8 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_led_mask
+                0x0801e6bc        0xc /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_midi_off
+                0x0801e6c8       0x24 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_gate_midi_off
+                0x0801e6ec       0x14 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_clamp
+                0x0801e700       0x12 /home/timbos/temp/ccZ5Ldco.o
+ *fill*         0x0801e712        0x2 
+ .text.cs_live_param
+                0x0801e714       0x14 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_active_mode
+                0x0801e728       0x2c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_scale_len
+                0x0801e754       0x24 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_find_in_list
+                0x0801e778       0x16 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_to_deg
+                0x0801e78e       0x12 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_from_deg
+                0x0801e7a0       0x3c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_note_to_deg
+                0x0801e7dc       0x10 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_wrap_deg
+                0x0801e7ec       0x14 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_oct_jump
+                0x0801e800       0x90 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_reflect_step
+                0x0801e890       0x44 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_gravity_mask
+                0x0801e8d4       0x44 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_reset_runtime
+                0x0801e918       0x2c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_flush_if_chained
+                0x0801e944       0x44 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_write_step_note
+                0x0801e988       0x2c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_catch_engage
+                0x0801e9b4       0x48 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_stop_preview
+                0x0801e9fc       0x20 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_preview_note
+                0x0801ea1c       0x48 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_show_bar
+                0x0801ea64       0x2c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_draw_ui_leds
+                0x0801ea90       0xa4 /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_exit  0x0801eb34       0x4c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_active_list
+                0x0801eb80       0x3c /home/timbos/temp/ccZ5Ldco.o
+ .text.cs_euclid_mask
+                0x0801ebbc       0x86 /home/timbos/temp/ccZ5Ldco.o
+ *fill*         0x0801ec42        0x2 
+ .text.cs_keep_stoch
+                0x0801ec44       0x20 /home/timbos/temp/ccZ5Ldco.o
+                0x0801ec44                cs_keep_stoch
+ .text.cs_keep_bounce
+                0x0801ec64       0x20 /home/timbos/temp/ccZ5Ldco.o
+                0x0801ec64                cs_keep_bounce
+ .text.cs_toggle_rec
+                0x0801ec84      0x10c /home/timbos/temp/ccZ5Ldco.o
+                0x0801ec84                cs_toggle_rec
+ .text.cs_on_func_press
+                0x0801ed90       0x1c /home/timbos/temp/ccZ5Ldco.o
+                0x0801ed90                cs_on_func_press
+ .text.cs_on_close_modals
+                0x0801edac       0x20 /home/timbos/temp/ccZ5Ldco.o
+                0x0801edac                cs_on_close_modals
+ .text.cs_on_func_step
+                0x0801edcc       0x18 /home/timbos/temp/ccZ5Ldco.o
+                0x0801edcc                cs_on_func_step
+ .text.cs_view_led_update
+                0x0801ede4       0x94 /home/timbos/temp/ccZ5Ldco.o
+                0x0801ede4                cs_view_led_update
+ .text.cs_on_step_tap
+                0x0801ee78       0xb0 /home/timbos/temp/ccZ5Ldco.o
+                0x0801ee78                cs_on_step_tap
+ .text.cs_knob_set_param
+                0x0801ef28      0x30c /home/timbos/temp/ccZ5Ldco.o
+                0x0801ef28                cs_knob_set_param
+ .text.cs_pre_step
+                0x0801f234       0x60 /home/timbos/temp/ccZ5Ldco.o
+                0x0801f234                cs_pre_step
+ .text.cs_chain_load_pat
+                0x0801f294       0x6c /home/timbos/temp/ccZ5Ldco.o
+                0x0801f294                cs_chain_load_pat
+ .text.cs_post_step
+                0x0801f300      0x5f8 /home/timbos/temp/ccZ5Ldco.o
+                0x0801f300                cs_post_step
+ .text.cs_play_step
+                0x0801f8f8      0x224 /home/timbos/temp/ccZ5Ldco.o
+                0x0801f8f8                cs_play_step
+ .text.cs_seq_note_on
+                0x0801fb1c      0x2dc /home/timbos/temp/ccZ5Ldco.o
+                0x0801fb1c                cs_seq_note_on
+ .text.cs_subtick
+                0x0801fdf8       0xb0 /home/timbos/temp/ccZ5Ldco.o
+                0x0801fdf8                cs_subtick
+ .text.cs_ms_tick
+                0x0801fea8       0x40 /home/timbos/temp/ccZ5Ldco.o
+                0x0801fea8                cs_ms_tick
+ .text.cs_clear_all
+                0x0801fee8       0x50 /home/timbos/temp/ccZ5Ldco.o
+                0x0801fee8                cs_clear_all
+ *(.text)
+ *(.rodata*)
+ .rodata        0x0801ff38       0x5a /home/timbos/temp/ccZ5Ldco.o
+
+.glue_7         0x0801ff94        0x0
+ .glue_7        0x0801ff94        0x0 linker stubs
+
+.glue_7t        0x0801ff94        0x0
+ .glue_7t       0x0801ff94        0x0 linker stubs
+
+.vfp11_veneer   0x0801ff94        0x0
+ .vfp11_veneer  0x0801ff94        0x0 linker stubs
+
+.v4_bx          0x0801ff94        0x0
+ .v4_bx         0x0801ff94        0x0 linker stubs
+
+.iplt           0x0801ff94        0x0
+ .iplt          0x0801ff94        0x0 /home/timbos/temp/ccwkguAv.o
+
+.rel.dyn        0x0801ff94        0x0
+ .rel.iplt      0x0801ff94        0x0 /home/timbos/temp/ccwkguAv.o
+
+.bss            0x2000e800       0xf0
+ *(.bss*)
+ .bss           0x2000e800       0xa0 /home/timbos/temp/ccwkguAv.o
+ .bss           0x2000e8a0        0x4 /home/timbos/temp/ccVkD0Ob.o
+ .bss           0x2000e8a4       0x4c /home/timbos/temp/ccZ5Ldco.o
+ *(COMMON)
+
+.data
+ *(.data*)
+
+.igot.plt       0x2000e8f0        0x0
+ .igot.plt      0x2000e8f0        0x0 /home/timbos/temp/ccwkguAv.o
+
+/DISCARD/
+ *(.ARM.*)
+ *(.comment)
+                0x00000001                        ASSERT ((SIZEOF (.data) == 0x0), initialised data not supported in patches)
+OUTPUT(build/all/patch.elf elf32-littlearm)
+LOAD linker stubs

@@ -1,0 +1,115 @@
+
+Discarded input sections
+
+ .text          0x00000000        0x0 /home/timbos/temp/cc4tJ6KD.o
+ .data          0x00000000        0x0 /home/timbos/temp/cc4tJ6KD.o
+ .comment       0x00000000       0x27 /home/timbos/temp/cc4tJ6KD.o
+ .ARM.attributes
+                0x00000000       0x34 /home/timbos/temp/cc4tJ6KD.o
+
+Memory Configuration
+
+Name             Origin             Length             Attributes
+PATCH            0x0801e0a0         0x00001f50         xr
+PRAM             0x2000e800         0x00000400         rw
+*default*        0x00000000         0xffffffff
+
+Linker script and memory map
+
+                0x0801346d                        se_next_toggle_rec = 0x801346d
+                0x080140d9                        se_next_knob_set_param = 0x80140d9
+                0x080115e5                        se_next_pre_step = 0x80115e5
+                0x08013769                        se_next_load_pat = 0x8013769
+                0x080013c9                        se_next_post_step = 0x80013c9
+                0x08012f69                        se_next_clear_all = 0x8012f69
+LOAD /home/timbos/temp/cc4tJ6KD.o
+
+.text           0x0801e0a0      0x7f0
+ *(.text.*)
+ .text.se_flush_if_chained
+                0x0801e0a0       0x44 /home/timbos/temp/cc4tJ6KD.o
+ .text.se_draw_step_leds
+                0x0801e0e4       0x88 /home/timbos/temp/cc4tJ6KD.o
+ .text.se_stop_preview
+                0x0801e16c       0x40 /home/timbos/temp/cc4tJ6KD.o
+ .text.se_preview_note
+                0x0801e1ac       0x5c /home/timbos/temp/cc4tJ6KD.o
+ .text.se_exit  0x0801e208       0x48 /home/timbos/temp/cc4tJ6KD.o
+ .text.se_toggle_rec
+                0x0801e250      0x114 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e250                se_toggle_rec
+ .text.se_on_func_press
+                0x0801e364       0x1c /home/timbos/temp/cc4tJ6KD.o
+                0x0801e364                se_on_func_press
+ .text.se_on_close_modals
+                0x0801e380       0x20 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e380                se_on_close_modals
+ .text.se_on_func_step
+                0x0801e3a0       0x18 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e3a0                se_on_func_step
+ .text.se_view_led_update
+                0x0801e3b8       0x74 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e3b8                se_view_led_update
+ .text.se_on_step_tap
+                0x0801e42c       0x60 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e42c                se_on_step_tap
+ .text.se_knob_set_param
+                0x0801e48c      0x1b8 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e48c                se_knob_set_param
+ .text.se_pre_step
+                0x0801e644       0x34 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e644                se_pre_step
+ .text.se_chain_load_pat
+                0x0801e678       0x60 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e678                se_chain_load_pat
+ .text.se_post_step
+                0x0801e6d8       0x78 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e6d8                se_post_step
+ .text.se_play_step
+                0x0801e750       0x9c /home/timbos/temp/cc4tJ6KD.o
+                0x0801e750                se_play_step
+ .text.se_ms_tick
+                0x0801e7ec       0x4c /home/timbos/temp/cc4tJ6KD.o
+                0x0801e7ec                se_ms_tick
+ .text.se_clear_all
+                0x0801e838       0x3c /home/timbos/temp/cc4tJ6KD.o
+                0x0801e838                se_clear_all
+ *(.text)
+ *(.rodata*)
+ .rodata        0x0801e874       0x1c /home/timbos/temp/cc4tJ6KD.o
+
+.glue_7         0x0801e890        0x0
+ .glue_7        0x0801e890        0x0 linker stubs
+
+.glue_7t        0x0801e890        0x0
+ .glue_7t       0x0801e890        0x0 linker stubs
+
+.vfp11_veneer   0x0801e890        0x0
+ .vfp11_veneer  0x0801e890        0x0 linker stubs
+
+.v4_bx          0x0801e890        0x0
+ .v4_bx         0x0801e890        0x0 linker stubs
+
+.iplt           0x0801e890        0x0
+ .iplt          0x0801e890        0x0 /home/timbos/temp/cc4tJ6KD.o
+
+.rel.dyn        0x0801e890        0x0
+ .rel.iplt      0x0801e890        0x0 /home/timbos/temp/cc4tJ6KD.o
+
+.bss            0x2000e800       0x14
+ *(.bss*)
+ .bss           0x2000e800       0x14 /home/timbos/temp/cc4tJ6KD.o
+ *(COMMON)
+
+.data
+ *(.data*)
+
+.igot.plt       0x2000e814        0x0
+ .igot.plt      0x2000e814        0x0 /home/timbos/temp/cc4tJ6KD.o
+
+/DISCARD/
+ *(.ARM.*)
+ *(.comment)
+                0x00000001                        ASSERT ((SIZEOF (.data) == 0x0), initialised data not supported in patches)
+OUTPUT(build/step_edit/patch.elf elf32-littlearm)
+LOAD linker stubs

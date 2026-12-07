@@ -1,0 +1,61 @@
+
+build/seq_midi_out/patch.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+0801e0a0 <seq_note_on>:
+ 801e0a0:	e92d 41f0 	stmdb	sp!, {r4, r5, r6, r7, r8, lr}
+ 801e0a4:	4f12      	ldr	r7, [pc, #72]	@ (801e0f0 <seq_note_on+0x50>)
+ 801e0a6:	f8df 8058 	ldr.w	r8, [pc, #88]	@ 801e100 <seq_note_on+0x60>
+ 801e0aa:	f897 209a 	ldrb.w	r2, [r7, #154]	@ 0x9a
+ 801e0ae:	2aff      	cmp	r2, #255	@ 0xff
+ 801e0b0:	b2d6      	uxtb	r6, r2
+ 801e0b2:	d104      	bne.n	801e0be <seq_note_on+0x1e>
+ 801e0b4:	46c4      	mov	ip, r8
+ 801e0b6:	2201      	movs	r2, #1
+ 801e0b8:	e8bd 41f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, lr}
+ 801e0bc:	4760      	bx	ip
+ 801e0be:	4c0d      	ldr	r4, [pc, #52]	@ (801e0f4 <seq_note_on+0x54>)
+ 801e0c0:	f894 5033 	ldrb.w	r5, [r4, #51]	@ 0x33
+ 801e0c4:	2200      	movs	r2, #0
+ 801e0c6:	f884 2033 	strb.w	r2, [r4, #51]	@ 0x33
+ 801e0ca:	b2ed      	uxtb	r5, r5
+ 801e0cc:	2201      	movs	r2, #1
+ 801e0ce:	47c0      	blx	r8
+ 801e0d0:	f884 5033 	strb.w	r5, [r4, #51]	@ 0x33
+ 801e0d4:	f897 309a 	ldrb.w	r3, [r7, #154]	@ 0x9a
+ 801e0d8:	429e      	cmp	r6, r3
+ 801e0da:	b2d8      	uxtb	r0, r3
+ 801e0dc:	d006      	beq.n	801e0ec <seq_note_on+0x4c>
+ 801e0de:	4b06      	ldr	r3, [pc, #24]	@ (801e0f8 <seq_note_on+0x58>)
+ 801e0e0:	4798      	blx	r3
+ 801e0e2:	4630      	mov	r0, r6
+ 801e0e4:	4b05      	ldr	r3, [pc, #20]	@ (801e0fc <seq_note_on+0x5c>)
+ 801e0e6:	e8bd 41f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, lr}
+ 801e0ea:	4718      	bx	r3
+ 801e0ec:	e8bd 81f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, pc}
+ 801e0f0:	2000d300 	.word	0x2000d300
+ 801e0f4:	2000d600 	.word	0x2000d600
+ 801e0f8:	08016861 	.word	0x08016861
+ 801e0fc:	08016881 	.word	0x08016881
+ 801e100:	080127f1 	.word	0x080127f1
+
+0801e104 <seq_gate_release>:
+ 801e104:	b510      	push	{r4, lr}
+ 801e106:	4c07      	ldr	r4, [pc, #28]	@ (801e124 <seq_gate_release+0x20>)
+ 801e108:	4b07      	ldr	r3, [pc, #28]	@ (801e128 <seq_gate_release+0x24>)
+ 801e10a:	4798      	blx	r3
+ 801e10c:	f894 309a 	ldrb.w	r3, [r4, #154]	@ 0x9a
+ 801e110:	2bff      	cmp	r3, #255	@ 0xff
+ 801e112:	b2d8      	uxtb	r0, r3
+ 801e114:	d004      	beq.n	801e120 <seq_gate_release+0x1c>
+ 801e116:	4b05      	ldr	r3, [pc, #20]	@ (801e12c <seq_gate_release+0x28>)
+ 801e118:	4798      	blx	r3
+ 801e11a:	23ff      	movs	r3, #255	@ 0xff
+ 801e11c:	f884 309a 	strb.w	r3, [r4, #154]	@ 0x9a
+ 801e120:	bd10      	pop	{r4, pc}
+ 801e122:	bf00      	nop
+ 801e124:	2000d300 	.word	0x2000d300
+ 801e128:	08011685 	.word	0x08011685
+ 801e12c:	08016881 	.word	0x08016881

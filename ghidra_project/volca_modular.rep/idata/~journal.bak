@@ -1,0 +1,3 @@
+IDEL:/flash.bin
+IADD:00000002:/flash.bin
+IDSET:/flash.bin:7f01188c9249534793945834

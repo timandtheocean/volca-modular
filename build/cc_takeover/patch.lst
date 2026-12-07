@@ -1,0 +1,107 @@
+
+build/cc_takeover/patch.elf:     file format elf32-littlearm
+
+
+Disassembly of section .text:
+
+0801e0a0 <cc_set_param>:
+ 801e0a0:	2809      	cmp	r0, #9
+ 801e0a2:	b470      	push	{r4, r5, r6}
+ 801e0a4:	d81f      	bhi.n	801e0e6 <cc_set_param+0x46>
+ 801e0a6:	4c12      	ldr	r4, [pc, #72]	@ (801e0f0 <cc_set_param+0x50>)
+ 801e0a8:	eb04 1300 	add.w	r3, r4, r0, lsl #4
+ 801e0ac:	0106      	lsls	r6, r0, #4
+ 801e0ae:	7add      	ldrb	r5, [r3, #11]
+ 801e0b0:	b94d      	cbnz	r5, 801e0c6 <cc_set_param+0x26>
+ 801e0b2:	7b1b      	ldrb	r3, [r3, #12]
+ 801e0b4:	b13b      	cbz	r3, 801e0c6 <cc_set_param+0x26>
+ 801e0b6:	4b0f      	ldr	r3, [pc, #60]	@ (801e0f4 <cc_set_param+0x54>)
+ 801e0b8:	59a5      	ldr	r5, [r4, r6]
+ 801e0ba:	f8d3 3f00 	ldr.w	r3, [r3, #3840]	@ 0xf00
+ 801e0be:	1b5b      	subs	r3, r3, r5
+ 801e0c0:	f5b3 6fa0 	cmp.w	r3, #1280	@ 0x500
+ 801e0c4:	d912      	bls.n	801e0ec <cc_set_param+0x4c>
+ 801e0c6:	19a5      	adds	r5, r4, r6
+ 801e0c8:	2301      	movs	r3, #1
+ 801e0ca:	72eb      	strb	r3, [r5, #11]
+ 801e0cc:	7b2b      	ldrb	r3, [r5, #12]
+ 801e0ce:	80a9      	strh	r1, [r5, #4]
+ 801e0d0:	b13b      	cbz	r3, 801e0e2 <cc_set_param+0x42>
+ 801e0d2:	88ed      	ldrh	r5, [r5, #6]
+ 801e0d4:	1a6d      	subs	r5, r5, r1
+ 801e0d6:	0feb      	lsrs	r3, r5, #31
+ 801e0d8:	2d00      	cmp	r5, #0
+ 801e0da:	bfd4      	ite	le
+ 801e0dc:	425b      	negle	r3, r3
+ 801e0de:	f1c3 0301 	rsbgt	r3, r3, #1
+ 801e0e2:	4434      	add	r4, r6
+ 801e0e4:	72a3      	strb	r3, [r4, #10]
+ 801e0e6:	bc70      	pop	{r4, r5, r6}
+ 801e0e8:	4b03      	ldr	r3, [pc, #12]	@ (801e0f8 <cc_set_param+0x58>)
+ 801e0ea:	4718      	bx	r3
+ 801e0ec:	bc70      	pop	{r4, r5, r6}
+ 801e0ee:	4770      	bx	lr
+ 801e0f0:	2000e800 	.word	0x2000e800
+ 801e0f4:	2000d000 	.word	0x2000d000
+ 801e0f8:	080140d9 	.word	0x080140d9
+
+0801e0fc <knob_set_param>:
+ 801e0fc:	2809      	cmp	r0, #9
+ 801e0fe:	b4f0      	push	{r4, r5, r6, r7}
+ 801e100:	d82f      	bhi.n	801e162 <knob_set_param+0x66>
+ 801e102:	4b20      	ldr	r3, [pc, #128]	@ (801e184 <knob_set_param+0x88>)
+ 801e104:	f8d3 6f00 	ldr.w	r6, [r3, #3840]	@ 0xf00
+ 801e108:	4b1f      	ldr	r3, [pc, #124]	@ (801e188 <knob_set_param+0x8c>)
+ 801e10a:	eb03 1400 	add.w	r4, r3, r0, lsl #4
+ 801e10e:	fa1f fc81 	uxth.w	ip, r1
+ 801e112:	7b25      	ldrb	r5, [r4, #12]
+ 801e114:	0107      	lsls	r7, r0, #4
+ 801e116:	bb3d      	cbnz	r5, 801e168 <knob_set_param+0x6c>
+ 801e118:	2501      	movs	r5, #1
+ 801e11a:	7325      	strb	r5, [r4, #12]
+ 801e11c:	f8a4 c008 	strh.w	ip, [r4, #8]
+ 801e120:	f46f 64a0 	mvn.w	r4, #1280	@ 0x500
+ 801e124:	4426      	add	r6, r4
+ 801e126:	51de      	str	r6, [r3, r7]
+ 801e128:	19dc      	adds	r4, r3, r7
+ 801e12a:	7ae5      	ldrb	r5, [r4, #11]
+ 801e12c:	f8a4 c006 	strh.w	ip, [r4, #6]
+ 801e130:	b1bd      	cbz	r5, 801e162 <knob_set_param+0x66>
+ 801e132:	88a5      	ldrh	r5, [r4, #4]
+ 801e134:	1b4d      	subs	r5, r1, r5
+ 801e136:	ea85 76e5 	eor.w	r6, r5, r5, asr #31
+ 801e13a:	eba6 76e5 	sub.w	r6, r6, r5, asr #31
+ 801e13e:	2e08      	cmp	r6, #8
+ 801e140:	dd0c      	ble.n	801e15c <knob_set_param+0x60>
+ 801e142:	f994 c00a 	ldrsb.w	ip, [r4, #10]
+ 801e146:	0fee      	lsrs	r6, r5, #31
+ 801e148:	2d00      	cmp	r5, #0
+ 801e14a:	bfd4      	ite	le
+ 801e14c:	4276      	negle	r6, r6
+ 801e14e:	f1c6 0601 	rsbgt	r6, r6, #1
+ 801e152:	f1bc 0f00 	cmp.w	ip, #0
+ 801e156:	d011      	beq.n	801e17c <knob_set_param+0x80>
+ 801e158:	45b4      	cmp	ip, r6
+ 801e15a:	d010      	beq.n	801e17e <knob_set_param+0x82>
+ 801e15c:	443b      	add	r3, r7
+ 801e15e:	2400      	movs	r4, #0
+ 801e160:	72dc      	strb	r4, [r3, #11]
+ 801e162:	bcf0      	pop	{r4, r5, r6, r7}
+ 801e164:	4b09      	ldr	r3, [pc, #36]	@ (801e18c <knob_set_param+0x90>)
+ 801e166:	4718      	bx	r3
+ 801e168:	8925      	ldrh	r5, [r4, #8]
+ 801e16a:	1b4d      	subs	r5, r1, r5
+ 801e16c:	2d00      	cmp	r5, #0
+ 801e16e:	bfb8      	it	lt
+ 801e170:	426d      	neglt	r5, r5
+ 801e172:	2d02      	cmp	r5, #2
+ 801e174:	ddd8      	ble.n	801e128 <knob_set_param+0x2c>
+ 801e176:	f8a4 c008 	strh.w	ip, [r4, #8]
+ 801e17a:	e7d4      	b.n	801e126 <knob_set_param+0x2a>
+ 801e17c:	72a6      	strb	r6, [r4, #10]
+ 801e17e:	bcf0      	pop	{r4, r5, r6, r7}
+ 801e180:	4770      	bx	lr
+ 801e182:	bf00      	nop
+ 801e184:	2000d000 	.word	0x2000d000
+ 801e188:	2000e800 	.word	0x2000e800
+ 801e18c:	080140d9 	.word	0x080140d9
