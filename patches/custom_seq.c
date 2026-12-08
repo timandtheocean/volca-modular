@@ -25,6 +25,9 @@
  *   +0x2F0..+0x2F3 : mode (0..15), mod1 (0..255), mod2 (0..255), flags
  */
 #include "fw.h"
+#ifdef WITH_LINK_SWARM
+#include "link_swarm.h"
+#endif
 
 #define CS_VIEW_CODE    0x26u
 #define CS_PREVIEW_MS   140u
@@ -35,6 +38,12 @@
 #define CS_UI_NORMAL    0u
 #define CS_UI_STEP_EDIT 1u
 #define CS_UI_MODE_PICK 2u
+#ifdef WITH_LINK_SWARM
+#define CS_UI_LINK      3u
+#define CS_CATCH_N      3u
+#else
+#define CS_CATCH_N      2u
+#endif
 
 enum {
     MODE_NORMAL   = 0,
@@ -122,10 +131,10 @@ static struct {
     uint8_t last_note;
     uint8_t last_note_idx;
     uint8_t shown_pat;
-    uint8_t catch_locked[2];
-    int8_t  catch_side[2];
+    uint8_t catch_locked[CS_CATCH_N];
+    int8_t  catch_side[CS_CATCH_N];
     uint16_t preview_ms;
-    uint16_t catch_target[2];
+    uint16_t catch_target[CS_CATCH_N];
     uint32_t loop_cnt;
     /* Cold arrays at the end (outside offset 0..31) */
     uint8_t ratch_hits[8];
@@ -333,7 +342,11 @@ static NOINLINE void cs_write_step_note(uint32_t s, uint8_t note)
 
 static NOINLINE void cs_catch_engage(int id, uint32_t knob_val)
 {
+#ifdef WITH_LINK_SWARM
+    int k = id - FW_PARAM_LPG1;
+#else
     int k = (id == FW_PARAM_SPACE);
+#endif
     if (!cs.catch_locked[k]) {
         cs.catch_target[k] = cs_live_param(id);
         cs.catch_locked[k] = 1;
@@ -370,6 +383,14 @@ static NOINLINE void cs_draw_ui_leds(void)
     fw_ui_led_view = CS_VIEW_CODE;
     cs.shown_pat   = fw_cur_pat;
 
+#ifdef WITH_LINK_SWARM
+    if (cs.ui_mode == CS_UI_LINK) {
+        ls_ui_draw_leds();
+        return;
+    }
+    cs_led(0, 0x26u, 0);
+#endif
+
     uint16_t solid = 0;
     uint32_t blink_bit;
     if (cs.ui_mode == CS_UI_STEP_EDIT) {
@@ -394,11 +415,23 @@ static NOINLINE void cs_exit(int pop_view)
     cs.ui_mode = cs.func_used = cs.came_from_func = cs.plock_leds = cs.mod_leds = 0;
     cs_stop_preview();
     cs_flush_if_chained();
+#ifdef WITH_LINK_SWARM
+    ls_ui_on_exit();
+#endif
     cs_led(2, 0x25u, 0);
     cs_led(2, 0x26u, 0);
     cs_led_mask(2, 0);
     if (pop_view) fw_view_pop((int)CS_VIEW_CODE);
 }
+
+#ifdef WITH_LINK_SWARM
+void cs_link_flush_pat(void)       { cs_flush_if_chained(); }
+void cs_link_reset_runtime(void)   { cs_reset_runtime(); }
+void cs_link_redraw_ui(void)       { if (cs.ui_mode == CS_UI_LINK && fw_ui_view == CS_VIEW_CODE) cs_draw_ui_leds(); }
+void cs_link_show_bar(uint32_t c)  { cs_show_bar(c); }
+void cs_link_output_note(int oct, int key, int send_midi, uint32_t r3) { cs_next_set_note(oct, key, send_midi, r3); }
+void cs_link_inject_turing(int deg) { cs.turing_reg[cs.turing_pos & 0x0Fu] = (int8_t)deg; cs.turing_init = 1; }
+#endif
 
 /* ---- 1. Stock BOUNCE + STOCH mutual-exclusion bypass ---- */
 
@@ -434,6 +467,12 @@ void cs_toggle_rec(void)
             cs_flush_if_chained();
             cs.ui_mode = CS_UI_MODE_PICK;
             fw_mem_btn(0, 1);
+#ifdef WITH_LINK_SWARM
+        } else if (cs.ui_mode == CS_UI_MODE_PICK) {
+            cs_flush_if_chained();
+            cs.ui_mode = CS_UI_LINK;
+            fw_mem_btn(0, 1);
+#endif
         } else {
             cs_exit(1);
             fw_mem_btn(0, 1);
@@ -464,6 +503,13 @@ void cs_toggle_rec(void)
         cs_draw_ui_leds();
         return;
     }
+
+#ifdef WITH_LINK_SWARM
+    if (cs.ui_mode == CS_UI_LINK) {
+        ls_ui_on_rec_press();
+        return;
+    }
+#endif
 
     cs_next_toggle_rec();
 }
@@ -538,6 +584,12 @@ void cs_on_step_tap(uint32_t mask)
         }
         return;
     }
+#ifdef WITH_LINK_SWARM
+    if (cs.ui_mode == CS_UI_LINK) {
+        ls_ui_on_step_tap(mask);
+        return;
+    }
+#endif
     for (uint32_t s = 0; s < 16u; s++) {
         if (!((mask >> s) & 1u)) continue;
         if (cs.ui_mode == CS_UI_STEP_EDIT) {
@@ -570,8 +622,29 @@ void cs_on_step_tap(uint32_t mask)
 
 void cs_knob_set_param(int id, uint32_t val, int send_cc)
 {
+#ifdef WITH_LINK_SWARM
+    if (id == FW_PARAM_LPG1 || id == FW_PARAM_LPG2 || id == FW_PARAM_SPACE) {
+        int func_held = (fw_btn_held & FW_BTN_FUNC) != 0;
+
+        if (cs.ui_mode == CS_UI_LINK) {
+            cs_catch_engage(id, val);
+            if (func_held) cs.func_used = 1;
+            ls_ui_on_knob(id, val);
+            return;
+        }
+        if (id == FW_PARAM_LPG1) {
+            if (func_held && cs.ui_mode == CS_UI_NORMAL) {
+                cs_catch_engage(id, val);
+                cs.mod_leds = 1;
+                ls_ui_on_live_depth(val);
+                return;
+            }
+            goto catch_filter;
+        }
+#else
     if (id == FW_PARAM_LPG2 || id == FW_PARAM_SPACE) {
         int func_held = (fw_btn_held & FW_BTN_FUNC) != 0;
+#endif
         uint16_t held = (cs.ui_mode == CS_UI_STEP_EDIT) ? fw_touch_held : 0u;
 
         if (cs.ui_mode == CS_UI_STEP_EDIT && (func_held || held != 0u)) {
@@ -665,7 +738,12 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
         }
 
         /* Catch Mode filter: block sound changes until knob crosses real value */
+#ifdef WITH_LINK_SWARM
+    catch_filter:;
+        int k = id - FW_PARAM_LPG1;
+#else
         int k = (id == FW_PARAM_SPACE);
+#endif
         if (cs.catch_locked[k]) {
             uint16_t live = cs_live_param(id);
             if (live != cs.catch_target[k]) {
@@ -737,11 +815,25 @@ void cs_post_step(int layer, uint32_t step, int on)
         }
     }
 
+#ifdef WITH_LINK_SWARM
+    if (cs.step_valid && fw_step_rec == 0) {
+        int bar_edge = cs.old_first || cs.pat_wrapped ||
+                       (fw_chain_mask == 0 && fw_motion_step <= cs.old_mstep);
+        ls_on_pre_step(bar_edge);
+        mode = cs_active_mode();
+    }
+#endif
+
     if (cs.step_valid && fw_step_rec == 0 && mode != MODE_NORMAL) {
         uint8_t  list[16];
         uint32_t cnt    = cs_active_list(list);
+#ifdef WITH_LINK_SWARM
+        uint32_t mod1   = ls_eff_mod1(fw_cs_mod1);
+        uint32_t mod2   = ls_eff_mod2(fw_cs_mod2);
+#else
         uint32_t mod1   = fw_cs_mod1;
         uint32_t mod2   = fw_cs_mod2;
+#endif
         uint32_t chosen = step;
         int      wp     = (int)cs.walk_pos;
 
@@ -881,6 +973,20 @@ void cs_post_step(int layer, uint32_t step, int on)
         step        = chosen;
     }
 
+#ifdef WITH_LINK_SWARM
+    if (cs.step_valid && fw_step_rec == 0) {
+        int poke_d = 0;
+        if (ls_consume_poke_step(&poke_d) && poke_d != 0) {
+            uint8_t list[16];
+            uint32_t cnt = cs_active_list(list);
+            int idx = (int)cs_find_in_list(list, cnt, step);
+            idx = (idx + poke_d + (int)cnt) % (int)cnt;
+            step        = list[idx];
+            fw_cur_step = (uint8_t)step;
+        }
+    }
+#endif
+
     cs.step_valid = 0;
     cs_led(layer, step, on);
 
@@ -894,11 +1000,27 @@ void cs_play_step(void)
 {
     uint32_t step = fw_cur_step;
     uint32_t mode = cs_active_mode();
+#ifdef WITH_LINK_SWARM
+    uint32_t mod1 = ls_eff_mod1(fw_cs_mod1);
+    uint32_t mod2 = ls_eff_mod2(fw_cs_mod2);
+#else
     uint32_t mod1 = fw_cs_mod1;
     uint32_t mod2 = fw_cs_mod2;
+#endif
 
     if (fw_step_rec == 0 && step < 16u) {
         uint8_t note = fw_pat_notes[step];
+#ifdef WITH_LINK_SWARM
+        int forced_hocket = 0;
+        if ((note & 0x80u) == 0u) {
+            uint8_t hnote = 0u;
+            if (ls_should_force_play(step, &hnote)) {
+                fw_pat_notes[step] = hnote;
+                note = hnote;
+                forced_hocket = 1;
+            }
+        }
+#endif
         if ((note & 0x80u) != 0) {
             int fire = 1;
             uint8_t cond = fw_step_cond[step];
@@ -921,17 +1043,33 @@ void cs_play_step(void)
             }
 
             if (!fire) {
+#ifdef WITH_LINK_SWARM
+                ls_on_step_drop(step, note);
+                if (forced_hocket) fw_pat_notes[step] = 0u;
+#endif
                 fw_pat_notes[step] = 0u;
                 fw_play_step();
+#ifdef WITH_LINK_SWARM
+                if (!forced_hocket && fw_pat_notes[step] == 0u) fw_pat_notes[step] = note;
+#else
                 if (fw_pat_notes[step] == 0u) fw_pat_notes[step] = note;
+#endif
                 if (mode == MODE_KRELL) fw_step_len = 72u;
                 return;
             }
         }
 
         fw_play_step();
+#ifdef WITH_LINK_SWARM
+        if (forced_hocket) fw_pat_notes[step] = 0u;
+#endif
 
         if ((note & 0x80u) != 0) {
+#ifdef WITH_LINK_SWARM
+            int poke_r = ls_consume_poke_ratchet();
+#else
+            int poke_r = 0;
+#endif
             if (mode == MODE_KRELL) {
                 int slen  = (int)cs_scale_len();
                 int norm  = cs_clamp((cs_note_to_deg(note, slen) * 64) / slen, -96, 96);
@@ -939,9 +1077,9 @@ void cs_play_step(void)
                 fw_step_len = (uint8_t)ticks;
                 if (mod2 >= 16u)
                     cs.krell_gate = (uint8_t)cs_clamp((ticks * (256 - (int)(mod2 >> 1))) >> 9, 8, 56);
-            } else if (mode == MODE_RATCHET && mod1 >= 16u) {
-                if (cs_rnd8() < (38u + ((mod1 * 218u) >> 8))) {
-                    uint32_t n = 2u + ((mod1 * 7u) >> 8);
+            } else if (poke_r || (mode == MODE_RATCHET && mod1 >= 16u)) {
+                if (poke_r || cs_rnd8() < (38u + ((mod1 * 218u) >> 8))) {
+                    uint32_t n = poke_r ? 3u : (2u + ((mod1 * 7u) >> 8));
                     if (n > 8u) n = 8u;
                     uint32_t nn = n * n;
                     for (uint32_t k = 0; k < n; k++) {
@@ -973,8 +1111,13 @@ void cs_play_step(void)
 void cs_seq_note_on(int oct, int key, int send_midi, uint32_t r3)
 {
     uint32_t mode = cs_active_mode();
+#ifdef WITH_LINK_SWARM
+    uint32_t mod1 = ls_eff_mod1(fw_cs_mod1);
+    uint32_t mod2 = ls_eff_mod2(fw_cs_mod2);
+#else
     uint32_t mod1 = fw_cs_mod1;
     uint32_t mod2 = fw_cs_mod2;
+#endif
 
     if (fw_step_rec == 0) {
         int slen = (int)cs_scale_len();
@@ -1054,6 +1197,10 @@ void cs_seq_note_on(int oct, int key, int send_midi, uint32_t r3)
 
         if (set_deg)
             cs_from_deg(deg, slen, &oct, &key);
+#ifdef WITH_LINK_SWARM
+        if (ls_transform_note(&oct, &key, send_midi, r3))
+            return;
+#endif
     }
 
     cs_next_set_note(oct, key, send_midi, r3);
@@ -1098,6 +1245,9 @@ void cs_subtick(void)
 void cs_ms_tick(void)
 {
     fw_ms_tick();
+#ifdef WITH_LINK_SWARM
+    ls_on_ms_tick();
+#endif
     if (fw_playing == 0) {
         if ((cs.preview_ms != 0 && --cs.preview_ms == 0) || cs.ratch_cnt > 1u) {
             cs.ratch_cnt = 0;
@@ -1109,9 +1259,17 @@ void cs_ms_tick(void)
 void cs_clear_all(void)
 {
     uint32_t keep = FW_U32(0x2000e3b4u);
+#ifdef WITH_LINK_SWARM
+    uint32_t keep_ls0 = FW_U32(0x2000e3b8u);
+    uint32_t keep_ls1 = FW_U32(0x2000e3bcu);
+#endif
     cs_next_clear_all();
     for (uint32_t i = 0; i < 16u; i++) fw_step_cond[i] = 0u;
     FW_U32(0x2000e3b4u) = keep;
+#ifdef WITH_LINK_SWARM
+    FW_U32(0x2000e3b8u) = keep_ls0;
+    FW_U32(0x2000e3bcu) = keep_ls1;
+#endif
     cs_reset_runtime();
     if (cs.ui_mode != CS_UI_NORMAL && fw_ui_view == CS_VIEW_CODE)
         cs_draw_ui_leds();

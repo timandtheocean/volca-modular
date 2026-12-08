@@ -88,7 +88,7 @@ ring = 1 V/oct pitch offset 0..+6 V.)
 
 ## Pattern memory & chaining
 * 16 patterns live in SRAM at `0x20008000` (`16 x 0x300 = 12 KiB`, header `"PTHD"`, footer `"PTFT"` at `+0x2FC`). Active editing buffer: `0x2000e0c4` (`0x300` B).
-* Unused tail `+0x2E0..+0x2FB` (`0x2000e3a4..0x2000e3bf`): `+0x2E0..+0x2EF` = `fw_step_cond[0..15]` (per-step prob / `A:B` cond, `0` = 100% always); `+0x2F0..+0x2F3` (`0x2000e3b4..0x2000e3b7`) = `custom_seq` mode (`0..15`), `mod1`, `mod2`, `flags`; `+0x2F4..+0x2FB` remain unused.
+* Unused tail `+0x2E0..+0x2FB` (`0x2000e3a4..0x2000e3bf`): `+0x2E0..+0x2EF` = `fw_step_cond[0..15]` (per-step prob / `A:B` cond, `0` = 100% always); `+0x2F0..+0x2F3` (`0x2000e3b4..0x2000e3b7`) = `custom_seq` mode (`0..15`), `mod1`, `mod2`, `flags`; `+0x2F4..+0x2FB` (`0x2000e3b8..0x2000e3bf`) = `link_swarm` (`rx`, `tx`, `mod1`, `mod2`, `target`, `depth`, `prog`, `flags`).
 * Sub-step clock (`FUN_080137e8`): `0x2000d3b0` counts sub-ticks `0..fw_step_len-1` (`0x2000d400`, stock `72`), calling `FUN_08014230` at `0x08013b14` on every sub-tick (hooked by `custom_seq.c` for Ratchet / Bouncing Ball & Krell early gate). Live held step-strip touch mask is `*(uint16_t*)0x2000d222`.
 * `DAT_2000d372` = 16-bit chain mask (`0` = single pattern), `DAT_2000d401` = first slot in chain, `DAT_2000d374` = currently loaded slot, `DAT_2000d375` = pending slot (`0xFF` = none).
 * `DAT_2000d404` = dirty-pattern bitmask; persisted from `0x20008000` to flash sectors 2–3 at power-off by `FUN_0801e030`.
@@ -105,9 +105,15 @@ ring = 1 V/oct pitch offset 0..+6 V.)
 * App header fields (`KORG1C 00 FF 00 00 02 00 01 08 49 1F`) and how the bootloader validates/launches the app.
 
 ## Patching
-* `tools/patch.py` compiles `patches/*.c` (arm-none-eabi-gcc, `patches/link.ld`) into the free area
-  0x0801E0A0-0x0801FFEF, rewrites listed BL call sites (checking the original target first),
-  fixes the app checksum and writes `build/` (bins + WAV, decoded again for verification).
+* `tools/patch.py` compiles `patches/*.c` (arm-none-eabi-gcc, `patches/link.ld`) into the unused app tail
+  `0x0801E0A0-0x0801FFEF` (8,016 B) — and when `link_swarm` is included, also uses the reclaimed factory-test
+  app regions `0x08018120-0x0801933F` (4,640 B), `0x080193CC-0x08019B63` (1,944 B), and `0x08019B68-0x0801A1A3`
+  (1,596 B) with `bx lr; nop` stubbed at `0x08019B64` (keeping `0x08019340-0x080193CB` intact for bootloader
+  `FUN_08001518` and keeping `boot.bin` 100% byte-identical). Rewrites listed BL call sites (checking the
+  original target first), fixes the app checksum and writes `build/` (bins + WAV, decoded again for verification).
+* Hardware LED mixer (`FUN_08001350`): layer 0 (solid) and layer 2 (blink) are XORed (`L0 ^ (phase & L2)`),
+  allowing zero-CPU sequential anti-phase blinking (`MEMORY` L0=1/L2=1 vs `REC` L0=0/L2=1) in Mode 4.
+* Live debounced hardware button bitmask: `0x2000d16e` (`0x10` PLAY, `0x20` REC, `0x40` MEM, `0x80` FUNC).
 * App checksum: 16-bit little-endian word sum over the whole 64 KiB app == 0; word at app+0xFFF8 is the
   adjuster. App trailer: `<cksum> 01 08 "M2ED"`. App version (REC power-on display) = bytes at 0x0801000C.
 * Power-on buttons: 0x80 FUNC, 0x40 MEMORY, 0x20 REC, 0x10 PLAY.

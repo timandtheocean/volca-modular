@@ -4,7 +4,7 @@
 
 Custom firmware patches, reverse-engineering tools, and full **User Manual** for the **Korg volca modular** (based on stock firmware **1.08**, STM32F401).
 
-All patches live in unused application flash (`0x0801E0A0–0x0801FFEF`, 8,016 B total) with the bootloader (`0x08000000–0x08007FFF`) left byte-identical to stock 1.08 — so you can revert to `volcamodular_sys_0108.wav` at any time.
+All patches live inside application flash (`0x0801E0A0–0x0801FFEF` = 8,016 B, plus reclaimed factory-test app flash `0x08018120–0x0801933F`, `0x080193CC–0x08019B63`, `0x08019B68–0x0801A1A3` = 8,180 B when `link_swarm` is included, 16,196 B total) with the bootloader (`0x08000000–0x08007FFF`) left **100% byte-identical** to stock 1.08 — so you can revert to `volcamodular_sys_0108.wav` at any time.
 
 ---
 
@@ -12,7 +12,7 @@ All patches live in unused application flash (`0x0801E0A0–0x0801FFEF`, 8,016 B
 
 | File | Contents | Flash / RAM |
 |---|---|---|
-| `build/all/volcamodular_0108_mod.wav` | **Recommended (All Features):** `seq_midi_out` + `cc_takeover` + `chain_rec` + `custom_seq` (16 modes + Step Edit + Catch Mode) | 7,922 B / 240 B |
+| `build/all/volcamodular_0108_mod.wav` | **Recommended (All Features):** `seq_midi_out` + `cc_takeover` + `chain_rec` + `custom_seq` (16 modes + Step Edit + Catch Mode) + **`link_swarm` (Mode 4 Inter-Volca Harmony / Pattern Relay / 16 Progressions)** | 14,886 B / 400 B |
 | `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` only (16 generative modes + Step Edit + hold-step p-locks + Catch Mode) | 6,390 B / 76 B |
 | `build/chain_rec/volcamodular_0108_chain_rec.wav` | `chain_rec` only (live/motion/step recording across chained patterns) | 1,148 B / 4 B |
 | `build/step_edit/volcamodular_0108_step_edit.wav` | Standalone `step_edit` only | 2,032 B / 20 B |
@@ -27,7 +27,7 @@ All patches live in unused application flash (`0x0801E0A0–0x0801FFEF`, 8,016 B
 
 # User Manual
 
-This firmware keeps **100% of stock volca modular functionality intact** (normal Live `REC`, stock `FUNC + REC` Step Record, Active Step, Scale/Tonic/Microtune, Motion Seq) while adding Step Edit Mode, 16 West Coast generative engines, automatic Catch Mode on both modifier knobs, Pattern-Chain Recording, Sequencer MIDI Out, and Knob/CC Soft Takeover.
+This firmware keeps **100% of stock volca modular functionality intact** (normal Live `REC`, stock `FUNC + REC` Step Record, Active Step, Scale/Tonic/Microtune, Motion Seq) while adding Step Edit Mode, 16 West Coast generative engines, **Mode 4 Inter-Volca Link / Swarm (16 Blues/Jazz/Modal/Neo-Soul chord progressions + live 59-byte SysEx Pattern Relay)**, automatic Catch Mode on all three modifier knobs, Pattern-Chain Recording, Sequencer MIDI Out, and Knob/CC Soft Takeover.
 
 ---
 
@@ -40,21 +40,23 @@ Hold **`MEMORY`** and press **`REC`** at any time (stopped or playing) to cycle 
 |---|---|---|---|---|
 | *(Default)* | **Normal Mode** | Stock (off / solid Live REC) | Stock (off / solid when held) | Stock keyboard / playhead |
 | **1st press** | **Step Edit Mode** | **Blinking** | **Off** | Solid = steps with notes · Blinking = selected step |
-| **2nd press** | **Mode Picker (1–16)** | **Blinking** | **Blinking** | Blinking LED = active Sequencer Mode (1–16) |
-| **3rd press** | **Back to Normal** | Stock | Stock | Stock |
+| **2nd press** | **Mode Picker (1–16)** | **Blinking** *(in sync)* | **Blinking** *(in sync)* | Blinking LED = active Sequencer Mode (1–16) |
+| **3rd press** | **Link / Swarm Mode** | **Alternating blink** | **Alternating blink** *(sequential `MEM ↔ REC`)* | **1–8** (blinking) = RX Mode · **9–16** (solid) = TX & Routing |
+| **4th press** | **Back to Normal** | Stock | Stock | Stock |
 
-- **Instant Exit**: cleanly **tap `FUNC`** (press and release without turning a knob or pressing `FUNC + step`) from either Step Edit or Mode Picker to return straight to Normal Mode.
-- **Quick Jump**: pressing **`REC`** alone inside **Mode Picker** jumps directly into **Step Edit Mode**.
-- **Switch Patterns While Editing**: hold **`MEMORY`** inside Step Edit or Mode Picker to view/select patterns normally — `MEMORY` switches to solid while held, then restores your editor LEDs on release.
+- **Instant Exit**: cleanly **tap `FUNC`** (press and release without turning a knob or pressing `FUNC + step`) from Step Edit, Mode Picker, or Link / Swarm Mode to return straight to Normal Mode.
+- **Quick Jump / Push**: pressing **`REC`** alone inside **Mode Picker** jumps to **Step Edit Mode**; inside **Link / Swarm Mode**, tapping **`REC`** pushes your current pattern via live SysEx (and **holding `REC` + tapping step `1–16`** beams directly to Device ID `1–16`).
+- **Switch Patterns While Editing**: hold **`MEMORY`** inside any editor page to view/select patterns normally — `MEMORY` switches to solid while held, then restores your editor LEDs on release.
 
-### Dual Modifiers & Automatic Catch Mode (Zero Sound Alteration!)
-Both modifiers sit side-by-side at the top-right corner of the panel:
-- **Modifier 1**: **`[FUNC] + LPG2 CUTOFF`** — *Pitch, Octave, Stride, Mutation, Burst Count, Depth*
-- **Modifier 2**: **`[FUNC] + SPACE OUT`** — *Probability, `A:B` Conditions, Rotation, Curve, Grid, Balance*
+### Triple Modifiers & Automatic Catch Mode (Zero Sound Alteration!)
+All three modifiers sit along the top-right corner of the panel:
+- **Live Link Macro / Target**: **`[FUNC] + LPG1 CUTOFF`** *(Normal Mode = Live Link Depth 0–100%; Link Mode = Target Device ID: Next / 1–16 / All)*
+- **Modifier 1**: **`[FUNC] + LPG2 CUTOFF`** — *Pitch, Octave, Stride, Mutation, Burst Count, Progression / Voice Role*
+- **Modifier 2**: **`[FUNC] + SPACE OUT`** — *Probability, `A:B` Conditions, Rotation, Curve, Grid, Balance, Slow Rate (`16/32/64/128` steps) / Follow Style*
 
-Turning `LPG2 CUTOFF` or `SPACE OUT` as a modifier **never** changes your filter cutoff or reverb level (and never sends CC 48/49):
-1. **While editing** (`FUNC` held, or holding a step in Step Edit): the knob is intercepted before reaching the synth engine — LPG2 cutoff and Space Out reverb stay frozen.
-2. **After releasing `FUNC` / the step**: the knob stays **locked** at its real synth sound value — even if you cranked `SPACE OUT` to 100% while picking an `A:B` trig condition and later nudge it, **there is zero reverb jump**.
+Turning `LPG1 CUTOFF`, `LPG2 CUTOFF`, or `SPACE OUT` as a modifier **never** changes your filter cutoffs or reverb level (and never sends CC 47–49):
+1. **While editing** (`FUNC` held, holding a step in Step Edit, or turning directly in Link Mode): the knob is intercepted before reaching the synth engine — LPG1/LPG2 cutoffs and Space Out reverb stay frozen.
+2. **After releasing `FUNC` / leaving the editor**: the knob stays **locked** at its real synth sound value — even if you cranked `SPACE OUT` to 100% while picking a 128-step rate or `A:B` trig condition and later nudge it, **there is zero reverb jump**.
 3. **To regain normal sound control**: sweep the knob smoothly back across its real sound value (within ~1% or crossing past it) to "catch" it.
 
 ---
@@ -125,7 +127,26 @@ Enter **Mode Picker** by pressing **`[MEMORY] + [REC]` twice** from Normal Mode 
 
 ---
 
-## 4. Pattern-Chain Recording (`patches/chain_rec.c`)
+## 4. Mode 4: Inter-Volca Link / Swarm Engine (`patches/link_swarm.c`)
+
+Press **`[MEMORY] + [REC]` three times** to enter **Link / Swarm Mode** (`MEMORY` and `REC` blink **sequentially / out-of-phase**). Flash the **same single WAV** onto all your volca modulars, then hold **`MEMORY` at power-on** (now unlocked out of the box!) to assign each unit a unique persistent **Device ID `1–16`** (`REC` saves).
+
+### Split Strip (`1–8` RX Mode blinking · `9–16` TX & Routing toggles solid)
+- **Steps 1–8 (RX Mode)**: `1` Off · `2` **Harmony Triad** (`Root / 3rd / 5th / 7th(6th) / +8va / Auto-Arp`, Lock / Rhythmic / Transpose) · `3` **Harmony Bass** (`-2/-1 oct`, Root or Root/5th) · `4` **Pattern Relay RX** (live 59 B SysEx + arrival mutation) · `5` **Cross-Mod** (modulates `custom_seq` Mod 1/2) · `6` **Step Poke** (step nudge / bounce flip / 3× ratchet) · `7` **Note / Turing Inject** · `8` **Hocket / Call & Response**.
+- **Steps 9–16 (TX & Routing Toggles)**: `9` **TX Harmony Conductor** · `10` **TX Pattern Relay** · `11` **TX Bake / Mutate Engine** · `12` **TX Pitch → Mod Telemetry** · `13` **TX Hocket Drops** · `14` **TX Pattern / Chain Sync** · `15` **Ring-Safe Soft Thru** (`src != me` + TTL + `0xF8` clock loop guard) · `16` **Bar-Quantized Apply**.
+- **Knobs & Push**: Inside Mode 4, `LPG1` = **Target** (`Next Neighbor` / `ID 1–16` / `Broadcast All`), `LPG2` = **Link Mod 1** (Progression `1–16` / Voice Role / Mutation Depth), `SPACE OUT` = **Link Mod 2** (**Manual / 16 / 32 / 64 / 128 steps** slow broadcast/relay rate, or Harmony Follow Style). Tap **`REC`** to push your pattern immediately; **hold `REC` + tap step `1–16`** to beam directly to Device ID `1–16`. In Normal Mode, **`[FUNC] + LPG1`** is a Catch-protected live **Link Depth** macro. Saved per pattern in `+0x2F4..+0x2FB`.
+
+### The 16 Embedded Chord Progressions (Conductor `LPG2` or `CC 102`)
+- **Blues & Jazz Foundations**: **1.** `I7 – IV7 – I7 – V7` *(Quick-Change Blues)* · **2.** `I7 – VI7 – ii7 – V7` *(Jazz-Blues Turnaround)* · **3.** `i – VI – III – VII` *(Anthemic Minor)* · **4.** `i7 – iv7 – bVI7 – V7` *(Minor Blues)* · **5.** `Imaj7 – vi7 – ii7 – V7` *(Rhythm Changes)* · **6.** `ii7 – V7 – Imaj7 – vi7` *(Classic Jazz Turnaround)* · **7.** `i – VII – VI – V7` *(Andalusian Cadence)* · **8.** `iiø7 – V7alt – i6 – V7alt` *(Smoky Minor ii–V–i)*
+- **Modal & Soulful Grooves**: **9.** `I – II – IV – I` *(Lydian)* · **10.** `i7 – III – VII – IV7` *(Dorian Soul-Jazz)* · **11.** `i – VI – iv – VII` *(Emotional Minor)* · **12.** `Imaj7 – #Idim7 – ii7 – V7` *(Diminished Walk-Up)* · **13.** `i7 – IV7 – bVIImaj7 – Imaj7` *(Neo-Soul Backdoor)* · **14.** `i – iv – VII – III` *(Open Minor Fifths)*
+- **Sequence & Interactive**: **15.** `Circle of 5ths (8 chords)` *(diatonic across all 14 Volca scales)* · **16.** `Live Note-Driven` *(tracks touch-keyboard, sequencer, or incoming MIDI notes)*
+- **Custom MIDI CCs (`102–109`) & SysEx**: `CC 102` Select Progression · `CC 103` Jump Chord/Root · `CC 104` Step `+1` / Reset · `CC 105/106` Scale / Tonic · `CC 107/108` Link Mod 1/2 · `CC 109` Pattern Push (`0`=Next, `1–16`=ID, `127`=All). Compact SysEx: `F0 7D 56 <cmd> <src> <dst> <ttl> ... F7` (`0x01` Harmony 14 B, `0x02` Pattern Relay 59 B, `0x03` Telemetry/Hocket/Sync/Control 11 B).
+
+*(Full 4-Volca Harmony & Ring Relay setup recipes in [USER_MANUAL.md](USER_MANUAL.md).)*
+
+---
+
+## 5. Pattern-Chain Recording (`patches/chain_rec.c`)
 
 Stock 1.08 locks out recording and editing whenever a pattern chain is active. With this firmware:
 - **Create a chain**: hold **`MEMORY`** and tap the **first** and **last** slot (e.g. `1` and `4` for a 64-step sequence).
@@ -137,13 +158,13 @@ Stock 1.08 locks out recording and editing whenever a pattern chain is active. W
 
 ---
 
-## 5. Sequencer MIDI Out & Knob / CC Soft Takeover
+## 6. Sequencer MIDI Out & Knob / CC Soft Takeover
 
 ### Sequencer MIDI Out (`patches/seq_midi_out.c`) — *verified on hardware*
 *(Requires a MIDI OUT hardware mod wired to the PCB's `MIDI_TX` pad.)*
-- Sends **MIDI Note On / Note Off** for every sequencer step — including all 16 generative modes, Turing/Woggle/Markov pitch transforms, octave jumps, skipped probability/`A:B` steps, and Ratchet re-triggers.
+- Sends **MIDI Note On / Note Off** for every sequencer step — including all 16 generative modes, Harmony Triad/Bass voicings, Turing/Woggle/Markov pitch transforms, octave jumps, skipped probability/`A:B` steps, and Ratchet re-triggers.
 - Handles **ties / legato** cleanly by transmitting the new Note On before the previous Note Off.
-- **Stock Hidden MIDI Settings**: once the unit has received at least one MIDI byte, hold **`MEMORY`** at power-on to set the MIDI channel (`REC` saves), or hold **`FUNC`** at power-on for global MIDI RX toggles (steps 6 & 7).
+- **Unlocked MIDI Settings**: hold **`MEMORY`** at power-on to set the MIDI Channel / Device ID (`1–16`, `REC` saves), or hold **`FUNC`** at power-on for global MIDI RX toggles (steps 6 & 7) — unlocked immediately out of the box.
 
 ### Knob / MIDI CC Soft Takeover (`patches/cc_takeover.c`)
 In stock 1.08, panel knobs and incoming MIDI CC 40–49 write the same PWM control voltage, causing glitching when both move and allowing a CC stream to "lock" panel controls. (Patch-cable CV is summed in analog after the PWM stage and is unaffected.)
@@ -152,7 +173,7 @@ In stock 1.08, panel knobs and incoming MIDI CC 40–49 write the same PWM contr
 
 ---
 
-## 6. How to Flash the volca modular
+## 7. How to Flash the volca modular
 
 > **Warning:** Do **not** play firmware update `.wav` files through speakers or headphones — the full-scale 2.2/4.4 kHz square-ish tones can damage hearing or audio equipment.
 
@@ -190,19 +211,19 @@ If flashing fails, the bootloader halts and blinks a 4-bit binary error code on 
 
 ---
 
-## 7. Power-On Button Combos (Stock 1.08)
+## 8. Power-On Button Combos (Stock 1.08 + Unlocked MIDI)
 
 | Hold at Power-On | Function |
 |---|---|
 | `REC` | Display firmware version |
-| `FUNC` | Global parameter settings (`REC` saves) |
-| `MEMORY` | MIDI channel select (available once MIDI has been received; `REC` saves) |
+| `FUNC` | Global parameter settings (steps 6 & 7 MIDI RX unlocked; `REC` saves) |
+| `MEMORY` | MIDI Channel / **SysEx Device ID (`1–16`)** select (unlocked; `REC` saves) |
 | `MEMORY + PLAY` | **Firmware update mode** (`MEMORY + FUNC` light solid) |
 | `FUNC + MEMORY` | Factory reset sequences (`PLAY + REC` blink; `REC` confirms, `PLAY` cancels) |
 
 ---
 
-## 8. Building from Source & Testing
+## 9. Building from Source & Testing
 
 ### Dependencies
 - Python 3 with `numpy` and `scipy`
@@ -218,8 +239,8 @@ python3 tools/volca_fw.py decode volcamodular_sys_0108.wav firmware/0108
 # Verify any firmware WAV
 python3 tools/volca_fw.py info build/all/volcamodular_0108_mod.wav
 
-# Build combined firmware (recommended: all features)
-python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq
+# Build combined firmware (recommended: all features including Mode 4 Link / Swarm)
+python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm
 
 # Build individual patches
 python3 tools/patch.py --out build/custom_seq custom_seq
@@ -229,12 +250,13 @@ python3 tools/patch.py --out build/bounce_stoch bounce_stoch
 python3 tools/patch.py --out build/cc_takeover cc_takeover
 python3 tools/patch.py --out build/seq_midi_out seq_midi_out
 
-# Run all 5 host-side simulations
+# Run all 6 host-side simulations (including 4-Volca ring & 16-progression harmony test)
 gcc -O1 -Wall -o /tmp/test_cc_takeover patches/test/test_cc_takeover.c && /tmp/test_cc_takeover
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_bounce_stoch patches/test/test_bounce_stoch.c && /tmp/test_bounce_stoch
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_chain_rec patches/test/test_chain_rec.c && /tmp/test_chain_rec
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_step_edit patches/test/test_step_edit.c && /tmp/test_step_edit
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_custom_seq patches/test/test_custom_seq.c && /tmp/test_custom_seq
+gcc -O1 -Wall -Wextra -Werror -I patches -o /tmp/test_link_swarm patches/test/test_link_swarm.c && /tmp/test_link_swarm
 ```
 
 ---
@@ -242,7 +264,7 @@ gcc -O1 -Wall -Wextra -Werror -o /tmp/test_custom_seq patches/test/test_custom_s
 ## Repository Layout
 
 - `README.md` / `USER_MANUAL.md` – Project overview, flashing guide, and complete player manual.
-- `patches/` – C patch sources (`seq_midi_out.c`, `cc_takeover.c`, `bounce_stoch.c`, `chain_rec.c`, `step_edit.c`, `custom_seq.c`), firmware symbol header (`fw.h`), linker script (`link.ld`), and host tests (`test/`).
+- `patches/` – C patch sources (`seq_midi_out.c`, `cc_takeover.c`, `bounce_stoch.c`, `chain_rec.c`, `step_edit.c`, `custom_seq.c`, `link_swarm.c`, `link_swarm.h`), firmware symbol header (`fw.h`), linker script (`link.ld`), and host tests (`test/`).
 - `tools/` – WAV encoder/decoder (`volca_fw.py`), patch builder (`patch.py`), Ghidra analysis scripts (`ghidra/`), and STM32F401 SVD helpers (`svd/`).
 - `firmware/0108/` – Extracted stock 1.08 binaries and Ghidra decompilation (`decompiled.c`).
 - `build/` – Compiled patch artifacts and verified ready-to-flash `.wav` images.

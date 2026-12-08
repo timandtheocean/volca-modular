@@ -33,9 +33,13 @@
   - patch `patches/chain_rec.c`, build: `python3 tools/patch.py chain_rec` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_chain_rec.c`
   - status: built + simulated, NOT yet tested on hardware
-- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Normal; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT` + hold-step p-locks, automatic Catch Mode so sound never jumps)
+- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Link/Swarm [`MEMORY<->REC` alternate] -> Normal; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT` + hold-step p-locks, automatic Catch Mode so sound never jumps)
   - patch `patches/custom_seq.c`, build: `python3 tools/patch.py custom_seq` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_custom_seq.c` (all 16 modes, UI cycle, hold-step p-locks, Catch Mode)
   - user manual: `USER_MANUAL.md`
+  - status: built + simulated, NOT yet tested on hardware
+- [ ] inter-Volca Link / Swarm Mode 4 (reclaimed 8.1 KiB factory-test app flash, bootloader untouched; unhidden power-on `MEMORY` Device ID 1–16; sequential `MEMORY <-> REC` blink; split 1–8 RX / 9–16 TX strip; 16 embedded Blues/Jazz/Modal/Neo-Soul/Circle-of-5ths/Live chord progressions with exact chromatic voicings for Conductor + 2 Triads + Bass; 59-byte live SysEx Pattern Relay with 16/32/64/128-step slow broadcast, bar-quantized apply, arrival/bake mutation, Ring-Safe Soft Thru, targeted ID 1–16 beam, Cross-Mod / Poke / Inject / Hocket, CC 102–109, Catch-protected `[FUNC]+LPG1` Live Depth)
+  - patch `patches/link_swarm.c` + `patches/link_swarm.h`, build: `python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm`
+  - host test `patches/test/test_link_swarm.c` (4-Volca closed-ring simulation, all 16 progressions, 59 B SysEx relay, Mode 4 UI & CCs)
   - status: built + simulated, NOT yet tested on hardware
 

@@ -17,6 +17,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -25,6 +26,17 @@ import volca_fw  # noqa: E402
 APP_BASE = 0x08010000
 PATCH_BASE = 0x0801E0A0
 CHECKSUM_OFF = 0xFFF8  # app word that makes sum16(app words) == 0
+FACTORY_TEST_ENTRY = 0x08019B64
+FACTORY_TEST_ORIG = b'\x00\x23\x2d\xe9'
+FACTORY_TEST_STUB = b'\x70\x47\x00\xbf'  # bx lr; nop
+
+# (section_name, vma_base, max_len, require_ff)
+SECTIONS = [
+    ('.text',      0x0801E0A0, 0x0801FFF0 - 0x0801E0A0, True),
+    ('.text_ext',  0x08018120, 0x08019340 - 0x08018120, False),
+    ('.text_ext2', 0x080193CC, 0x08019B64 - 0x080193CC, False),
+    ('.text_ext3', 0x08019B68, 0x0801A1A4 - 0x08019B68, False),
+]
 
 FW_LED_SET = 0x080013C8
 FW_CLOSE_MODALS = 0x08010D48
@@ -33,6 +45,7 @@ FW_PRE_STEP = 0x080115E4
 FW_GATE_RELEASE = 0x08011684
 FW_SET_NOTE = 0x080127F0
 FW_PLAY_STEP = 0x0801293C
+FW_NOTE_ON_SRC = 0x080129EC
 FW_VIEW_LEDS = 0x08012B80
 FW_SET_BOUNCE = 0x08012DB4
 FW_SET_STOCH = 0x08012DE8
@@ -50,10 +63,15 @@ FW_SET_PARAM = 0x080140D8
 FW_MOTION_INTERP = 0x08014230
 FW_MOTION_END = 0x080142FC
 FW_MOTION_RESTORE = 0x080143B0
+FW_MIDI_RX_CC = 0x080168A0
+FW_MIDI_RX_NOTE_ON = 0x080168EE
+FW_MIDI_RX_NOTE_OFF = 0x0801690C
+FW_MIDI_RX_POP = 0x08016AAA
+FW_MIDI_USED = 0x0801786C
 
 # Canonical wrapper priority order (outermost -> innermost) when multiple
 # patches wrap the same call site, independent of CLI argument order.
-PATCH_ORDER = ['custom_seq', 'step_edit', 'bounce_stoch', 'chain_rec', 'seq_midi_out', 'cc_takeover']
+PATCH_ORDER = ['link_swarm', 'custom_seq', 'step_edit', 'bounce_stoch', 'chain_rec', 'seq_midi_out', 'cc_takeover']
 
 # patch name -> list of (call site, original target, replacement symbol[, next_sym])
 # call sites may be BL or B.W (tail call); the instruction kind is preserved.
@@ -144,6 +162,15 @@ PATCHES = {
         (0x08012192, FW_MS_TICK, 'cs_ms_tick'),               # preview note release timer
         (0x080112AC, FW_CLEAR_ALL, 'cs_clear_all', 'cs_next_clear_all'),
     ],
+    'link_swarm': [
+        (0x080172B6, FW_MIDI_USED, 'ls_always_true'),        # unhide power-on FUNC MIDI toggles
+        (0x080173BE, FW_MIDI_USED, 'ls_always_true'),        # unhide power-on MEMORY Device ID (1-16)
+        (0x08016B7A, FW_MIDI_RX_POP, 'ls_midi_rx_pop'),      # custom SysEx F0 7D 56 + clock guard
+        (0x08016DAA, FW_MIDI_RX_CC, 'ls_midi_rx_cc'),        # custom CCs 102-109 -> stock CC 40-49
+        (0x08016D96, FW_MIDI_RX_NOTE_ON, 'ls_midi_rx_note_on'),
+        (0x08016D80, FW_MIDI_RX_NOTE_OFF, 'ls_midi_rx_note_off'),
+        (0x08012CF0, FW_NOTE_ON_SRC, 'ls_kbd_note_on'),      # touch keyboard steers Harmony/Live Prog
+    ],
 }
 
 
@@ -233,17 +260,50 @@ def resolve_hooks(names):
 def compile_patches(names, outdir, undefs, defsyms):
     pdir = os.path.join(ROOT, 'patches')
     elf = os.path.join(outdir, 'patch.elf')
-    srcs = [os.path.join(pdir, n + '.c') for n in names]
-    run(['arm-none-eabi-gcc', '-mcpu=cortex-m4', '-mthumb', '-mfloat-abi=hard',
-         '-mfpu=fpv4-sp-d16', '-Os', '-ffreestanding', '-nostdlib',
-         '-ffunction-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
-         '-I', pdir, '-T', os.path.join(pdir, 'link.ld'),
-         '-Wl,--gc-sections', '-Wl,-Map=' + os.path.join(outdir, 'patch.map'),
-         *[f'-Wl,--undefined={s}' for s in dict.fromkeys(undefs)],
-         *[f'-Wl,--defsym={ns}={tgt}' for ns, tgt in defsyms],
-         '-o', elf, *srcs])
-    binf = os.path.join(outdir, 'patch.bin')
-    run(['arm-none-eabi-objcopy', '-O', 'binary', '-j', '.text', elf, binf])
+    has_link = 'link_swarm' in names
+    cflags = ['-mcpu=cortex-m4', '-mthumb', '-mfloat-abi=hard',
+              '-mfpu=fpv4-sp-d16', '-Os', '-ffreestanding', '-nostdlib',
+              '-ffunction-sections', '-fno-common', '-Wall', '-Wextra', '-Werror',
+              '-I', pdir]
+    if has_link:
+        cflags.append('-DWITH_LINK_SWARM')
+
+    with tempfile.TemporaryDirectory() as td:
+        objs = []
+        for n in names:
+            src = os.path.join(pdir, n + '.c')
+            obj = os.path.join(td, n + '.o')
+            extra = ['-DCHAIN_REC_EXT2'] if (has_link and n == 'chain_rec') else []
+            run(['arm-none-eabi-gcc', *cflags, *extra, '-c', src, '-o', obj])
+            objs.append(obj)
+
+        ld_script = os.path.join(pdir, 'link.ld')
+        if has_link and 'chain_rec' in names:
+            ld_script = os.path.join(td, 'link_gen.ld')
+            txt = open(os.path.join(pdir, 'link.ld')).read()
+            txt = txt.replace(
+                '*link_swarm.o(.rodata*)',
+                '*link_swarm.o(.rodata*)\n    *chain_rec.o(.text* .rodata*)',
+            )
+            open(ld_script, 'w').write(txt)
+
+        run(['arm-none-eabi-gcc', '-mcpu=cortex-m4', '-mthumb', '-mfloat-abi=hard',
+             '-mfpu=fpv4-sp-d16', '-nostdlib', '-T', ld_script,
+             '-Wl,--gc-sections', '-Wl,-Map=' + os.path.join(outdir, 'patch.map'),
+             *[f'-Wl,--undefined={s}' for s in dict.fromkeys(undefs)],
+             *[f'-Wl,--defsym={ns}={tgt}' for ns, tgt in defsyms],
+             '-o', elf, *objs])
+
+        blobs = {}
+        for sec, _, _, _ in SECTIONS:
+            binf = os.path.join(td, 'patch' + sec.replace('.', '_') + '.bin')
+            run(['arm-none-eabi-objcopy', '-O', 'binary', '-j', sec, elf, binf])
+            data = open(binf, 'rb').read()
+            if data:
+                blobs[sec] = data
+        if '.text' in blobs:
+            open(os.path.join(outdir, 'patch.bin'), 'wb').write(blobs['.text'])
+
     syms = {}
     for line in run(['arm-none-eabi-nm', elf]).splitlines():
         parts = line.split()
@@ -251,7 +311,7 @@ def compile_patches(names, outdir, undefs, defsyms):
             syms[parts[2]] = int(parts[0], 16) & ~1
     with open(os.path.join(outdir, 'patch.lst'), 'w') as f:
         f.write(run(['arm-none-eabi-objdump', '-d', elf]))
-    return open(binf, 'rb').read(), syms
+    return blobs, syms
 
 
 def fix_checksum(app):
@@ -276,14 +336,30 @@ def main():
     header, boot, app = rd('header.bin'), rd('boot.bin'), bytearray(rd('app.bin'))
 
     sites, undefs, defsyms = resolve_hooks(names)
-    blob, syms = compile_patches(names, args.out, undefs, defsyms)
-    off = PATCH_BASE - APP_BASE
-    if app[off:off + len(blob)] != b'\xFF' * len(blob):
-        sys.exit('patch area not empty')
-    if off + len(blob) > CHECKSUM_OFF:
-        sys.exit('patch too big')
-    app[off:off + len(blob)] = blob
-    print(f'patch code: {len(blob)} bytes at {PATCH_BASE:#x}')
+    blobs, syms = compile_patches(names, args.out, undefs, defsyms)
+    used_ext = False
+    total_code = 0
+    for sec, base, max_len, require_ff in SECTIONS:
+        blob = blobs.get(sec, b'')
+        if not blob:
+            continue
+        off = base - APP_BASE
+        if len(blob) > max_len:
+            sys.exit(f'{sec} too big: {len(blob)} > {max_len}')
+        if require_ff and app[off:off + len(blob)] != b'\xFF' * len(blob):
+            sys.exit(f'{sec} area not empty at {base:#x}')
+        if not require_ff:
+            used_ext = True
+        app[off:off + len(blob)] = blob
+        total_code += len(blob)
+        print(f'patch {sec:10s}: {len(blob):4d} / {max_len:4d} B at {base:#x}')
+    if used_ext:
+        fo = FACTORY_TEST_ENTRY - APP_BASE
+        if bytes(app[fo:fo + 4]) != FACTORY_TEST_ORIG:
+            sys.exit(f'unexpected bytes at factory test entry {FACTORY_TEST_ENTRY:#x}')
+        app[fo:fo + 4] = FACTORY_TEST_STUB
+        print(f'  {FACTORY_TEST_ENTRY:#010x}: stubbed factory test entry (bx lr; nop)')
+    print(f'total patch code: {total_code} bytes')
 
     for site, orig, sym, desc in sites:
         o = site - APP_BASE
