@@ -39,7 +39,11 @@
   - user manual: `USER_MANUAL.md`
   - status: built + simulated, NOT yet tested on hardware
 - [ ] inter-Volca Link / Swarm Mode 4 (reclaimed 8.1 KiB factory-test app flash, bootloader untouched; unhidden power-on `MEMORY` Device ID 1–16; sequential `MEMORY <-> REC` blink; split 1–8 RX / 9–16 TX strip; 16 embedded Blues/Jazz/Modal/Neo-Soul/Circle-of-5ths/Live chord progressions with exact chromatic voicings for Conductor + 2 Triads + Bass; 59-byte live SysEx Pattern Relay with 16/32/64/128-step slow broadcast, bar-quantized apply, arrival/bake mutation, Ring-Safe Soft Thru, targeted ID 1–16 beam, Cross-Mod / Poke / Inject / Hocket, CC 102–109, Catch-protected `[FUNC]+LPG1` Live Depth)
-  - patch `patches/link_swarm.c` + `patches/link_swarm.h`, build: `python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm`
+  - patch `patches/link_swarm.c` + `patches/link_swarm.h`, build: `python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm reverb`
   - host test `patches/test/test_link_swarm.c` (4-Volca closed-ring simulation, all 16 progressions, 59 B SysEx relay, Mode 4 UI & CCs)
+  - status: built + simulated, NOT yet tested on hardware
+- [ ] Beads / Dattorro Figure-8 Stereo Algorithmic Reverb (`SPACE OUT` replacement in `.text_reverb` `0x08015CF4` + 31.8 KiB lower SRAM `0x20000000..0x20007C20`; 4-stage input allpass diffuser, modulated Figure-8 stereo tank with soft `tanh` drive and passivity ceiling, quadrature LFOs, 12-tap decorrelated stereo output; `[MEMORY] + SPACE OUT` selects Quality Mode 1–4 [`1: Hi-Fi`, `2: Clouds`, `3: Tape`, `4: Cassette`] shown on Step LEDs 1–4, Catch-protected and saved per pattern in `fw_cs_flags` bits 6–7)
+  - patch `patches/reverb.c` + `patches/reverb.h`, build: `python3 tools/patch.py --out build/reverb reverb` (included in `build/all/volcamodular_0108_mod.wav`)
+  - host test `patches/test/test_reverb.c`
   - status: built + simulated, NOT yet tested on hardware
 

@@ -608,7 +608,7 @@ void cs_on_step_tap(uint32_t mask)
                 fw_cs_mode  = (uint8_t)s;
                 fw_cs_mod1  = cs_mode_def[s][0];
                 fw_cs_mod2  = cs_mode_def[s][1];
-                fw_cs_flags = 1u;
+                fw_cs_flags = (uint8_t)((fw_cs_flags & 0xC0u) | 1u);
                 cs_reset_runtime();
             }
             cs_flush_if_chained();
@@ -701,6 +701,16 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                 cs_led_mask(0, (uint16_t)(((1u << cs_ab_table[idx][1]) - 1u) << 8));
                 cs_led_mask(2, (uint16_t)(1u << (cs_ab_table[idx][0] - 1u)));
             }
+            return;
+        }
+
+        /* [MEMORY] + SPACE OUT: select Beads Reverb Quality Mode 1-4 (per-pattern) */
+        if (id == FW_PARAM_SPACE && (fw_btn_held & (FW_BTN_MEM | FW_BTN_FUNC)) == FW_BTN_MEM) {
+            cs_catch_engage(id, val);
+            uint32_t q  = (val >> 8) & 3u;
+            fw_cs_flags = (uint8_t)((fw_cs_flags & 0x3Fu) | (q << 6));
+            cs_led_mask(0, (uint16_t)(1u << q));
+            cs_led_mask(2, 0);
             return;
         }
 

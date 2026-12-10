@@ -32,10 +32,11 @@ FACTORY_TEST_STUB = b'\x70\x47\x00\xbf'  # bx lr; nop
 
 # (section_name, vma_base, max_len, require_ff)
 SECTIONS = [
-    ('.text',      0x0801E0A0, 0x0801FFF0 - 0x0801E0A0, True),
-    ('.text_ext',  0x08018120, 0x08019340 - 0x08018120, False),
-    ('.text_ext2', 0x080193CC, 0x08019B64 - 0x080193CC, False),
-    ('.text_ext3', 0x08019B68, 0x0801A1A4 - 0x08019B68, False),
+    ('.text',        0x0801E0A0, 0x0801FFF0 - 0x0801E0A0, True),
+    ('.text_ext',    0x08018120, 0x08019340 - 0x08018120, False),
+    ('.text_ext2',   0x080193CC, 0x08019B64 - 0x080193CC, False),
+    ('.text_ext3',   0x08019B68, 0x0801A1A4 - 0x08019B68, False),
+    ('.text_reverb', 0x08015CF4, 0x080167F4 - 0x08015CF4, False),
 ]
 
 FW_LED_SET = 0x080013C8
@@ -63,6 +64,9 @@ FW_SET_PARAM = 0x080140D8
 FW_MOTION_INTERP = 0x08014230
 FW_MOTION_END = 0x080142FC
 FW_MOTION_RESTORE = 0x080143B0
+FW_REVERB_INIT = 0x08015DC4
+FW_REVERB_PROC = 0x08016040
+FW_REVERB_PARAM = 0x08016652
 FW_MIDI_RX_CC = 0x080168A0
 FW_MIDI_RX_NOTE_ON = 0x080168EE
 FW_MIDI_RX_NOTE_OFF = 0x0801690C
@@ -71,7 +75,7 @@ FW_MIDI_USED = 0x0801786C
 
 # Canonical wrapper priority order (outermost -> innermost) when multiple
 # patches wrap the same call site, independent of CLI argument order.
-PATCH_ORDER = ['link_swarm', 'custom_seq', 'step_edit', 'bounce_stoch', 'chain_rec', 'seq_midi_out', 'cc_takeover']
+PATCH_ORDER = ['link_swarm', 'custom_seq', 'step_edit', 'bounce_stoch', 'chain_rec', 'seq_midi_out', 'cc_takeover', 'reverb']
 
 # patch name -> list of (call site, original target, replacement symbol[, next_sym])
 # call sites may be BL or B.W (tail call); the instruction kind is preserved.
@@ -170,6 +174,12 @@ PATCHES = {
         (0x08016D96, FW_MIDI_RX_NOTE_ON, 'ls_midi_rx_note_on'),
         (0x08016D80, FW_MIDI_RX_NOTE_OFF, 'ls_midi_rx_note_off'),
         (0x08012CF0, FW_NOTE_ON_SRC, 'ls_kbd_note_on'),      # touch keyboard steers Harmony/Live Prog
+    ],
+    'reverb': [
+        (0x08014CF6, FW_REVERB_INIT, 'reverb_init'),        # main: init reverb state & delay lines
+        (0x0801405E, FW_REVERB_PARAM, 'reverb_set_param'),  # knob/CV SPACE OUT parameter update
+        (0x0801013C, FW_REVERB_PROC, 'reverb_process'),     # DMA1_Stream4_IRQHandler literal fnptr
+        (0x08010828, FW_SET_PARAM, 'rvb_knob_set_param', 'rvb_next_knob_set_param'),
     ],
 }
 
@@ -364,11 +374,16 @@ def main():
     for site, orig, sym, desc in sites:
         o = site - APP_BASE
         hw1, hw2 = struct.unpack_from('<HH', app, o)
-        kind = branch_kind(hw1, hw2, site)
-        tgt = decode_bl(hw1, hw2, site)
-        if tgt != orig:
-            sys.exit(f'{desc}: {site:#x} calls {tgt:#x}, expected {orig:#x}')
-        struct.pack_into('<HH', app, o, *encode_bl(site, syms[sym], kind))
+        w32 = (hw2 << 16) | hw1
+        if w32 == (orig | 1):
+            kind = 'fnptr'
+            struct.pack_into('<I', app, o, syms[sym] | 1)
+        else:
+            kind = branch_kind(hw1, hw2, site)
+            tgt = decode_bl(hw1, hw2, site)
+            if tgt != orig:
+                sys.exit(f'{desc}: {site:#x} calls {tgt:#x}, expected {orig:#x}')
+            struct.pack_into('<HH', app, o, *encode_bl(site, syms[sym], kind))
         print(f'  {site:#010x}: {kind} {orig:#010x} -> {desc} @ {syms[sym]:#010x}')
 
     fix_checksum(app)

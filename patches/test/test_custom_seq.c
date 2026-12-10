@@ -674,10 +674,42 @@ static void test_all_16_modes(void)
     run_step(3u, 0); assert(fw_cur_step == 12u);
 }
 
+static void test_reverb_quality_mem_space_knob(void)
+{
+    reset_all();
+    fw_param_live[FW_PARAM_SPACE] = 200u;
+
+    /* Hold MEMORY and sweep SPACE OUT across the 4 quality modes (0..3) */
+    fw_mem_btn(1, 0);
+    for (uint32_t q = 0; q < 4u; q++) {
+        uint32_t val = (q << 8) + 64u;
+        cs_knob_set_param(FW_PARAM_SPACE, val, 1);
+        assert(((fw_cs_flags >> 6) & 3u) == q);
+        assert(led_mask[0] == (uint16_t)(1u << q));
+        assert(led_mask[2] == 0u);
+        assert(fw_param_live[FW_PARAM_SPACE] == 200u); /* real sound unchanged */
+    }
+    fw_mem_btn(0, 0);
+
+    /* Catch Mode must stay locked until knob crosses real value (200) */
+    cs_knob_set_param(FW_PARAM_SPACE, 800u, 1);
+    assert(fw_param_live[FW_PARAM_SPACE] == 200u);
+    cs_knob_set_param(FW_PARAM_SPACE, 195u, 1);
+    assert(fw_param_live[FW_PARAM_SPACE] == 195u);
+
+    /* Switching sequencer mode preserves pattern reverb quality (q=3) */
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0); /* Step Edit */
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0); /* Mode Picker */
+    cs_on_step_tap(1u << MODE_EUCLID);
+    assert(fw_cs_mode == MODE_EUCLID);
+    assert(((fw_cs_flags >> 6) & 3u) == 3u);
+}
+
 int main(void)
 {
     test_ui_plocks_and_catch_mode();
     test_all_16_modes();
+    test_reverb_quality_mem_space_knob();
     printf("test_custom_seq: ALL PASSED (UI cycle, hold-step p-locks, catch mode, all 16 modes)\n");
     return 0;
 }

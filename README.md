@@ -239,10 +239,11 @@ python3 tools/volca_fw.py decode volcamodular_sys_0108.wav firmware/0108
 # Verify any firmware WAV
 python3 tools/volca_fw.py info build/all/volcamodular_0108_mod.wav
 
-# Build combined firmware (recommended: all features including Mode 4 Link / Swarm)
-python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm
+# Build combined firmware (recommended: all features including Mode 4 Link / Swarm & Beads Reverb)
+python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm reverb
 
 # Build individual patches
+python3 tools/patch.py --out build/reverb reverb
 python3 tools/patch.py --out build/custom_seq custom_seq
 python3 tools/patch.py --out build/chain_rec chain_rec
 python3 tools/patch.py --out build/step_edit step_edit
@@ -250,13 +251,14 @@ python3 tools/patch.py --out build/bounce_stoch bounce_stoch
 python3 tools/patch.py --out build/cc_takeover cc_takeover
 python3 tools/patch.py --out build/seq_midi_out seq_midi_out
 
-# Run all 6 host-side simulations (including 4-Volca ring & 16-progression harmony test)
+# Run all 7 host-side simulations (including 4-Volca ring, 16-progression harmony & Beads reverb tests)
 gcc -O1 -Wall -o /tmp/test_cc_takeover patches/test/test_cc_takeover.c && /tmp/test_cc_takeover
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_bounce_stoch patches/test/test_bounce_stoch.c && /tmp/test_bounce_stoch
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_chain_rec patches/test/test_chain_rec.c && /tmp/test_chain_rec
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_step_edit patches/test/test_step_edit.c && /tmp/test_step_edit
 gcc -O1 -Wall -Wextra -Werror -o /tmp/test_custom_seq patches/test/test_custom_seq.c && /tmp/test_custom_seq
 gcc -O1 -Wall -Wextra -Werror -I patches -o /tmp/test_link_swarm patches/test/test_link_swarm.c && /tmp/test_link_swarm
+gcc -O2 -Wall -Wextra -Werror -I patches patches/test/test_reverb.c patches/reverb.c -lm -o /tmp/test_reverb && /tmp/test_reverb
 ```
 
 ---

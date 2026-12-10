@@ -271,6 +271,15 @@ Stock 1.08 locks out recording whenever a pattern chain is active. With this fir
 - Incoming MIDI CCs 40–49 control parameters smoothly without fighting physical knobs.
 - Turning a physical knob takes priority for 500 ms (ignoring incoming CCs while you tweak); after an incoming CC takes over, the physical knob is ignored until it reaches or crosses the CC value.
 
+### Beads / Dattorro Stereo Algorithmic Reverb (`SPACE OUT`)
+- Replaces the stock 4-delay reverb with a **4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, soft `tanh` harmonic saturation, passivity ceiling, and 12-tap decorrelated stereo readout.
+- **`SPACE OUT` knob + CV**: Controls wet/dry mix, decay time (`0.35..0.95`), diffusion, damping, and LFO depth.
+- **`[MEMORY] + SPACE OUT` knob**: Selects the **4 Beads Quality Modes** (lights **Step LED `1–4`**, locks Catch Mode so reverb level never jumps, and saves the mode per pattern with `FUNC + MEMORY`):
+  - **Step `1` — Hi-Fi**: Wide bandwidth, clean uncolored tank, subtle chorus.
+  - **Step `2` — Clouds**: Warm 10.5 kHz bandwidth, lush diffuser smear, gentle harmonic drive.
+  - **Step `3` — Tape**: Vintage 8 kHz tape roll-off, warm tape saturation, wow/flutter LFO.
+  - **Step `4` — Cassette**: Lo-fi 5.2 kHz bandwidth, thick cassette compression & warble.
+
 ---
 
 ## 7. Flashing & Recovery Guide
