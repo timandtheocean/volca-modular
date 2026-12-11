@@ -71,6 +71,9 @@ static const rvb_preset_t REVERB_RODATA rvb_presets[VM_RVB_NUM_PRESETS] = {
 
 static const float REVERB_RODATA rvb_dly_ratios[4] = { 0.85f, 0.75f, 0.50f, 0.66f };
 
+/* Wet-path limiter ceiling (before dry is added) */
+#define VM_RVB_WET_CEIL 0.62f
+
 /* Clamp float to [lo, hi] */
 static inline float reverb_clamp(float x, float lo, float hi)
 {
@@ -239,6 +242,8 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
     if (eff_dec > 1.0f)
         eff_dec = 1.0f;
     float xs = eff_dec * (2.0f - eff_dec);
+    /* Long decay / feedback builds tank energy: trim the tank input to keep headroom */
+    r->in_comp = 1.0f - 0.5f * xs;
     r->krt   = 0.3125f + 0.64f * xs;
     if (r->krt_smooth < 0.1f)
         r->krt_smooth = r->krt;
@@ -318,6 +323,7 @@ void REVERB_SECT vm_reverb_init(vm_reverb_t *r)
     r->lfo1_c         = 1.0f;
     r->lfo2_c         = 1.0f;
     r->dry_gain       = 1.0f;
+    r->lim_gain       = 1.0f;
     r->last_raw_param = -1;
     r->preset         = 1u; /* Studio Plate default */
     r->raw_decay      = rvb_presets[1].def_decay;
@@ -382,15 +388,15 @@ void vm_reverb_set_amount(vm_reverb_t *r, float amount)
 #endif
 
 /* Set SPACE OUT parameter from raw Volca parameter (FUN_08016652) */
-void REVERB_SECT vm_reverb_set_param(vm_reverb_t *r, int32_t raw_param)
+void vm_reverb_set_param(vm_reverb_t *r, int32_t raw_param)
 {
 #ifdef __ARM_EABI__
     (void)raw_param;
     uint32_t knob_u10 = fw_space_knob & 0x3FFu;
     uint32_t cv_u10   = fw_space_cv   & 0x3FFu;
     uint32_t prev_cv  = r->last_cv_u10;
-    uint32_t adiff    = (cv_u10 >= prev_cv) ? (cv_u10 - prev_cv) : (prev_cv - cv_u10);
-    if ((cv_u10 - 1u) < 1022u && adiff <= 2u)
+    int32_t  cdiff    = (int32_t)(cv_u10 - prev_cv);
+    if ((cv_u10 - 1u) < 1022u && cdiff <= 2 && cdiff >= -2)
         cv_u10 = prev_cv;
     else
         r->last_cv_u10 = (uint16_t)cv_u10;
@@ -486,6 +492,9 @@ void REVERB_SECT vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const in
     float wet_g   = r->wet_gain;
     float dly_mix = r->dly_mix;
     float rvb_wet = r->rvb_wet;
+    float in_comp = r->in_comp;
+    float lim_env = r->lim_env;
+    float lim_g   = r->lim_gain;
 
     for (int i = 0; i < n_in; i += 2) {
         float dry0 = (float)in_mono[i]     * s32_to_f32;
@@ -498,6 +507,7 @@ void REVERB_SECT vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const in
             r->lp_in += in_lp * (x - r->lp_in);
             x = r->lp_in;
         }
+        x *= in_comp;
 
         /* Per-sample reverb feedback gain smoothing to prevent CV zipper noise */
         r->krt_smooth += (1.0f / 256.0f) * (r->krt - r->krt_smooth);
@@ -623,16 +633,28 @@ void REVERB_SECT vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const in
         float mid1  = (wl1 + wr1) * 0.5f;
         float side1 = (wr1 - wl1) * width;
 
-        float out_l0 = rvb_out_soft_clip(dry_g * dry0 + wet_g * (mid0 - side0));
-        float out_r0 = rvb_out_soft_clip(dry_g * dry0 + wet_g * (mid0 + side0));
-        float out_l1 = rvb_out_soft_clip(dry_g * dry1 + wet_g * (mid1 - side1));
-        float out_r1 = rvb_out_soft_clip(dry_g * dry1 + wet_g * (mid1 + side1));
+        /* Wet-path peak limiter: instant-attack envelope, slow release, smoothed gain.
+         * Keeps the wet signal under VM_RVB_WET_CEIL so the output soft clip is only a safety net. */
+        float wpk = (reverb_fabsf(mid1) + reverb_fabsf(side1)) * wet_g;
+        lim_env *= 0.9995f;
+        if (wpk > lim_env)
+            lim_env = wpk;
+        float lim_t = (lim_env > VM_RVB_WET_CEIL) ? (VM_RVB_WET_CEIL / lim_env) : 1.0f;
+        lim_g += ((lim_t < lim_g) ? 0.25f : 0.0005f) * (lim_t - lim_g);
+        float wg = wet_g * lim_g;
+
+        float out_l0 = rvb_out_soft_clip(dry_g * dry0 + wg * (mid0 - side0));
+        float out_r0 = rvb_out_soft_clip(dry_g * dry0 + wg * (mid0 + side0));
+        float out_l1 = rvb_out_soft_clip(dry_g * dry1 + wg * (mid1 - side1));
+        float out_r1 = rvb_out_soft_clip(dry_g * dry1 + wg * (mid1 + side1));
 
         out_stereo[2 * i + 0] = reverb_f2s32(-out_l0);
         out_stereo[2 * i + 1] = reverb_f2s32(-out_r0);
         out_stereo[2 * i + 2] = reverb_f2s32(-out_l1);
         out_stereo[2 * i + 3] = reverb_f2s32(-out_r1);
     }
+    r->lim_env  = lim_env;
+    r->lim_gain = lim_g;
 }
 
 #ifndef __ARM_EABI__

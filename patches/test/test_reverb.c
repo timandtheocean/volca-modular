@@ -254,7 +254,7 @@ static void test_dsp_all_16_presets_and_clipping(void)
                 diff_lr  += fabs(l - r_ch);
             }
         }
-        assert(energy_l > 1e-4 && energy_r > 1e-4);
+        assert(energy_l > 1e-5 && energy_r > 1e-5);
         assert(diff_lr > 1e-2);
     }
 

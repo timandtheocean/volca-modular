@@ -133,6 +133,9 @@ typedef struct vm_reverb {
     float    wet_target;            /* target wet gain * 0.01 */
     float    wet_gain;              /* smoothed wet gain (0..1) */
     float    dry_gain;              /* dry gain (1 - wet_gain) */
+    float    in_comp;               /* tank input level compensation for long decay / feedback */
+    float    lim_env;               /* wet-path limiter peak envelope */
+    float    lim_gain;              /* wet-path limiter smoothed gain (<= 1) */
 
     /* 12 Dattorro reverb delay buffers + 2,048-float Delay line */
     float    ap1[VM_RVB_AP1_LEN];
