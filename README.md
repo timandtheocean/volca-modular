@@ -8,6 +8,17 @@ Custom firmware patches, DSP modules, and reverse-engineering tools for the **Ko
 
 ---
 
+## How to Update the volca modular
+
+> **Warning:** Never play firmware update `.wav` files through speakers or headphones — the full-scale FSK audio tones can damage hearing or speakers.
+
+1. Connect your computer/interface audio output to the volca modular's **`SYNC IN`** jack using a **stereo 3.5 mm TRS cable** (not mono TS). Disable EQ, crossfade, and system notifications.
+2. Hold **`MEMORY + PLAY`** while turning the volca modular **ON** (`MEMORY` + `FUNC` light up solid; `MEMORY + PLAY` bypasses the version check so you can flash custom 1.08 or revert to stock 1.08 freely).
+3. Play `build/all/volcamodular_0108_mod.wav` (or any `.wav` below) from the beginning (~4 minutes) at ~70–100% clean output volume (`REC` lights up and step LEDs `1–16` fill progressively).
+4. When **`PLAY + REC + MEMORY + FUNC`** all light up solid, turn **OFF**, unplug `SYNC IN`, and power back on. (To revert to factory stock 1.08 at any time, flash `volcamodular_sys_0108.wav`.)
+
+---
+
 ## Pre-Built Firmware WAVs
 
 All patches execute out of application flash (`0x08010000–0x0801FFFF`) while leaving the bootloader (`0x08000000–0x08007FFF`) **100% byte-identical** to stock 1.08.

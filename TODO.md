@@ -21,10 +21,10 @@
 - [x] add sequencer midi out
   - patch `patches/seq_midi_out.c`, build: `python3 tools/patch.py seq_midi_out` -> `build/*.wav`
   - status: confirmed working on hardware (`build/all/volcamodular_0108_mod.wav` / `build/seq_midi_out/volcamodular_0108_seq_midi_out.wav`)
-- [ ] fix the issue that CC's are locking the controlls, so when you add patchcables with cv they are fight each other
+- [x] fix the issue that CC's are locking the controlls, so when you add patchcables with cv they are fight each other
   - cause: knob and incoming CC 40-49 both write the same PWM control voltage (CV is summed after it in analog)
   - patch `patches/cc_takeover.c`: soft takeover + knob hold (500 ms); host test `patches/test/test_cc_takeover.c`
-  - status: built + simulated, NOT yet tested on hardware
+  - status: confirmed working on hardware!
 - [x] try to make a new sequencer mode that is engade when you select both "bounch" and "stoch."  this mode will be like "bounch" and "stoch" combined and holding [FUNC] and dialing LPG2 cuttoff we can set the random octave changes. If the cuttoff is fully open we have full range random octave switches.
   - patch `patches/bounce_stoch.c`, build: `python3 tools/patch.py bounce_stoch` (or combined `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_bounce_stoch.c` (36k+ notes & 2k+ steps simulated)
@@ -33,17 +33,17 @@
   - patch `patches/chain_rec.c`, build: `python3 tools/patch.py chain_rec` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_chain_rec.c`
   - status: built + simulated, NOT yet tested on hardware
-- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Link/Swarm [`MEMORY<->REC` alternate] -> Normal; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT` + hold-step p-locks, automatic Catch Mode so sound never jumps)
+- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks, tap step 1–16 then turn `LPG2` for pitch & `SPACE OUT` for prob/`A:B` directly without holding step/`FUNC`, `REC` toggles note silently] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Link/Swarm [`MEMORY<->REC` alternate] -> Normal; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT`, automatic Catch Mode on `TIME`/`LPG1`/`LPG2`/`SPACE OUT` so sound never jumps)
   - patch `patches/custom_seq.c`, build: `python3 tools/patch.py custom_seq` (included in `build/all/volcamodular_0108_mod.wav`)
-  - host test `patches/test/test_custom_seq.c` (all 16 modes, UI cycle, hold-step p-locks, Catch Mode)
+  - host test `patches/test/test_custom_seq.c` (all 16 modes, UI cycle, direct Step Edit knobs, Catch Mode)
   - user manual: `USER_MANUAL.md`
   - status: built + simulated, NOT yet tested on hardware
 - [ ] inter-Volca Link / Swarm Mode 4 (reclaimed 8.1 KiB factory-test app flash, bootloader untouched; unhidden power-on `MEMORY` Device ID 1–16; sequential `MEMORY <-> REC` blink; split 1–8 RX / 9–16 TX strip; 16 embedded Blues/Jazz/Modal/Neo-Soul/Circle-of-5ths/Live chord progressions with exact chromatic voicings for Conductor + 2 Triads + Bass; 59-byte live SysEx Pattern Relay with 16/32/64/128-step slow broadcast, bar-quantized apply, arrival/bake mutation, Ring-Safe Soft Thru, targeted ID 1–16 beam, Cross-Mod / Poke / Inject / Hocket, CC 102–109, Catch-protected `[FUNC]+LPG1` Live Depth)
   - patch `patches/link_swarm.c` + `patches/link_swarm.h`, build: `python3 tools/patch.py --out build/all --name volcamodular_0108_mod.wav seq_midi_out cc_takeover chain_rec custom_seq link_swarm reverb`
   - host test `patches/test/test_link_swarm.c` (4-Volca closed-ring simulation, all 16 progressions, 59 B SysEx relay, Mode 4 UI & CCs)
   - status: built + simulated, NOT yet tested on hardware
-- [ ] Beads / Dattorro Figure-8 Stereo Algorithmic Reverb (`SPACE OUT` replacement in `.text_reverb` `0x08015CF4` + 31.8 KiB lower SRAM `0x20000000..0x20007C20`; 4-stage input allpass diffuser, modulated Figure-8 stereo tank with soft `tanh` drive and passivity ceiling, quadrature LFOs, 12-tap decorrelated stereo output; `[MEMORY] + SPACE OUT` selects Quality Mode 1–4 [`1: Hi-Fi`, `2: Clouds`, `3: Tape`, `4: Cassette`] shown on Step LEDs 1–4, Catch-protected and saved per pattern in `fw_cs_flags` bits 6–7)
+- [x] Beads / Dattorro Figure-8 Stereo Algorithmic Reverb + Stereo Delay (`SPACE OUT` replacement in `.text_reverb` `0x08015CF4` + 32 KiB lower SRAM `0x20000000..0x20007FFF`; 16 Presets via `[MEMORY] + SPACE OUT` [`1–8` Reverb, `9–16` Delay & Delay->Reverb], Decay/Feedback via `[MEMORY] + TIME`, Clean [`0`] vs. Mode 4 `[TAPE]` Drive [`>0`] via `[MEMORY] + LPG2`, `SPACE OUT` knob for Dry/Wet only and `SPACE OUT` CV for Reverb Decay / Delay Time, C1 soft-knee clipping protection, saved per pattern in `+0x028..+0x02B`)
   - patch `patches/reverb.c` + `patches/reverb.h`, build: `python3 tools/patch.py --out build/reverb reverb` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_reverb.c`
-  - status: built + simulated, NOT yet tested on hardware
+  - status: reverb confirmed working on hardware; upgraded with 16 Delay/Reverb presets, Clean/Tape drive, Decay & CV modulation
 
