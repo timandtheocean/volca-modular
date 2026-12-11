@@ -104,6 +104,7 @@
 #define fw_midi_rx_clk    FW_U8(0x2000d631)
 #define fw_midi_rx_note   FW_U8(0x2000d632)
 #define fw_midi_tx_enable FW_U8(0x2000d633)
+#define fw_opts           (*(volatile uint16_t *)0x2000de62) /* power-on FUNC settings word; bits 8.. = MIDI options */
 #define fw_pat_notes      FW_ARR(0x2000e0dc, uint8_t) /* 16 note bytes: bit7=on, 6..4=oct+4, 3..0=key */
 /* 4 unused bytes at +0x028..+0x02B (0x2000e0ec..0x2000e0ef, saved to flash per pattern):
  *   +0x028 (0x2000e0ec): Space Out preset (0..15: 0..7=Reverb, 8..15=Delay / Delay+Reverb)

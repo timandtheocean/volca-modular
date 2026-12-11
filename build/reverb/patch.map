@@ -1,12 +1,12 @@
 
 Discarded input sections
 
- .text          0x00000000        0x0 /home/timbos/temp/tmpxqj3pmbo/reverb.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpxqj3pmbo/reverb.o
- .bss           0x00000000        0x0 /home/timbos/temp/tmpxqj3pmbo/reverb.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp3_0lkyqu/reverb.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp3_0lkyqu/reverb.o
+ .bss           0x00000000        0x0 /home/timbos/temp/tmp3_0lkyqu/reverb.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp3_0lkyqu/reverb.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+                0x00000000       0x34 /home/timbos/temp/tmp3_0lkyqu/reverb.o
 
 Memory Configuration
 
@@ -15,6 +15,7 @@ PATCH            0x0801e0a0         0x00001f50         xr
 PATCH2           0x08018120         0x00001220         xr
 PATCH3           0x080193cc         0x00000798         xr
 PATCH4           0x08019b68         0x0000063c         xr
+PATCH5           0x08017504         0x000001b8         xr
 PREVERB          0x08015cf4         0x00000b00         xr
 PRAM             0x2000e800         0x00000600         rw
 *default*        0x00000000         0xffffffff
@@ -22,11 +23,11 @@ PRAM             0x2000e800         0x00000600         rw
 Linker script and memory map
 
                 0x080140d9                        rvb_next_knob_set_param = 0x80140d9
-LOAD /home/timbos/temp/tmpxqj3pmbo/reverb.o
+LOAD /home/timbos/temp/tmp3_0lkyqu/reverb.o
 
 .text_reverb    0x08015cf4      0xae8
  *(.text.reverb*)
- .text.reverb   0x08015cf4      0xa98 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+ .text.reverb   0x08015cf4      0xa98 /home/timbos/temp/tmp3_0lkyqu/reverb.o
                 0x08015fe8                vm_reverb_init
                 0x0801602c                vm_reverb_update_block
                 0x080160b8                vm_reverb_process
@@ -35,7 +36,7 @@ LOAD /home/timbos/temp/tmpxqj3pmbo/reverb.o
                 0x0801677e                reverb_process
  *(.rodata.reverb*)
  .rodata.reverb
-                0x0801678c       0x50 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+                0x0801678c       0x50 /home/timbos/temp/tmp3_0lkyqu/reverb.o
 
 .text_ext2
  *(.text.ext2*)
@@ -46,43 +47,47 @@ LOAD /home/timbos/temp/tmpxqj3pmbo/reverb.o
  *(.text.ext3*)
  *(.rodata.ext3*)
 
+.text_ext4
+ *(.text.ext4*)
+ *(.rodata.ext4*)
+
 .text_ext
  *(.text.ext.*)
  *(.text.ext)
  *link_swarm.o(.text*)
 
-.text           0x0801e0a0      0x504
+.text           0x0801e0a0      0x514
  *(.text.*)
  .text.rvb_recalc_params
-                0x0801e0a0      0x244 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+                0x0801e0a0      0x254 /home/timbos/temp/tmp3_0lkyqu/reverb.o
  .text.rvb_sync_pat
-                0x0801e2e4       0xbc /home/timbos/temp/tmpxqj3pmbo/reverb.o
+                0x0801e2f4       0xbc /home/timbos/temp/tmp3_0lkyqu/reverb.o
  .text.vm_reverb_set_param
-                0x0801e3a0       0x84 /home/timbos/temp/tmpxqj3pmbo/reverb.o
-                0x0801e3a0                vm_reverb_set_param
+                0x0801e3b0       0x84 /home/timbos/temp/tmp3_0lkyqu/reverb.o
+                0x0801e3b0                vm_reverb_set_param
  .text.rvb_knob_set_param
-                0x0801e424      0x180 /home/timbos/temp/tmpxqj3pmbo/reverb.o
-                0x0801e424                rvb_knob_set_param
+                0x0801e434      0x180 /home/timbos/temp/tmp3_0lkyqu/reverb.o
+                0x0801e434                rvb_knob_set_param
  *(.text)
  *(.rodata*)
 
-.glue_7         0x0801e5a4        0x0
- .glue_7        0x0801e5a4        0x0 linker stubs
+.glue_7         0x0801e5b4        0x0
+ .glue_7        0x0801e5b4        0x0 linker stubs
 
-.glue_7t        0x0801e5a4        0x0
- .glue_7t       0x0801e5a4        0x0 linker stubs
+.glue_7t        0x0801e5b4        0x0
+ .glue_7t       0x0801e5b4        0x0 linker stubs
 
-.vfp11_veneer   0x0801e5a4        0x0
- .vfp11_veneer  0x0801e5a4        0x0 linker stubs
+.vfp11_veneer   0x0801e5b4        0x0
+ .vfp11_veneer  0x0801e5b4        0x0 linker stubs
 
-.v4_bx          0x0801e5a4        0x0
- .v4_bx         0x0801e5a4        0x0 linker stubs
+.v4_bx          0x0801e5b4        0x0
+ .v4_bx         0x0801e5b4        0x0 linker stubs
 
-.iplt           0x0801e5a4        0x0
- .iplt          0x0801e5a4        0x0 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+.iplt           0x0801e5b4        0x0
+ .iplt          0x0801e5b4        0x0 /home/timbos/temp/tmp3_0lkyqu/reverb.o
 
-.rel.dyn        0x0801e5a4        0x0
- .rel.iplt      0x0801e5a4        0x0 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+.rel.dyn        0x0801e5b4        0x0
+ .rel.iplt      0x0801e5b4        0x0 /home/timbos/temp/tmp3_0lkyqu/reverb.o
 
 .bss
  *(.bss*)
@@ -92,7 +97,7 @@ LOAD /home/timbos/temp/tmpxqj3pmbo/reverb.o
  *(.data*)
 
 .igot.plt       0x2000e800        0x0
- .igot.plt      0x2000e800        0x0 /home/timbos/temp/tmpxqj3pmbo/reverb.o
+ .igot.plt      0x2000e800        0x0 /home/timbos/temp/tmp3_0lkyqu/reverb.o
 
 /DISCARD/
  *(.ARM.*)

@@ -96,7 +96,7 @@ Triggers only on loop **`A`** out of every **`B`** loops (counted per pattern, o
 
 Enter **Mode Picker** by pressing **`[MEMORY] + [REC]` twice** from Normal Mode (both **`MEMORY`** and **`REC`** blink).
 - **Tap step 1–16** to select the current pattern's engine (each mode loads musical sweet-spot defaults for Mod 1 & Mod 2 when selected).
-- **Tweak Mod 1 (`[FUNC] + LPG2`) & Mod 2 (`[FUNC] + SPACE OUT`)** right inside Mode Picker **or** at any time during Normal playback — step LEDs show a live visual meter while `FUNC` is held, then snap back on release.
+- **Tweak Mod 1 (`LPG2`) & Mod 2 (`SPACE OUT`)** right inside Mode Picker — just turn the knobs (no `FUNC` needed, just like Step Edit). Your sound is untouched (Catch-protected) until you exit; the step LEDs show a live meter, then return to the mode view. During Normal playback use **`[FUNC] + LPG2`** / **`[FUNC] + SPACE OUT`**.
 - **Per-pattern saving**: Each pattern saves its **Mode, Mod 1, Mod 2, and all 16 step conditions** inside pattern memory (`FUNC + MEMORY`). When you **chain patterns**, the volca modular automatically switches engines per bar!
 - **Per-step conditions apply everywhere**: Every probability and `A:B` condition set in Step Edit is honoured across all 16 modes.
 
@@ -243,6 +243,9 @@ Send on a unit's Device ID / MIDI channel *(CCs 102–106 also listen on Ch 16 w
 - **`CC 104`**: Step progression `+1` (`val > 0`) or reset to chord 1 (`val = 0`)
 - **`CC 105` / `CC 106`**: Set Scale (`0–13`) / Tonic (`0–11`) across ensemble
 - **`CC 107` / `CC 108`**: Remote Link Mod 1 / Link Mod 2 (`0–127`)
+- **`CC 110` / `CC 111`**: Sequencer **Mod 1 / Mod 2** of the current pattern (`0–127`)
+- **`CC 112` / `CC 113`**: Space Out **Decay / Feedback** and **Drive** (`0–127`; Drive below ~3% = Clean)
+- **`CC 114`**: Space Out **Preset** (`0–127` → `1–16`)
 - **`CC 109`**: Trigger live Pattern Relay Push (`0` = Next Neighbor, `1–16` = Device ID `1–16`, `127` = Broadcast All)
 - **SysEx Format**: `F0 7D 56 <cmd> <src_id> <dst_id> <ttl> <7-bit payload...> F7` (`0x01` Harmony 14 B · `0x02` Pattern Relay 59 B · `0x03` Telemetry/Hocket/Pattern Sync/Prog Control 11 B; `dst_id` `0..15` = Device ID, `0x7E` = Next Neighbor, `0x7F` = Broadcast All).
 
@@ -273,8 +276,8 @@ Stock 1.08 locks out recording whenever a pattern chain is active. With this fir
 
 ### 16-Preset Stereo Delay + Dattorro / Beads Reverb (`SPACE OUT`)
 - Replaces the stock 4-delay reverb with a **2,048-sample Stereo / Ping-Pong / Tape Delay + 4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, Mode 4 `[TAPE]` harmonic saturation, passivity ceiling, **200 Hz wet highpass filter + 5 kHz 6 dB/octave wet lowpass rolloff**, C1-continuous output soft-clipping protection, and 12-tap decorrelated stereo readout.
-- **`SPACE OUT` knob**: Controls **Dry/Wet mix** and stereo width *(isolated from CV)*.
-- **`SPACE OUT` CV input**: Modulates **Reverb Decay** (in Reverb Presets `1–8`) or **Delay Time only** (in Delay & Delay+Reverb Presets `9–16`) with per-sample 2-pole smoothing (zipper-free, no Dry/Wet changes).
+- **`SPACE OUT` knob**: Controls **Dry/Wet mix** and stereo width *(CV adds to it, like stock, so a patched CV is always audible)*.
+- **`SPACE OUT` CV input**: Modulates **Reverb Decay** (in Reverb Presets `1–8`) or **Delay Time only** (in Delay & Delay+Reverb Presets `9–16`) with per-sample 2-pole smoothing (zipper-free); the CV also opens the Dry/Wet amount.
 - **`[MEMORY] + TIME` knob**: Adjusts **Reverb Decay / Delay Feedback** (`1–16` LED bar, Catch-protected on `EG2 TIME`, saved per pattern).
 - **`[MEMORY] + LPG2` knob**: Adjusts **Clean / Mode 4 `[TAPE]` Drive** (Catch-protected on `LPG2 CUTOFF`, saved per pattern):
   - **Full CCW (`0`, all LEDs off) — Clean Mode**: No quality DSP (bypasses `tanh` saturation, input LP & extra tape warble).
@@ -308,9 +311,10 @@ Stock 1.08 locks out recording whenever a pattern chain is active. With this fir
 | Hold at Power-On | Function |
 |---|---|
 | **`REC`** | Display firmware version |
-| **`FUNC`** | Global settings (steps 6 & 7 MIDI Clock/Note RX unlocked; `REC` saves) |
+| **`FUNC`** | Global settings (`REC` saves): steps 6 & 7 = MIDI Clock / Note RX · **step 9 = MIDI Clock *output* disabled** (stops `0xF8`/Start) · **step 10 = MIDI Thru enabled** (re-sends incoming channel messages and, when clock out is disabled, realtime bytes; SysEx is not forwarded. Beware of loops in ring topologies.) |
 | **`MEMORY`** | MIDI Channel / **Device ID (`1–16`)** select (unlocked; `REC` saves) |
 | **`MEMORY + PLAY`** | **Firmware update mode** (`MEMORY + FUNC` light solid) |
+| **`PLAY + REC`** | *(Factory hardware-test routine removed to free flash.)* |
 | **`FUNC + MEMORY`** | Factory reset sequences (`PLAY + REC` blink; `REC` confirms, `PLAY` cancels) |
 
 > **Warning:** Never play firmware update `.wav` files through speakers or headphones — the full-scale FSK audio tones can damage hearing or speakers.

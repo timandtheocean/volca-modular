@@ -79,7 +79,7 @@ static void test_presets_decay_drive_and_cv(void)
         sat_prev = r.tank_sat;
     }
 
-    /* Presets 1-8 (Reverb): CV controls Reverb Decay without altering wet_target */
+    /* Presets 1-8 (Reverb): CV sweeps Reverb Decay and opens wet like stock */
     for (uint8_t p = 0; p < 8u; p++) {
         vm_reverb_set_preset(&r, p);
         vm_reverb_set_amount(&r, 0.5f);
@@ -90,11 +90,11 @@ static void test_presets_decay_drive_and_cv(void)
         assert(near_f(r.dly_mix, 0.0f, 1e-6f));
 
         vm_reverb_set_cv(&r, 0.8f);
-        assert(near_f(r.wet_target, wet_before, 1e-6f)); /* CV never changes Dry/Wet! */
-        assert(r.krt > krt_low);                         /* CV increases Reverb Decay! */
+        assert(r.wet_target > wet_before); /* CV adds to the SPACE OUT amount */
+        assert(r.krt > krt_low);           /* CV increases Reverb Decay! */
     }
 
-    /* Presets 9-16 (Delay & Delay->Reverb): CV controls Delay Time ONLY (never wet_target or krt) */
+    /* Presets 9-16 (Delay & Delay->Reverb): CV controls Delay Time (never krt) */
     for (uint8_t p = 8u; p < 16u; p++) {
         vm_reverb_set_preset(&r, p);
         vm_reverb_set_amount(&r, 0.5f);
@@ -106,7 +106,7 @@ static void test_presets_decay_drive_and_cv(void)
         assert(r.dly_mix > 0.5f);
 
         vm_reverb_set_cv(&r, 0.5f);
-        assert(near_f(r.wet_target, wet_before, 1e-6f)); /* CV never changes Dry/Wet! */
+        assert(r.wet_target > wet_before);                 /* CV adds to the SPACE OUT amount */
         assert(near_f(r.krt, krt_before, 1e-6f));        /* CV never changes Reverb Decay in Delay/Reverb! */
         assert(r.dly_target > dly_low);                  /* CV increases Delay Time! */
     }

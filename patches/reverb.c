@@ -8,7 +8,7 @@
  *        python3 tools/patch.py reverb
  *
  * Panel & CV control on Volca Modular:
- *   - SPACE OUT knob      : Dry/Wet mix & stereo width (isolated from CV)
+ *   - SPACE OUT knob      : Dry/Wet mix & stereo width (CV adds to it, like stock)
  *   - SPACE OUT CV        : Modulates Reverb Decay (Presets 1-8) or Delay Time (Presets 9-16)
  *   - [MEMORY] + SPACE OUT: Select Preset 1-16 (Step LEDs 1-16: 1-8 Reverb, 9-16 Delay / Delay+Reverb)
  *   - [MEMORY] + TIME     : Adjust Decay / Feedback (Step LEDs 1-16 bar, Catch-protected)
@@ -211,8 +211,10 @@ static __attribute__((noinline)) float REVERB_SECT rvb_dly_read_frac(
 /* Recompute Delay + Reverb parameters from amount, cv, preset, decay, and drive */
 static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
 {
-    float x   = r->amount;
     float cv  = r->cv;
+    float x   = r->amount + cv; /* CV opens the wet amount like stock, so a patched CV is always audible */
+    if (x > 1.0f)
+        x = 1.0f;
     float dec = r->decay;
     float drv = r->drive;
 
@@ -221,7 +223,7 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
     uint32_t style = pr->cfg & 3u;
     float fstyle   = (float)style * 0.125f;
 
-    /* Piecewise wet target curve (controlled by SPACE OUT knob only, never CV) */
+    /* Piecewise wet target curve (SPACE OUT knob + CV) */
     float w;
     if (x < 0.25f)
         w = x + x;
@@ -237,8 +239,8 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
     r->diff1 = 0.50f  + 0.50f * fstyle;
     r->diff2 = 0.375f + 0.50f * fstyle;
 
-    /* Reverb Decay (CV adds to Decay in Reverb presets 1-8 only) */
-    float eff_dec = (pr->dly_time == 0u) ? (dec + cv * 0.75f) : dec;
+    /* Reverb Decay (CV sweeps Decay up to maximum in Reverb presets 1-8) */
+    float eff_dec = (pr->dly_time == 0u) ? (dec + cv * (1.0f - dec)) : dec;
     if (eff_dec > 1.0f)
         eff_dec = 1.0f;
     float xs = eff_dec * (2.0f - eff_dec);

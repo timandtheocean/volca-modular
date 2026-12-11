@@ -36,6 +36,7 @@ SECTIONS = [
     ('.text_ext',    0x08018120, 0x08019340 - 0x08018120, False),
     ('.text_ext2',   0x080193CC, 0x08019B64 - 0x080193CC, False),
     ('.text_ext3',   0x08019B68, 0x0801A1A4 - 0x08019B68, False),
+    ('.text_ext4',   0x08017504, 0x080176BC - 0x08017504, False),
     ('.text_reverb', 0x08015CF4, 0x080167F4 - 0x08015CF4, False),
 ]
 
@@ -72,6 +73,7 @@ FW_MIDI_RX_NOTE_ON = 0x080168EE
 FW_MIDI_RX_NOTE_OFF = 0x0801690C
 FW_MIDI_RX_POP = 0x08016AAA
 FW_MIDI_USED = 0x0801786C
+FW_MIDI_TX_BYTE = 0x080169FC
 
 # Canonical wrapper priority order (outermost -> innermost) when multiple
 # patches wrap the same call site, independent of CLI argument order.
@@ -174,12 +176,32 @@ PATCHES = {
         (0x08016D96, FW_MIDI_RX_NOTE_ON, 'ls_midi_rx_note_on'),
         (0x08016D80, FW_MIDI_RX_NOTE_OFF, 'ls_midi_rx_note_off'),
         (0x08012CF0, FW_NOTE_ON_SRC, 'ls_kbd_note_on'),      # touch keyboard steers Harmony/Live Prog
+        # stock realtime TX (clock 0xF8 x5, start 0xFA) -> gated by "MIDI clock out off" option
+        (0x0801180C, FW_MIDI_TX_BYTE, 'ls_tx_rt'),
+        (0x08011936, FW_MIDI_TX_BYTE, 'ls_tx_rt'),
+        (0x08011C24, FW_MIDI_TX_BYTE, 'ls_tx_rt'),
+        (0x0801205A, FW_MIDI_TX_BYTE, 'ls_tx_rt'),
+        (0x080120A2, FW_MIDI_TX_BYTE, 'ls_tx_rt'),
+        (0x08012268, FW_MIDI_TX_BYTE, 'ls_tx_rt'),
     ],
     'reverb': [
         (0x08014CF6, FW_REVERB_INIT, 'reverb_init'),        # main: init reverb state & delay lines
         (0x0801405E, FW_REVERB_PARAM, 'reverb_set_param'),  # knob/CV SPACE OUT parameter update
         (0x0801013C, FW_REVERB_PROC, 'reverb_process'),     # DMA1_Stream4_IRQHandler literal fnptr
         (0x08010828, FW_SET_PARAM, 'rvb_knob_set_param', 'rvb_next_knob_set_param'),
+    ],
+}
+
+# patch name -> list of (address, expected original bytes, new bytes, description)
+# Same-size in-place byte edits of stock code (verified before writing).
+RAW_PATCHES = {
+    'link_swarm': [
+        # power-on FUNC global-settings menu: 8 -> 16 toggle steps (steps 9-16 = new MIDI options)
+        (0x080172D8, b'\x08\x2d', b'\x10\x2d', 'settings menu: show 16 option LEDs'),
+        (0x08017326, b'\x07\x2a', b'\x0f\x2a', 'settings menu: accept steps 9-16'),
+        (0x0801737C, b'\x08\x2d', b'\x10\x2d', 'settings menu: clear 16 option LEDs'),
+        # remove hardware test routine (power-on PLAY+REC, boot mode 8): frees 0x08017504..0x080176BB
+        (0x08014DD8, b'\x02\xf0\x94\xfb', b'\x00\xbf\x00\xbf', 'drop call to hardware test mode 8'),
     ],
 }
 
@@ -370,6 +392,14 @@ def main():
         app[fo:fo + 4] = FACTORY_TEST_STUB
         print(f'  {FACTORY_TEST_ENTRY:#010x}: stubbed factory test entry (bx lr; nop)')
     print(f'total patch code: {total_code} bytes')
+
+    for name in names:
+        for addr, old, new, desc in RAW_PATCHES.get(name, []):
+            o = addr - APP_BASE
+            if bytes(app[o:o + len(old)]) != old:
+                sys.exit(f'{desc}: unexpected bytes at {addr:#x}')
+            app[o:o + len(new)] = new
+            print(f'  {addr:#010x}: raw {desc}')
 
     for site, orig, sym, desc in sites:
         o = site - APP_BASE

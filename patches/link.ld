@@ -11,6 +11,7 @@ MEMORY
   PATCH2  (rx) : ORIGIN = 0x08018120, LENGTH = 0x08019340 - 0x08018120
   PATCH3  (rx) : ORIGIN = 0x080193CC, LENGTH = 0x08019B64 - 0x080193CC
   PATCH4  (rx) : ORIGIN = 0x08019B68, LENGTH = 0x0801A1A4 - 0x08019B68
+  PATCH5  (rx) : ORIGIN = 0x08017504, LENGTH = 0x080176BC - 0x08017504
   PREVERB (rx) : ORIGIN = 0x08015CF4, LENGTH = 0x080167F4 - 0x08015CF4
   PRAM    (rw) : ORIGIN = 0x2000E800, LENGTH = 0x600
 }
@@ -26,6 +27,9 @@ SECTIONS
   .text_ext3 : {
     *(.text.ext3*) *(.rodata.ext3*)
   } > PATCH4
+  .text_ext4 : {
+    *(.text.ext4*) *(.rodata.ext4*)
+  } > PATCH5
   .text_ext : {
     *(.text.ext.*) *(.text.ext)
     *link_swarm.o(.text*)

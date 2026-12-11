@@ -29,9 +29,11 @@
 #ifdef __arm__
 #define LS_SEC2  __attribute__((section(".text.ext2")))
 #define LS_SEC3  __attribute__((section(".text.ext3")))
+#define LS_SEC4  __attribute__((section(".text.ext4")))
 #else
 #define LS_SEC2
 #define LS_SEC3
+#define LS_SEC4
 #endif
 #define CH(r, q) ((uint8_t)((((uint32_t)(q) & 0x0Fu) << 4) | ((uint32_t)(r) & 0x0Fu)))
 
@@ -695,12 +697,71 @@ LS_SEC3 uint32_t ls_always_true(void)
     return 1u;
 }
 
+/* ---- Power-on [FUNC] MIDI options (settings word 0x2000de62, steps 9..16 = bits 8..15) ---- */
+#define MO_CLK_OUT_OFF 0x0100u /* step 9:  no MIDI clock/start out */
+#define MO_THRU        0x0200u /* step 10: echo received channel messages to MIDI out */
+
+/* Stock realtime TX (clock 0xF8, start 0xFA) */
+LS_SEC4 void ls_tx_rt(uint32_t b)
+{
+    if (!(fw_opts & MO_CLK_OUT_OFF)) fw_midi_tx_byte(b);
+}
+
+/* MIDI Thru: complete channel messages are re-sent atomically so they never interleave
+ * with sequencer notes; SysEx is skipped (Link has its own ring-safe Soft Thru). */
+static struct { uint8_t st, n, d1, sx; } mo_th;
+
+static LS_SEC4 NOINLINE void mo_thru(uint32_t b)
+{
+    if (b >= 0xF8u) {
+        if (b < 0xFDu && (fw_opts & MO_CLK_OUT_OFF)) fw_midi_tx_byte(b);
+        return;
+    }
+    if (b >= 0x80u) {
+        mo_th.sx = (b == 0xF0u);
+        mo_th.st = (b < 0xF0u) ? (uint8_t)b : 0u;
+        mo_th.n  = 0u;
+        return;
+    }
+    if (mo_th.sx || mo_th.st == 0u) return;
+    if (mo_th.st >= 0xC0u && mo_th.st < 0xE0u) {
+        fw_midi_tx_byte(mo_th.st);
+        fw_midi_tx_byte(b);
+    } else if (mo_th.n == 0u) {
+        mo_th.d1 = (uint8_t)b;
+        mo_th.n  = 1u;
+    } else {
+        mo_th.n = 0u;
+        fw_midi_tx_byte(mo_th.st);
+        fw_midi_tx_byte(mo_th.d1);
+        fw_midi_tx_byte(b);
+    }
+}
+
+/* CC 110..114: Mod 1, Mod 2, FX decay/feedback, FX drive, FX preset (same effect as the panel).
+ * Mod 1/2 and decay/drive are adjacent bytes in RAM, so they are indexed by CC number. */
+static LS_SEC4 NOINLINE void mo_cc(uint32_t cc, uint32_t val)
+{
+    uint8_t v8 = (uint8_t)(val << 1);
+    if (cc < 112u) {
+        (&fw_cs_mod1)[cc - 110u] = v8;
+    } else if (cc < 114u) {
+        if (cc == 113u && v8 < 4u) v8 = 0u;
+        (&fw_rvb_decay)[cc - 112u] = v8;
+        fw_rvb_flags |= (uint8_t)(1u << (cc - 112u));
+    } else {
+        fw_rvb_preset = (uint8_t)(val >> 3);
+        fw_rvb_flags  = 0u;
+    }
+}
+
 /* ---- Hook 2: MIDI RX byte stream (SysEx F0 7D 56 interceptor + clock loop guard) ---- */
-uint32_t ls_midi_rx_pop(void)
+LS_SEC4 uint32_t ls_midi_rx_pop(void)
 {
     for (;;) {
         uint32_t b = fw_midi_rx_pop();
         if (b == 0xFFu) return 0xFFu;
+        if (fw_opts & MO_THRU) mo_thru(b);
 
         /* Real-time messages (0xF8..0xFE) may appear inside SysEx: never break SysEx state */
         if (b >= 0xF8u) {
@@ -800,6 +861,10 @@ LS_SEC3 void ls_midi_rx_cc(int ch, uint32_t cc, uint32_t val)
                 return;
             }
         }
+        return;
+    }
+    if (cc >= 110u && cc <= 114u) {
+        if (ch == (int)ls_my_id()) mo_cc(cc, val);
         return;
     }
     fw_midi_rx_cc(ch, cc, val);
@@ -1132,7 +1197,7 @@ LS_SEC3 void ls_ui_draw_leds(void)
         fw_led_set(1, fw_cur_step, 1);
 }
 
-LS_SEC3 void ls_ui_on_exit(void)
+LS_SEC2 void ls_ui_on_exit(void)
 {
     ls.rec_held    = 0u;
     ls.rec_beamed  = 0u;

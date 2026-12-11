@@ -46,6 +46,7 @@ All patches execute out of application flash (`0x08010000–0x0801FFFF`) while l
 | **Application Flash** | `0x08010000–0x0801FFFF` | 64 KiB | Main synth/sequencer firmware (`KORG1C` header, checksum at `0x0801FFF8`) |
 | **`PREVERB` Flash Slot** | `0x08015CF4–0x080167F3` | 2,816 B | In-place `.text_reverb` DSP audio loop & `.rodata.reverb` preset tables |
 | **`PATCH2..4` Flash Slots** | `0x08018120–0x0801A1A3` | 8,180 B | Reclaimed factory-test regions (`.text_ext`, `.text_ext2`, `.text_ext3`; `0x08019340–0x080193CB` preserved for bootloader, `0x08019B64` stubbed with `bx lr; nop`) |
+| **`PATCH5` Flash Slot** | `0x08017504–0x080176BB` | 440 B | Reclaimed factory hardware-test routine (`.text_ext4`: MIDI options / Thru / CC 110–114) |
 | **`PATCH` Flash Slot** | `0x0801E0A0–0x0801FFEF` | 8,016 B | Unused tail of app sector (`.text`, `.rodata`) |
 | **DSP Lower SRAM** | `0x20000000–0x20007FFF` | 32 KiB | `vm_reverb_t` (`32,028 B`: 12 coprime Dattorro delay lines + 2,048-float Delay line + state) |
 | **Pattern SRAM** | `0x20008000–0x2000AFFF` | 12 KiB | 16 × `0x300`-byte pattern slots (`PTHD`..`PTFT`); active edit buffer at `0x2000E0C4` |

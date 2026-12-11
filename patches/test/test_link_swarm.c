@@ -98,6 +98,7 @@ typedef struct {
     uint8_t  midi_rx_clk;
     uint8_t  midi_rx_note;
     uint8_t  midi_tx_enable;
+    uint16_t opts;
     uint32_t param_live[10];
 
     /* LEDs */
@@ -171,6 +172,7 @@ static int    cur_unit = 0;
 #define fw_midi_rx_clk    (V->midi_rx_clk)
 #define fw_midi_rx_note   (V->midi_rx_note)
 #define fw_midi_tx_enable (V->midi_tx_enable)
+#define fw_opts           (V->opts)
 #define fw_param_val(id)  (V->param_live[(uint32_t)(id)])
 
 #define fw_pat_notes      (V->cur_pat_buf + 0x18u)
@@ -1004,8 +1006,64 @@ static void test_ccs_and_influence_modes(void)
     printf("  [OK] Test 4: CC 102-109, Cross-Mod, Hocket, Poke, Inject, Pattern Sync, stock SysEx + 0xF8\n");
 }
 
+/* Power-on MIDI options: clock-out gate, MIDI Thru, CC 110..114 */
+static void test_midi_options(void)
+{
+    select_unit(0);
+    V->tx_head = V->tx_tail = 0u;
+    ls_tx_rt(0xF8u);
+    assert(V->tx_head == 1u); /* default: clock out enabled */
+    V->tx_head = V->tx_tail = 0u;
+    fw_opts = 0x0100u;
+    ls_tx_rt(0xF8u);
+    ls_tx_rt(0xFAu);
+    assert(V->tx_head == 0u); /* clock out disabled */
+
+    /* Thru off: nothing forwarded */
+    fw_opts = 0u;
+    static const uint8_t msg[] = { 0x90, 0x3C, 0x7F, 0x3D, 0x7F, 0xC0, 0x05, 0xF0, 0x7D, 0x01, 0xF7, 0xF8, 0xB0, 0x07, 0x40 };
+    for (unsigned i = 0; i < sizeof msg; i++) rx_push(0, msg[i]);
+    while (ls_midi_rx_pop() != 0xFFu) {}
+    assert(V->tx_head == 0u);
+
+    /* Thru on, clock out on: channel msgs (incl. running status) forwarded, SysEx + clock not */
+    fw_opts = 0x0200u;
+    for (unsigned i = 0; i < sizeof msg; i++) rx_push(0, msg[i]);
+    while (ls_midi_rx_pop() != 0xFFu) {}
+    static const uint8_t exp1[] = { 0x90, 0x3C, 0x7F, 0x90, 0x3D, 0x7F, 0xC0, 0x05, 0xB0, 0x07, 0x40 };
+    assert(V->tx_head == sizeof exp1 && memcmp(V->tx_q, exp1, sizeof exp1) == 0);
+
+    /* Thru on + clock out off: realtime clock is echoed too */
+    V->tx_head = V->tx_tail = 0u;
+    fw_opts = 0x0300u;
+    rx_push(0, 0xF8u);
+    while (ls_midi_rx_pop() != 0xFFu) {}
+    assert(V->tx_head == 1u && V->tx_q[0] == 0xF8u);
+    fw_opts = 0u;
+
+    /* CC 110..114 */
+    uint8_t ch = V->midi_ch;
+    ls_midi_rx_cc(ch, 110u, 64u);
+    ls_midi_rx_cc(ch, 111u, 100u);
+    assert(fw_cs_mod1 == 128u && fw_cs_mod2 == 200u);
+    fw_rvb_flags = 0u;
+    ls_midi_rx_cc(ch, 112u, 90u);
+    assert(fw_rvb_decay == 180u && (fw_rvb_flags & 1u));
+    ls_midi_rx_cc(ch, 113u, 1u);
+    assert(fw_rvb_drive == 0u && (fw_rvb_flags & 2u));
+    ls_midi_rx_cc(ch, 113u, 60u);
+    assert(fw_rvb_drive == 120u);
+    ls_midi_rx_cc(ch, 114u, 127u);
+    assert(fw_rvb_preset == 15u && fw_rvb_flags == 0u);
+    ls_midi_rx_cc(ch, 110u, 10u);
+    assert(fw_cs_mod1 == 20u);
+    ls_midi_rx_cc((ch + 1) & 15, 110u, 99u); /* other channel ignored */
+    assert(fw_cs_mod1 == 20u);
+}
+
 int main(void)
 {
+    test_midi_options();
     test_mode4_ui();
     test_harmony_16_progressions();
     test_pattern_relay_ring();

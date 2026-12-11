@@ -5,7 +5,7 @@
  * 2.8 KiB reverb flash slot (.text_reverb at 0x08015CF4).
  *
  * Panel & CV Controls:
- *   - SPACE OUT knob       : Dry/Wet mix & stereo width (never modulated by CV)
+ *   - SPACE OUT knob       : Dry/Wet mix & stereo width (CV adds to it, like stock)
  *   - SPACE OUT CV input   : Modulates Reverb Decay (Presets 1-8) or Delay Time (Presets 9-16)
  *   - [MEMORY] + SPACE OUT : Select Preset 1-16 (shown on Step LEDs 1-16, saved per pattern):
  *                              1-8  = Reverb Presets (Room, Plate, Chamber, Hall, Spring,

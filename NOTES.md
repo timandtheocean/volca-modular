@@ -117,3 +117,10 @@ ring = 1 V/oct pitch offset 0..+6 V.)
 * App checksum: 16-bit little-endian word sum over the whole 64 KiB app == 0; word at app+0xFFF8 is the
   adjuster. App trailer: `<cksum> 01 08 "M2ED"`. App version (REC power-on display) = bytes at 0x0801000C.
 * Power-on buttons: 0x80 FUNC, 0x40 MEMORY, 0x20 REC, 0x10 PLAY.
+
+## MIDI options (settings word 0x2000de62)
+- Bits 8/9 (menu steps 9/10, FUNC at power-on): clock-out disabled / MIDI Thru enabled. Stock uses bits 0-7; menu loops patched 8->16 via RAW_PATCHES.
+- Stock 0xF8/0xFA TX sites are hooked to `ls_tx_rt` (drops them when clock-out is off). Thru runs in `ls_midi_rx_pop`.
+- CC 110-114 (`mo_cc`): Mod1, Mod2, FX decay, FX drive, FX preset.
+- Boot mode 8 (PLAY+REC, ADC test routine FUN_08017504) was removed; its 440 B form region PATCH5 (.text_ext4).
+- Mode Picker: LPG2/SPACE OUT edit Mod1/Mod2 directly without FUNC (like Step Edit).

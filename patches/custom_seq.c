@@ -515,7 +515,7 @@ void cs_toggle_rec(void)
 
 /* ---- 3. Modal stack & step-strip hooks ---- */
 
-void cs_on_func_press(void)
+CS_EXT_SECT void cs_on_func_press(void)
 {
     if (cs.ui_mode != CS_UI_NORMAL) {
         cs.func_used = 0;
@@ -525,19 +525,19 @@ void cs_on_func_press(void)
     fw_close_modals();
 }
 
-void cs_on_close_modals(void)
+CS_EXT_SECT void cs_on_close_modals(void)
 {
     if (cs.ui_mode != CS_UI_NORMAL) cs_exit(0);
     fw_close_modals();
 }
 
-void cs_on_func_step(uint32_t mask)
+CS_EXT_SECT void cs_on_func_step(uint32_t mask)
 {
     if (cs.ui_mode != CS_UI_NORMAL) cs.func_used = 1;
     fw_func_step_btn(mask);
 }
 
-void cs_view_led_update(uint32_t view)
+CS_EXT_SECT void cs_view_led_update(uint32_t view)
 {
     uint32_t cur = fw_ui_view;
 
@@ -738,10 +738,12 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
             return;
         }
 
-        if (func_held) {
+        /* Mode Picker: the two knobs edit Mod 1 / Mod 2 directly, like Step Edit */
+        if (func_held || cs.ui_mode == CS_UI_MODE_PICK) {
             cs_catch_engage(id, val);
-            if (cs.ui_mode != CS_UI_NORMAL) cs.func_used = 1;
-            else                            cs.mod_leds  = 1;
+            if (cs.ui_mode == CS_UI_NORMAL) cs.mod_leds = 1;
+            else if (func_held)             cs.func_used = 1;
+            else                            cs.edit_led_ms = 900u;
 
             uint8_t v8  = (uint8_t)(val >> 2);
             int is_mod2 = (id == FW_PARAM_SPACE);
@@ -1279,7 +1281,7 @@ void cs_ms_tick(void)
     ls_on_ms_tick();
 #endif
     if (cs.edit_led_ms != 0u && --cs.edit_led_ms == 0u) {
-        if (cs.ui_mode == CS_UI_STEP_EDIT && fw_ui_view == CS_VIEW_CODE &&
+        if ((cs.ui_mode == CS_UI_STEP_EDIT || cs.ui_mode == CS_UI_MODE_PICK) && fw_ui_view == CS_VIEW_CODE &&
             (fw_btn_held & (FW_BTN_FUNC | FW_BTN_MEM)) == 0u && fw_touch_held == 0u) {
             cs_draw_ui_leds();
         }
