@@ -69,15 +69,15 @@ Stock 1.08 leaves several zeroed regions inside each `0x300`-byte pattern record
 
 ### 1. `patches/reverb.c` & `patches/reverb.h` — Stereo Delay + Dattorro / Beads Reverb
 - **Audio Path**: Invoked from `DMA1_Stream4_IRQHandler` via literal function pointer at `0x0801013C` (`16` mono 32-bit PCM samples in → `32` interleaved stereo 32-bit PCM samples out at 48 kHz).
-- **2× Decimated / Interpolated Topology**:
-  - Symmetric-numerator 2nd-order lowpass biquad decimates input pairs to 24 kHz; dual reconstruction biquads upsample Left/Right wet outputs back to 48 kHz.
-  - **Delay Stage (`dly[2048]`)**: 12 kHz sub-stepped circular buffer (`ubfx` mask wrap `0x7FF`) with fractional linear interpolation, L/R tap ratio table (`0.85`, `0.75`, `0.50`, `0.66`), LFO wow/flutter modulation, and configurable send into the reverb diffuser.
-  - **Reverb Stage**: 4-stage Schroeder all-pass input diffuser (`ap1..ap4`: `89, 73, 179, 137` floats) feeding a cross-coupled figure-8 stereo tank (`dap1..4`, `del1..4`: `313..1039` floats) with quadrature LFO modulation, 1-pole loop damping, DC blockers, and 12 decorrelated stereo output taps.
+- **2× Decimated / Interpolated Topology & Wet Filtering**:
+  - Input pairs are decimated to 24 kHz through a ~5 kHz anti-aliasing lowpass filter; stereo wet outputs pass through a **200 Hz 1-pole highpass filter** (removing sub-bass mud and CV modulation thump) followed by linear 2× upsampling and a **5 kHz 6 dB/octave (1-pole) lowpass rolloff** at 48 kHz.
+  - **Delay Stage (`dly[2048]`)**: 12 kHz sub-stepped circular buffer (`0x7FF` wrap) with 2-sample input averaging, 12→24 kHz linear tap interpolation, a **per-sample 2-pole ($C^1$-continuous) delay-time smoother** (eliminating 3 kHz block-rate and 375 Hz ADC-step zipper/robotic noise), L/R tap ratio table (`0.85`, `0.75`, `0.50`, `0.66`), LFO wow/flutter modulation, and configurable send into the reverb diffuser.
+  - **Reverb Stage**: 4-stage Schroeder all-pass input diffuser (`ap1..ap4`: `89, 73, 179, 137` floats) feeding a cross-coupled figure-8 stereo tank (`dap1..4`, `del1..4`: `313..1039` floats) with per-sample smoothed `krt`, quadrature LFO modulation, 1-pole loop damping, DC blockers, and 12 decorrelated stereo output taps.
 - **Quality DSP & Gain Staging**:
-  - When `drive == 0` (`[MEM] + LPG2` full CCW): bypasses `lp_in`, loop damping filter in delay, and `rvb_fast_tanh` Pade saturation.
-  - When `drive > 0`: engages Mode 4 `[TAPE]` input LP roll-off (`0.75 -> 0.375`), loop damping (`0.625 -> 0.25`), rational Pade `tanh` harmonic saturation, and LFO excursion (`4..10` samples).
+  - When `drive == 0` (`[MEM] + LPG2` full CCW): bypasses `lp_in` and `rvb_fast_tanh` Pade saturation.
+  - When `drive > 0`: engages Mode 4 `[TAPE]` input LP roll-off (`0.75 -> 0.375`), loop damping (`0.625 -> 0.25`), rational Pade `tanh` harmonic saturation, and LFO excursion.
   - Feedback stability & clipping protection: `rvb_drive_and_limit()` applies saturation and a smooth passivity ceiling (`0.82 + 0.28 * tanh(...)`) *after* summing input + feedback (`d + fb * krt`). Master output uses a C1-continuous soft-knee limiter (`rvb_out_soft_clip`, linear in `[-0.75, +0.75]`, asymptotic to `±1.0`) followed by single-cycle Cortex-M4F `vcvt.s32.f32` hardware saturation.
-- **Knob vs. CV Separation**: Reads `fw_space_knob` (`0x2000D57A`) for Dry/Wet mix and `fw_space_cv` (`0x2000D57C`) for Reverb Decay (Presets `0..7`) or Delay Time (Presets `8..15`).
+- **Knob vs. CV Separation**: Reads `fw_space_knob` (`0x2000D57A`) for Dry/Wet mix and `fw_space_cv` (`0x2000D57C`, with 2-LSB ADC hysteresis + per-sample smoothing) for Reverb Decay (Presets `0..7`) or Delay Time only (Presets `8..15`).
 
 ### 2. `patches/custom_seq.c` — 16-Mode Generative Sequencer, Step Edit & Catch Engine
 - Hooks UI modal transitions (`0x08010C36`, `0x08010F78`, `0x080110BA`, `0x08011432`), knob scan (`0x08010828`), sequencer step advance (`0x08013860`, `0x08013992`, `0x080139BA`), sub-tick interpolation (`0x08013B14`), and pitch calculation (`0x080129C4`).

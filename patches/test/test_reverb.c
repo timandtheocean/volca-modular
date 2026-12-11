@@ -94,19 +94,124 @@ static void test_presets_decay_drive_and_cv(void)
         assert(r.krt > krt_low);                         /* CV increases Reverb Decay! */
     }
 
-    /* Presets 9-16 (Delay & Delay->Reverb): CV controls Delay Time without altering wet_target */
+    /* Presets 9-16 (Delay & Delay->Reverb): CV controls Delay Time ONLY (never wet_target or krt) */
     for (uint8_t p = 8u; p < 16u; p++) {
         vm_reverb_set_preset(&r, p);
         vm_reverb_set_amount(&r, 0.5f);
+        vm_reverb_set_decay(&r, 0.4f);
         vm_reverb_set_cv(&r, 0.0f);
         float wet_before = r.wet_target;
+        float krt_before = r.krt;
         float dly_low    = r.dly_target;
         assert(r.dly_mix > 0.5f);
 
         vm_reverb_set_cv(&r, 0.5f);
         assert(near_f(r.wet_target, wet_before, 1e-6f)); /* CV never changes Dry/Wet! */
+        assert(near_f(r.krt, krt_before, 1e-6f));        /* CV never changes Reverb Decay in Delay/Reverb! */
         assert(r.dly_target > dly_low);                  /* CV increases Delay Time! */
     }
+}
+
+static double measure_wet_tone_rms(float freq_hz)
+{
+    vm_reverb_t r;
+    vm_reverb_init(&r);
+    vm_reverb_set_preset(&r, 8u); /* Slapback Delay */
+    vm_reverb_set_amount(&r, 1.0f);
+    vm_reverb_set_decay(&r, 0.0f);
+    vm_reverb_set_drive(&r, 0.0f);
+    /* Isolate single wet delay pass without feedback comb-filtering */
+    r.dly_fb     = 0.0f;
+    r.rvb_wet    = 0.0f;
+    r.wet_target = 0.01f;
+    r.wet_gain   = 1.0f;
+    r.dry_gain   = 0.0f;
+
+    int32_t in[16];
+    int32_t out[32];
+    double sum_sq = 0.0;
+    int count = 0;
+
+    for (int b = 0; b < 400; b++) {
+        r.wet_gain = 1.0f;
+        r.dry_gain = 0.0f;
+        for (int i = 0; i < 16; i++) {
+            float t = (float)(b * 16 + i) * (1.0f / 48000.0f);
+            float s = 0.25f * sinf(6.2831853f * freq_hz * t);
+            in[i]   = (int32_t)(s * 2147483647.0f);
+        }
+        vm_reverb_process(&r, out, in, 16);
+        if (b >= 200) {
+            for (int i = 0; i < 16; i++) {
+                double y = (double)out[2 * i + 1] / 2147483648.0;
+                sum_sq += y * y;
+                count++;
+            }
+        }
+    }
+    return sqrt(sum_sq / (double)count);
+}
+
+static void test_wet_filters_and_cv_zipper_free(void)
+{
+    /* 1. Verify 200 Hz highpass & 5 kHz 6 dB/octave rolloff on wet signal */
+    double rms_50hz  = measure_wet_tone_rms(50.0f);
+    double rms_200hz = measure_wet_tone_rms(200.0f);
+    double rms_1khz  = measure_wet_tone_rms(1000.0f);
+    double rms_5khz  = measure_wet_tone_rms(5000.0f);
+
+    /* 200 Hz HPF attenuates 50 Hz strongly and is ~-3 dB at 200 Hz relative to 1 kHz */
+    assert(rms_50hz  < rms_200hz * 0.45);
+    assert(rms_200hz < rms_1khz  * 0.82 && rms_200hz > rms_1khz * 0.55);
+    /* 5 kHz 6 dB/oct rolloff attenuates 5 kHz relative to 1 kHz */
+    assert(rms_5khz  < rms_1khz  * 0.78);
+
+    /* 2. Verify stepped 375 Hz CV modulation produces no block-boundary zipper jumps */
+    vm_reverb_t r;
+    vm_reverb_init(&r);
+    vm_reverb_set_preset(&r, 9u); /* Clean Stereo Delay */
+    vm_reverb_set_amount(&r, 1.0f);
+    vm_reverb_set_decay(&r, 0.6f);
+    vm_reverb_set_drive(&r, 0.0f);
+
+    int32_t in[16];
+    int32_t out[32];
+    for (int b = 0; b < 300; b++) {
+        for (int i = 0; i < 16; i++) {
+            float t = (float)(b * 16 + i) * (1.0f / 48000.0f);
+            in[i]   = (int32_t)(0.35f * sinf(6.2831853f * 440.0f * t) * 2147483647.0f);
+        }
+        vm_reverb_process(&r, out, in, 16);
+    }
+
+    double max_boundary_delta = 0.0;
+    double max_within_delta   = 0.0;
+    double prev = (double)out[31] / 2147483648.0;
+
+    for (int b = 0; b < 300; b++) {
+        if ((b & 7) == 0) {
+            float t_cv = (float)(b * 16) * (1.0f / 48000.0f);
+            vm_reverb_set_cv(&r, 0.5f + 0.4f * sinf(6.2831853f * 2.0f * t_cv));
+        }
+        for (int i = 0; i < 16; i++) {
+            float t = (float)((300 + b) * 16 + i) * (1.0f / 48000.0f);
+            in[i]   = (int32_t)(0.35f * sinf(6.2831853f * 440.0f * t) * 2147483647.0f);
+        }
+        vm_reverb_process(&r, out, in, 16);
+        for (int i = 0; i < 16; i++) {
+            double s = (double)out[2 * i + 1] / 2147483648.0;
+            double d = fabs(s - prev);
+            if (i == 0) {
+                if (d > max_boundary_delta) max_boundary_delta = d;
+            } else {
+                if (d > max_within_delta)   max_within_delta   = d;
+            }
+            prev = s;
+        }
+    }
+    /* Block boundary delta must never spike above within-block slope (no 3 kHz zipper steps) */
+    assert(max_boundary_delta < 0.08);
+    assert(max_within_delta   < 0.08);
 }
 
 static void test_dsp_all_16_presets_and_clipping(void)
@@ -171,6 +276,7 @@ int main(void)
 {
     test_sram_fit_and_init();
     test_presets_decay_drive_and_cv();
+    test_wet_filters_and_cv_zipper_free();
     test_dsp_all_16_presets_and_clipping();
     printf("test_reverb: all checks passed (sizeof(vm_reverb_t) = %zu B)\n", sizeof(vm_reverb_t));
     return 0;

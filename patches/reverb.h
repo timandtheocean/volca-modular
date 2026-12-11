@@ -62,11 +62,14 @@ typedef enum {
  * Placed at 0x20000000 on Volca Modular (fitting entirely below pattern RAM at 0x20008000).
  */
 typedef struct vm_reverb {
-    /* Decimation / reconstruction lowpass biquad */
-    float    bq_coeffs[4];          /* [b0, b1, a1, a2] (b2 = b0) */
-    float    in_bq_state[4];        /* input decimation biquad state */
-    float    out_l_bq_state[4];     /* output Left upsampling biquad state */
-    float    out_r_bq_state[4];     /* output Right upsampling biquad state */
+    /* Input anti-aliasing & wet output 200 Hz HPF + 5 kHz 6 dB/oct LPF states */
+    float    in_lp_aa;              /* 48->24 kHz input ~5 kHz anti-aliasing LP state */
+    float    wet_hp_l;              /* 200 Hz wet highpass state (Left) */
+    float    wet_hp_r;              /* 200 Hz wet highpass state (Right) */
+    float    wet_prev_l;            /* previous 24 kHz wet sample for 2x linear interp (Left) */
+    float    wet_prev_r;            /* previous 24 kHz wet sample for 2x linear interp (Right) */
+    float    wet_lp_l;              /* 5 kHz 6 dB/oct wet lowpass state at 48 kHz (Left) */
+    float    wet_lp_r;              /* 5 kHz 6 dB/oct wet lowpass state at 48 kHz (Right) */
 
     /* Delay + Dattorro scalar states */
     float    lp_in;                 /* input tape bandwidth 1-pole lowpass state */
@@ -76,10 +79,15 @@ typedef struct vm_reverb {
     float    tank_r;                /* Branch B figure-8 feedback output */
     float    dc_l;                  /* Branch A feedback DC blocker state */
     float    dc_r;                  /* Branch B feedback DC blocker state */
+    float    dly_in_prev;           /* previous 24 kHz sample for 12 kHz delay input average */
     float    dly_lp;                /* Delay feedback loop damping LP state */
-    float    dly_len_smooth;        /* Smoothed fractional delay length in samples */
+    float    dly_lp_s1;             /* 1st stage of 2-pole per-sample delay length smoother */
+    float    dly_len_smooth;        /* 2nd stage C1-smooth fractional delay length in samples */
+    float    dly_prev_l;            /* previous Left delay tap for 12->24 kHz linear interp */
+    float    dly_prev_r;            /* previous Right delay tap for 12->24 kHz linear interp */
     float    dly_out_l;             /* Current Left delay tap output */
     float    dly_out_r;             /* Current Right delay tap output */
+    float    krt_smooth;            /* Per-sample smoothed reverb feedback gain */
 
     /* Quadrature tank & tape LFOs (sin/cos state) */
     float    lfo1_s, lfo1_c;
@@ -90,6 +98,7 @@ typedef struct vm_reverb {
     uint16_t p_dap1, p_dap2, p_dap3, p_dap4;
     uint16_t p_del1, p_del2, p_del3, p_del4;
     uint16_t p_dly;
+    uint16_t last_cv_u10;           /* cached 10-bit CV for ADC jitter hysteresis */
     uint8_t  dly_phase;
     uint8_t  preset;                /* active preset (0..15) */
 

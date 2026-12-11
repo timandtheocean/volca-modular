@@ -91,707 +91,716 @@ Disassembly of section .text_reverb:
  8015e16:	eeb0 0a47 	vmov.f32	s0, s14
  8015e1a:	4770      	bx	lr
 
-08015e1c <reverb_biquad>:
- 8015e1c:	edd0 7a01 	vldr	s15, [r0, #4]
- 8015e20:	ed91 6a00 	vldr	s12, [r1]
- 8015e24:	edd0 5a00 	vldr	s11, [r0]
- 8015e28:	edd1 4a01 	vldr	s9, [r1, #4]
- 8015e2c:	edd1 6a02 	vldr	s13, [r1, #8]
- 8015e30:	ed91 5a03 	vldr	s10, [r1, #12]
- 8015e34:	eeb0 7a40 	vmov.f32	s14, s0
- 8015e38:	ee26 0a27 	vmul.f32	s0, s12, s15
- 8015e3c:	edd0 7a02 	vldr	s15, [r0, #8]
- 8015e40:	eea5 0a87 	vfma.f32	s0, s11, s14
- 8015e44:	eea4 0aa5 	vfma.f32	s0, s9, s11
- 8015e48:	eea7 0aa6 	vfma.f32	s0, s15, s13
- 8015e4c:	edd0 7a03 	vldr	s15, [r0, #12]
- 8015e50:	ed81 7a00 	vstr	s14, [r1]
- 8015e54:	eea7 0a85 	vfma.f32	s0, s15, s10
- 8015e58:	ed81 6a01 	vstr	s12, [r1, #4]
- 8015e5c:	ed81 0a02 	vstr	s0, [r1, #8]
- 8015e60:	edc1 6a03 	vstr	s13, [r1, #12]
- 8015e64:	4770      	bx	lr
+08015e1c <rvb_allpass>:
+ 8015e1c:	8813      	ldrh	r3, [r2, #0]
+ 8015e1e:	eb00 0083 	add.w	r0, r0, r3, lsl #2
+ 8015e22:	ed90 7a00 	vldr	s14, [r0]
+ 8015e26:	eef0 7a40 	vmov.f32	s15, s0
+ 8015e2a:	eee7 7a20 	vfma.f32	s15, s14, s1
+ 8015e2e:	3301      	adds	r3, #1
+ 8015e30:	428b      	cmp	r3, r1
+ 8015e32:	bf28      	it	cs
+ 8015e34:	2300      	movcs	r3, #0
+ 8015e36:	eea0 7ae7 	vfms.f32	s14, s1, s15
+ 8015e3a:	edc0 7a00 	vstr	s15, [r0]
+ 8015e3e:	eeb0 0a47 	vmov.f32	s0, s14
+ 8015e42:	8013      	strh	r3, [r2, #0]
+ 8015e44:	4770      	bx	lr
 
-08015e66 <rvb_allpass>:
- 8015e66:	8813      	ldrh	r3, [r2, #0]
- 8015e68:	eb00 0083 	add.w	r0, r0, r3, lsl #2
- 8015e6c:	ed90 7a00 	vldr	s14, [r0]
- 8015e70:	eef0 7a40 	vmov.f32	s15, s0
- 8015e74:	eee7 7a20 	vfma.f32	s15, s14, s1
- 8015e78:	3301      	adds	r3, #1
- 8015e7a:	428b      	cmp	r3, r1
- 8015e7c:	bf28      	it	cs
- 8015e7e:	2300      	movcs	r3, #0
- 8015e80:	eea0 7ae7 	vfms.f32	s14, s1, s15
- 8015e84:	edc0 7a00 	vstr	s15, [r0]
- 8015e88:	eeb0 0a47 	vmov.f32	s0, s14
- 8015e8c:	8013      	strh	r3, [r2, #0]
+08015e46 <rvb_delay_tap>:
+ 8015e46:	1ad2      	subs	r2, r2, r3
+ 8015e48:	bf48      	it	mi
+ 8015e4a:	1852      	addmi	r2, r2, r1
+ 8015e4c:	eb00 0082 	add.w	r0, r0, r2, lsl #2
+ 8015e50:	ed90 0a00 	vldr	s0, [r0]
+ 8015e54:	4770      	bx	lr
+
+08015e56 <rvb_dly_read_frac>:
+ 8015e56:	eebc 7ac0 	vcvt.u32.f32	s14, s0
+ 8015e5a:	eef0 7a40 	vmov.f32	s15, s0
+ 8015e5e:	ee17 3a10 	vmov	r3, s14
+ 8015e62:	1ac9      	subs	r1, r1, r3
+ 8015e64:	f3c1 010a 	ubfx	r1, r1, #0, #11
+ 8015e68:	eb00 0381 	add.w	r3, r0, r1, lsl #2
+ 8015e6c:	3901      	subs	r1, #1
+ 8015e6e:	f3c1 010a 	ubfx	r1, r1, #0, #11
+ 8015e72:	eb00 0081 	add.w	r0, r0, r1, lsl #2
+ 8015e76:	ed93 0a00 	vldr	s0, [r3]
+ 8015e7a:	edd0 6a00 	vldr	s13, [r0]
+ 8015e7e:	eeb8 7a47 	vcvt.f32.u32	s14, s14
+ 8015e82:	ee76 6ac0 	vsub.f32	s13, s13, s0
+ 8015e86:	ee77 7ac7 	vsub.f32	s15, s15, s14
+ 8015e8a:	eea6 0aa7 	vfma.f32	s0, s13, s15
  8015e8e:	4770      	bx	lr
 
-08015e90 <rvb_delay_tap>:
- 8015e90:	1ad2      	subs	r2, r2, r3
- 8015e92:	bf48      	it	mi
- 8015e94:	1852      	addmi	r2, r2, r1
- 8015e96:	eb00 0082 	add.w	r0, r0, r2, lsl #2
- 8015e9a:	ed90 0a00 	vldr	s0, [r0]
- 8015e9e:	4770      	bx	lr
-
-08015ea0 <rvb_dly_read_frac>:
- 8015ea0:	eebc 7ac0 	vcvt.u32.f32	s14, s0
- 8015ea4:	eef0 7a40 	vmov.f32	s15, s0
- 8015ea8:	ee17 3a10 	vmov	r3, s14
- 8015eac:	1ac9      	subs	r1, r1, r3
- 8015eae:	f3c1 010a 	ubfx	r1, r1, #0, #11
- 8015eb2:	eb00 0381 	add.w	r3, r0, r1, lsl #2
- 8015eb6:	3901      	subs	r1, #1
- 8015eb8:	f3c1 010a 	ubfx	r1, r1, #0, #11
- 8015ebc:	eb00 0081 	add.w	r0, r0, r1, lsl #2
- 8015ec0:	ed93 0a00 	vldr	s0, [r3]
- 8015ec4:	edd0 6a00 	vldr	s13, [r0]
- 8015ec8:	eeb8 7a47 	vcvt.f32.u32	s14, s14
- 8015ecc:	ee76 6ac0 	vsub.f32	s13, s13, s0
- 8015ed0:	ee77 7ac7 	vsub.f32	s15, s15, s14
- 8015ed4:	eea6 0aa7 	vfma.f32	s0, s13, s15
- 8015ed8:	4770      	bx	lr
-
-08015eda <rvb_tank_branch>:
- 8015eda:	4684      	mov	ip, r0
- 8015edc:	eddc 7a00 	vldr	s15, [ip]
- 8015ee0:	ed9f 7a54 	vldr	s14, [pc, #336]	@ 8016034 <rvb_tank_branch+0x15a>
- 8015ee4:	e92d 4ff8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
- 8015ee8:	ee70 6ae7 	vsub.f32	s13, s1, s15
- 8015eec:	e9dd 6513 	ldrd	r6, r5, [sp, #76]	@ 0x4c
- 8015ef0:	eee6 7a87 	vfma.f32	s15, s13, s14
- 8015ef4:	469b      	mov	fp, r3
- 8015ef6:	460c      	mov	r4, r1
- 8015ef8:	e9dd a90c 	ldrd	sl, r9, [sp, #48]	@ 0x30
- 8015efc:	edcc 7a00 	vstr	s15, [ip]
- 8015f00:	ed95 7a2f 	vldr	s14, [r5, #188]	@ 0xbc
- 8015f04:	ee70 7ae7 	vsub.f32	s15, s1, s15
- 8015f08:	edd5 0a34 	vldr	s1, [r5, #208]	@ 0xd0
- 8015f0c:	eea7 0a87 	vfma.f32	s0, s15, s14
- 8015f10:	f7ff ff13 	bl	8015d3a <rvb_drive_and_limit>
- 8015f14:	f1a2 0c0c 	sub.w	ip, r2, #12
- 8015f18:	f8bb 3000 	ldrh.w	r3, [fp]
- 8015f1c:	edd5 6a30 	vldr	s13, [r5, #192]	@ 0xc0
- 8015f20:	ee07 ca10 	vmov	s14, ip
- 8015f24:	ee07 3a90 	vmov	s15, r3
- 8015f28:	eeb8 7ac7 	vcvt.f32.s32	s14, s14
+08015e90 <rvb_tank_branch>:
+ 8015e90:	4684      	mov	ip, r0
+ 8015e92:	e92d 4ff8 	stmdb	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 8015e96:	eddc 7a00 	vldr	s15, [ip]
+ 8015e9a:	ed9f 7a52 	vldr	s14, [pc, #328]	@ 8015fe4 <rvb_tank_branch+0x154>
+ 8015e9e:	ee70 6ae7 	vsub.f32	s13, s1, s15
+ 8015ea2:	e9dd 6513 	ldrd	r6, r5, [sp, #76]	@ 0x4c
+ 8015ea6:	eee6 7a87 	vfma.f32	s15, s13, s14
+ 8015eaa:	469b      	mov	fp, r3
+ 8015eac:	460c      	mov	r4, r1
+ 8015eae:	ed95 4a16 	vldr	s8, [r5, #88]	@ 0x58
+ 8015eb2:	edcc 7a00 	vstr	s15, [ip]
+ 8015eb6:	ee70 7ae7 	vsub.f32	s15, s1, s15
+ 8015eba:	edd5 0a31 	vldr	s1, [r5, #196]	@ 0xc4
+ 8015ebe:	eea7 0a84 	vfma.f32	s0, s15, s8
+ 8015ec2:	f7ff ff3a 	bl	8015d3a <rvb_drive_and_limit>
+ 8015ec6:	f1a2 0c0c 	sub.w	ip, r2, #12
+ 8015eca:	f8bb 3000 	ldrh.w	r3, [fp]
+ 8015ece:	edd5 6a2d 	vldr	s13, [r5, #180]	@ 0xb4
+ 8015ed2:	ee07 ca10 	vmov	s14, ip
+ 8015ed6:	ee07 3a90 	vmov	s15, r3
+ 8015eda:	eeb8 7ac7 	vcvt.f32.s32	s14, s14
+ 8015ede:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 8015ee2:	ee37 1a01 	vadd.f32	s2, s14, s2
+ 8015ee6:	e9dd 010a 	ldrd	r0, r1, [sp, #40]	@ 0x28
+ 8015eea:	ee37 1ac1 	vsub.f32	s2, s15, s2
+ 8015eee:	ee07 2a90 	vmov	s15, r2
+ 8015ef2:	eeb5 1ac0 	vcmpe.f32	s2, #0.0
+ 8015ef6:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 8015efa:	e9dd a90c 	ldrd	sl, r9, [sp, #48]	@ 0x30
+ 8015efe:	e9dd 7811 	ldrd	r7, r8, [sp, #68]	@ 0x44
+ 8015f02:	eef8 7ae7 	vcvt.f32.s32	s15, s15
+ 8015f06:	eeb1 6a66 	vneg.f32	s12, s13
+ 8015f0a:	d563      	bpl.n	8015fd4 <rvb_tank_branch+0x144>
+ 8015f0c:	ee31 1a27 	vadd.f32	s2, s2, s15
+ 8015f10:	eefc 7ac1 	vcvt.u32.f32	s15, s2
+ 8015f14:	ee17 ca90 	vmov	ip, s15
+ 8015f18:	4562      	cmp	r2, ip
+ 8015f1a:	bf98      	it	ls
+ 8015f1c:	ebac 0c02 	subls.w	ip, ip, r2
+ 8015f20:	f10c 0e01 	add.w	lr, ip, #1
+ 8015f24:	4572      	cmp	r2, lr
+ 8015f26:	bf98      	it	ls
+ 8015f28:	f04f 0e00 	movls.w	lr, #0
  8015f2c:	eef8 7a67 	vcvt.f32.u32	s15, s15
- 8015f30:	ee37 1a01 	vadd.f32	s2, s14, s2
- 8015f34:	e9dd 010a 	ldrd	r0, r1, [sp, #40]	@ 0x28
- 8015f38:	ee37 1ac1 	vsub.f32	s2, s15, s2
- 8015f3c:	ee07 2a90 	vmov	s15, r2
- 8015f40:	eeb5 1ac0 	vcmpe.f32	s2, #0.0
- 8015f44:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 8015f48:	e9dd 7811 	ldrd	r7, r8, [sp, #68]	@ 0x44
- 8015f4c:	eef8 7ae7 	vcvt.f32.s32	s15, s15
- 8015f50:	eeb1 6a66 	vneg.f32	s12, s13
- 8015f54:	d565      	bpl.n	8016022 <rvb_tank_branch+0x148>
- 8015f56:	ee31 1a27 	vadd.f32	s2, s2, s15
- 8015f5a:	eefc 7ac1 	vcvt.u32.f32	s15, s2
- 8015f5e:	ee17 ca90 	vmov	ip, s15
- 8015f62:	4562      	cmp	r2, ip
- 8015f64:	bf98      	it	ls
- 8015f66:	ebac 0c02 	subls.w	ip, ip, r2
- 8015f6a:	f10c 0e01 	add.w	lr, ip, #1
- 8015f6e:	4572      	cmp	r2, lr
- 8015f70:	bf98      	it	ls
- 8015f72:	f04f 0e00 	movls.w	lr, #0
- 8015f76:	eef8 7a67 	vcvt.f32.u32	s15, s15
- 8015f7a:	eb04 0c8c 	add.w	ip, r4, ip, lsl #2
- 8015f7e:	eb04 0e8e 	add.w	lr, r4, lr, lsl #2
- 8015f82:	ed9e 7a00 	vldr	s14, [lr]
- 8015f86:	ee31 1a67 	vsub.f32	s2, s2, s15
- 8015f8a:	eddc 7a00 	vldr	s15, [ip]
- 8015f8e:	ee37 7a67 	vsub.f32	s14, s14, s15
- 8015f92:	eb04 0483 	add.w	r4, r4, r3, lsl #2
- 8015f96:	eee1 7a07 	vfma.f32	s15, s2, s14
- 8015f9a:	3301      	adds	r3, #1
- 8015f9c:	429a      	cmp	r2, r3
- 8015f9e:	bf98      	it	ls
- 8015fa0:	2300      	movls	r3, #0
- 8015fa2:	eea6 0a27 	vfma.f32	s0, s12, s15
- 8015fa6:	eee6 7a80 	vfma.f32	s15, s13, s0
- 8015faa:	ed84 0a00 	vstr	s0, [r4]
- 8015fae:	f8ab 3000 	strh.w	r3, [fp]
- 8015fb2:	f8ba 4000 	ldrh.w	r4, [sl]
- 8015fb6:	eb00 0384 	add.w	r3, r0, r4, lsl #2
- 8015fba:	edc3 7a00 	vstr	s15, [r3]
- 8015fbe:	4622      	mov	r2, r4
- 8015fc0:	1f0b      	subs	r3, r1, #4
- 8015fc2:	f7ff ff65 	bl	8015e90 <rvb_delay_tap>
- 8015fc6:	edd9 7a00 	vldr	s15, [r9]
- 8015fca:	ed95 7a33 	vldr	s14, [r5, #204]	@ 0xcc
- 8015fce:	980e      	ldr	r0, [sp, #56]	@ 0x38
- 8015fd0:	ee30 0a67 	vsub.f32	s0, s0, s15
- 8015fd4:	1c62      	adds	r2, r4, #1
- 8015fd6:	eee7 7a00 	vfma.f32	s15, s14, s0
- 8015fda:	4291      	cmp	r1, r2
- 8015fdc:	bf98      	it	ls
- 8015fde:	2200      	movls	r2, #0
- 8015fe0:	f8aa 2000 	strh.w	r2, [sl]
- 8015fe4:	e9dd 120f 	ldrd	r1, r2, [sp, #60]	@ 0x3c
- 8015fe8:	edc9 7a00 	vstr	s15, [r9]
- 8015fec:	ed95 0a2f 	vldr	s0, [r5, #188]	@ 0xbc
- 8015ff0:	edd5 0a31 	vldr	s1, [r5, #196]	@ 0xc4
- 8015ff4:	ee27 0a80 	vmul.f32	s0, s15, s0
- 8015ff8:	f7ff ff35 	bl	8015e66 <rvb_allpass>
- 8015ffc:	8834      	ldrh	r4, [r6, #0]
- 8015ffe:	eb07 0384 	add.w	r3, r7, r4, lsl #2
- 8016002:	4622      	mov	r2, r4
- 8016004:	ed83 0a00 	vstr	s0, [r3]
- 8016008:	4641      	mov	r1, r8
- 801600a:	f1a8 0304 	sub.w	r3, r8, #4
- 801600e:	4638      	mov	r0, r7
- 8016010:	f7ff ff3e 	bl	8015e90 <rvb_delay_tap>
- 8016014:	1c62      	adds	r2, r4, #1
- 8016016:	4590      	cmp	r8, r2
- 8016018:	bf98      	it	ls
- 801601a:	2200      	movls	r2, #0
- 801601c:	8032      	strh	r2, [r6, #0]
- 801601e:	e8bd 8ff8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, pc}
- 8016022:	eeb4 1ae7 	vcmpe.f32	s2, s15
- 8016026:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801602a:	bfa8      	it	ge
- 801602c:	ee31 1a67 	vsubge.f32	s2, s2, s15
- 8016030:	e793      	b.n	8015f5a <rvb_tank_branch+0x80>
- 8016032:	bf00      	nop
- 8016034:	3b9a0275 	.word	0x3b9a0275
+ 8015f30:	eb04 0c8c 	add.w	ip, r4, ip, lsl #2
+ 8015f34:	eb04 0e8e 	add.w	lr, r4, lr, lsl #2
+ 8015f38:	ed9e 7a00 	vldr	s14, [lr]
+ 8015f3c:	ee31 1a67 	vsub.f32	s2, s2, s15
+ 8015f40:	eddc 7a00 	vldr	s15, [ip]
+ 8015f44:	ee37 7a67 	vsub.f32	s14, s14, s15
+ 8015f48:	eb04 0483 	add.w	r4, r4, r3, lsl #2
+ 8015f4c:	eee1 7a07 	vfma.f32	s15, s2, s14
+ 8015f50:	3301      	adds	r3, #1
+ 8015f52:	429a      	cmp	r2, r3
+ 8015f54:	bf98      	it	ls
+ 8015f56:	2300      	movls	r3, #0
+ 8015f58:	eea6 0a27 	vfma.f32	s0, s12, s15
+ 8015f5c:	eee6 7a80 	vfma.f32	s15, s13, s0
+ 8015f60:	ed84 0a00 	vstr	s0, [r4]
+ 8015f64:	f8ab 3000 	strh.w	r3, [fp]
+ 8015f68:	f8ba 4000 	ldrh.w	r4, [sl]
+ 8015f6c:	eb00 0384 	add.w	r3, r0, r4, lsl #2
+ 8015f70:	edc3 7a00 	vstr	s15, [r3]
+ 8015f74:	4622      	mov	r2, r4
+ 8015f76:	1f0b      	subs	r3, r1, #4
+ 8015f78:	f7ff ff65 	bl	8015e46 <rvb_delay_tap>
+ 8015f7c:	edd9 7a00 	vldr	s15, [r9]
+ 8015f80:	edd5 6a30 	vldr	s13, [r5, #192]	@ 0xc0
+ 8015f84:	980e      	ldr	r0, [sp, #56]	@ 0x38
+ 8015f86:	ee30 7a67 	vsub.f32	s14, s0, s15
+ 8015f8a:	1c62      	adds	r2, r4, #1
+ 8015f8c:	eee6 7a87 	vfma.f32	s15, s13, s14
+ 8015f90:	4291      	cmp	r1, r2
+ 8015f92:	bf98      	it	ls
+ 8015f94:	2200      	movls	r2, #0
+ 8015f96:	f8aa 2000 	strh.w	r2, [sl]
+ 8015f9a:	e9dd 120f 	ldrd	r1, r2, [sp, #60]	@ 0x3c
+ 8015f9e:	edc9 7a00 	vstr	s15, [r9]
+ 8015fa2:	edd5 0a2e 	vldr	s1, [r5, #184]	@ 0xb8
+ 8015fa6:	ee27 0a84 	vmul.f32	s0, s15, s8
+ 8015faa:	f7ff ff37 	bl	8015e1c <rvb_allpass>
+ 8015fae:	8834      	ldrh	r4, [r6, #0]
+ 8015fb0:	eb07 0384 	add.w	r3, r7, r4, lsl #2
+ 8015fb4:	4622      	mov	r2, r4
+ 8015fb6:	ed83 0a00 	vstr	s0, [r3]
+ 8015fba:	4641      	mov	r1, r8
+ 8015fbc:	f1a8 0304 	sub.w	r3, r8, #4
+ 8015fc0:	4638      	mov	r0, r7
+ 8015fc2:	f7ff ff40 	bl	8015e46 <rvb_delay_tap>
+ 8015fc6:	1c62      	adds	r2, r4, #1
+ 8015fc8:	4590      	cmp	r8, r2
+ 8015fca:	bf98      	it	ls
+ 8015fcc:	2200      	movls	r2, #0
+ 8015fce:	8032      	strh	r2, [r6, #0]
+ 8015fd0:	e8bd 8ff8 	ldmia.w	sp!, {r3, r4, r5, r6, r7, r8, r9, sl, fp, pc}
+ 8015fd4:	eeb4 1ae7 	vcmpe.f32	s2, s15
+ 8015fd8:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 8015fdc:	bfa8      	it	ge
+ 8015fde:	ee31 1a67 	vsubge.f32	s2, s2, s15
+ 8015fe2:	e795      	b.n	8015f10 <rvb_tank_branch+0x80>
+ 8015fe4:	3b9a0275 	.word	0x3b9a0275
 
-08016038 <vm_reverb_init>:
- 8016038:	f500 43fa 	add.w	r3, r0, #32000	@ 0x7d00
- 801603c:	331c      	adds	r3, #28
- 801603e:	4602      	mov	r2, r0
- 8016040:	2100      	movs	r1, #0
- 8016042:	f842 1b04 	str.w	r1, [r2], #4
- 8016046:	429a      	cmp	r2, r3
- 8016048:	d1fb      	bne.n	8016042 <vm_reverb_init+0xa>
- 801604a:	f04f 537e 	mov.w	r3, #1065353216	@ 0x3f800000
- 801604e:	6703      	str	r3, [r0, #112]	@ 0x70
- 8016050:	6783      	str	r3, [r0, #120]	@ 0x78
- 8016052:	f8c0 3100 	str.w	r3, [r0, #256]	@ 0x100
- 8016056:	f04f 33ff 	mov.w	r3, #4294967295	@ 0xffffffff
- 801605a:	f8c0 30a8 	str.w	r3, [r0, #168]	@ 0xa8
- 801605e:	4b08      	ldr	r3, [pc, #32]	@ (8016080 <vm_reverb_init+0x48>)
- 8016060:	f8c0 30b4 	str.w	r3, [r0, #180]	@ 0xb4
- 8016064:	2300      	movs	r3, #0
- 8016066:	f8c0 30b8 	str.w	r3, [r0, #184]	@ 0xb8
- 801606a:	2301      	movs	r3, #1
- 801606c:	f880 3097 	strb.w	r3, [r0, #151]	@ 0x97
- 8016070:	f44f 43f0 	mov.w	r3, #30720	@ 0x7800
- 8016074:	f8a0 3098 	strh.w	r3, [r0, #152]	@ 0x98
- 8016078:	f880 109a 	strb.w	r1, [r0, #154]	@ 0x9a
- 801607c:	f009 be22 	b.w	801fcc4 <rvb_recalc_params>
- 8016080:	3ef0f0f2 	.word	0x3ef0f0f2
+08015fe8 <vm_reverb_init>:
+ 8015fe8:	f500 43fa 	add.w	r3, r0, #32000	@ 0x7d00
+ 8015fec:	3310      	adds	r3, #16
+ 8015fee:	4602      	mov	r2, r0
+ 8015ff0:	2100      	movs	r1, #0
+ 8015ff2:	f842 1b04 	str.w	r1, [r2], #4
+ 8015ff6:	429a      	cmp	r2, r3
+ 8015ff8:	d1fb      	bne.n	8015ff2 <vm_reverb_init+0xa>
+ 8015ffa:	f04f 537e 	mov.w	r3, #1065353216	@ 0x3f800000
+ 8015ffe:	6603      	str	r3, [r0, #96]	@ 0x60
+ 8016000:	6683      	str	r3, [r0, #104]	@ 0x68
+ 8016002:	f8c0 30f4 	str.w	r3, [r0, #244]	@ 0xf4
+ 8016006:	f04f 33ff 	mov.w	r3, #4294967295	@ 0xffffffff
+ 801600a:	f8c0 309c 	str.w	r3, [r0, #156]	@ 0x9c
+ 801600e:	2301      	movs	r3, #1
+ 8016010:	f880 3089 	strb.w	r3, [r0, #137]	@ 0x89
+ 8016014:	2378      	movs	r3, #120	@ 0x78
+ 8016016:	f880 308b 	strb.w	r3, [r0, #139]	@ 0x8b
+ 801601a:	4b02      	ldr	r3, [pc, #8]	@ (8016024 <vm_reverb_init+0x3c>)
+ 801601c:	f8c0 30a8 	str.w	r3, [r0, #168]	@ 0xa8
+ 8016020:	f009 be50 	b.w	801fcc4 <rvb_recalc_params>
+ 8016024:	3ef0f0f2 	.word	0x3ef0f0f2
 
-08016084 <vm_reverb_set_param>:
- 8016084:	4b16      	ldr	r3, [pc, #88]	@ (80160e0 <vm_reverb_set_param+0x5c>)
- 8016086:	b570      	push	{r4, r5, r6, lr}
- 8016088:	f8b3 507a 	ldrh.w	r5, [r3, #122]	@ 0x7a
- 801608c:	f8b3 407c 	ldrh.w	r4, [r3, #124]	@ 0x7c
- 8016090:	4606      	mov	r6, r0
- 8016092:	f004 f825 	bl	801a0e0 <rvb_sync_pat>
- 8016096:	f3c5 0509 	ubfx	r5, r5, #0, #10
- 801609a:	f3c4 0409 	ubfx	r4, r4, #0, #10
- 801609e:	ea44 2385 	orr.w	r3, r4, r5, lsl #10
- 80160a2:	b918      	cbnz	r0, 80160ac <vm_reverb_set_param+0x28>
- 80160a4:	f8d6 20a8 	ldr.w	r2, [r6, #168]	@ 0xa8
- 80160a8:	429a      	cmp	r2, r3
- 80160aa:	d018      	beq.n	80160de <vm_reverb_set_param+0x5a>
- 80160ac:	ee07 5a90 	vmov	s15, r5
- 80160b0:	ed9f 7a0c 	vldr	s14, [pc, #48]	@ 80160e4 <vm_reverb_set_param+0x60>
- 80160b4:	f8c6 30a8 	str.w	r3, [r6, #168]	@ 0xa8
- 80160b8:	eef8 7a67 	vcvt.f32.u32	s15, s15
- 80160bc:	4630      	mov	r0, r6
- 80160be:	ee67 7a87 	vmul.f32	s15, s15, s14
- 80160c2:	edc6 7a2b 	vstr	s15, [r6, #172]	@ 0xac
- 80160c6:	ee07 4a90 	vmov	s15, r4
- 80160ca:	eef8 7a67 	vcvt.f32.u32	s15, s15
- 80160ce:	ee67 7a87 	vmul.f32	s15, s15, s14
- 80160d2:	edc6 7a2c 	vstr	s15, [r6, #176]	@ 0xb0
- 80160d6:	e8bd 4070 	ldmia.w	sp!, {r4, r5, r6, lr}
- 80160da:	f009 bdf3 	b.w	801fcc4 <rvb_recalc_params>
- 80160de:	bd70      	pop	{r4, r5, r6, pc}
- 80160e0:	2000d500 	.word	0x2000d500
- 80160e4:	3a802008 	.word	0x3a802008
+08016028 <vm_reverb_set_param>:
+ 8016028:	4b1f      	ldr	r3, [pc, #124]	@ (80160a8 <vm_reverb_set_param+0x80>)
+ 801602a:	b570      	push	{r4, r5, r6, lr}
+ 801602c:	f8b3 607a 	ldrh.w	r6, [r3, #122]	@ 0x7a
+ 8016030:	f8b3 307c 	ldrh.w	r3, [r3, #124]	@ 0x7c
+ 8016034:	f8b0 5086 	ldrh.w	r5, [r0, #134]	@ 0x86
+ 8016038:	f3c3 0309 	ubfx	r3, r3, #0, #10
+ 801603c:	42ab      	cmp	r3, r5
+ 801603e:	4604      	mov	r4, r0
+ 8016040:	f240 31fd 	movw	r1, #1021	@ 0x3fd
+ 8016044:	f103 30ff 	add.w	r0, r3, #4294967295	@ 0xffffffff
+ 8016048:	bf2c      	ite	cs
+ 801604a:	1b5a      	subcs	r2, r3, r5
+ 801604c:	1aea      	subcc	r2, r5, r3
+ 801604e:	4288      	cmp	r0, r1
+ 8016050:	f3c6 0609 	ubfx	r6, r6, #0, #10
+ 8016054:	d801      	bhi.n	801605a <vm_reverb_set_param+0x32>
+ 8016056:	2a02      	cmp	r2, #2
+ 8016058:	d902      	bls.n	8016060 <vm_reverb_set_param+0x38>
+ 801605a:	f8a4 3086 	strh.w	r3, [r4, #134]	@ 0x86
+ 801605e:	461d      	mov	r5, r3
+ 8016060:	4620      	mov	r0, r4
+ 8016062:	f004 f83d 	bl	801a0e0 <rvb_sync_pat>
+ 8016066:	ea45 2386 	orr.w	r3, r5, r6, lsl #10
+ 801606a:	b918      	cbnz	r0, 8016074 <vm_reverb_set_param+0x4c>
+ 801606c:	f8d4 209c 	ldr.w	r2, [r4, #156]	@ 0x9c
+ 8016070:	429a      	cmp	r2, r3
+ 8016072:	d018      	beq.n	80160a6 <vm_reverb_set_param+0x7e>
+ 8016074:	ee07 6a90 	vmov	s15, r6
+ 8016078:	ed9f 7a0c 	vldr	s14, [pc, #48]	@ 80160ac <vm_reverb_set_param+0x84>
+ 801607c:	f8c4 309c 	str.w	r3, [r4, #156]	@ 0x9c
+ 8016080:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 8016084:	4620      	mov	r0, r4
+ 8016086:	ee67 7a87 	vmul.f32	s15, s15, s14
+ 801608a:	edc4 7a28 	vstr	s15, [r4, #160]	@ 0xa0
+ 801608e:	ee07 5a90 	vmov	s15, r5
+ 8016092:	eef8 7ae7 	vcvt.f32.s32	s15, s15
+ 8016096:	ee67 7a87 	vmul.f32	s15, s15, s14
+ 801609a:	edc4 7a29 	vstr	s15, [r4, #164]	@ 0xa4
+ 801609e:	e8bd 4070 	ldmia.w	sp!, {r4, r5, r6, lr}
+ 80160a2:	f009 be0f 	b.w	801fcc4 <rvb_recalc_params>
+ 80160a6:	bd70      	pop	{r4, r5, r6, pc}
+ 80160a8:	2000d500 	.word	0x2000d500
+ 80160ac:	3a802008 	.word	0x3a802008
 
-080160e8 <vm_reverb_update_block>:
- 80160e8:	b510      	push	{r4, lr}
- 80160ea:	4604      	mov	r4, r0
- 80160ec:	f003 fff8 	bl	801a0e0 <rvb_sync_pat>
- 80160f0:	b110      	cbz	r0, 80160f8 <vm_reverb_update_block+0x10>
- 80160f2:	4620      	mov	r0, r4
- 80160f4:	f009 fde6 	bl	801fcc4 <rvb_recalc_params>
- 80160f8:	edd4 7a18 	vldr	s15, [r4, #96]	@ 0x60
- 80160fc:	ed94 7a36 	vldr	s14, [r4, #216]	@ 0xd8
- 8016100:	eddf 6a2d 	vldr	s13, [pc, #180]	@ 80161b8 <vm_reverb_update_block+0xd0>
- 8016104:	ee37 7a67 	vsub.f32	s14, s14, s15
- 8016108:	eeb5 5a00 	vmov.f32	s10, #80	@ 0x3e800000  0.250
- 801610c:	eee7 7a26 	vfma.f32	s15, s14, s13
- 8016110:	ed94 7a1b 	vldr	s14, [r4, #108]	@ 0x6c
- 8016114:	edc4 7a18 	vstr	s15, [r4, #96]	@ 0x60
- 8016118:	edd4 7a1c 	vldr	s15, [r4, #112]	@ 0x70
- 801611c:	ee67 5aa7 	vmul.f32	s11, s15, s15
- 8016120:	eef7 6a00 	vmov.f32	s13, #112	@ 0x3f800000  1.0
- 8016124:	eee7 5a07 	vfma.f32	s11, s14, s14
- 8016128:	eef4 5ac5 	vcmpe.f32	s11, s10
- 801612c:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 8016130:	bfc3      	ittte	gt
- 8016132:	eeb7 6a08 	vmovgt.f32	s12, #120	@ 0x3fc00000  1.5
- 8016136:	eef6 4a00 	vmovgt.f32	s9, #96	@ 0x3f000000  0.5
- 801613a:	eea5 6ae4 	vfmsgt.f32	s12, s11, s9
- 801613e:	eef0 7a66 	vmovle.f32	s15, s13
- 8016142:	bfc6      	itte	gt
- 8016144:	ee67 7a86 	vmulgt.f32	s15, s15, s12
- 8016148:	ee27 7a06 	vmulgt.f32	s14, s14, s12
- 801614c:	ed9f 7a1b 	vldrle	s14, [pc, #108]	@ 80161bc <vm_reverb_update_block+0xd4>
- 8016150:	edc4 7a1c 	vstr	s15, [r4, #112]	@ 0x70
- 8016154:	edd4 7a1e 	vldr	s15, [r4, #120]	@ 0x78
- 8016158:	ed84 7a1b 	vstr	s14, [r4, #108]	@ 0x6c
- 801615c:	ee67 5aa7 	vmul.f32	s11, s15, s15
- 8016160:	ed94 7a1d 	vldr	s14, [r4, #116]	@ 0x74
- 8016164:	eee7 5a07 	vfma.f32	s11, s14, s14
- 8016168:	eef4 5ac5 	vcmpe.f32	s11, s10
- 801616c:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 8016170:	bfc3      	ittte	gt
- 8016172:	eeb7 6a08 	vmovgt.f32	s12, #120	@ 0x3fc00000  1.5
- 8016176:	eeb6 5a00 	vmovgt.f32	s10, #96	@ 0x3f000000  0.5
- 801617a:	eea5 6ac5 	vfmsgt.f32	s12, s11, s10
- 801617e:	ed9f 7a0f 	vldrle	s14, [pc, #60]	@ 80161bc <vm_reverb_update_block+0xd4>
- 8016182:	bfc6      	itte	gt
- 8016184:	ee27 7a06 	vmulgt.f32	s14, s14, s12
- 8016188:	ee67 7a86 	vmulgt.f32	s15, s15, s12
- 801618c:	eef7 7a00 	vmovle.f32	s15, #112	@ 0x3f800000  1.0
- 8016190:	ed94 6a3f 	vldr	s12, [r4, #252]	@ 0xfc
- 8016194:	ed84 7a1d 	vstr	s14, [r4, #116]	@ 0x74
- 8016198:	edc4 7a1e 	vstr	s15, [r4, #120]	@ 0x78
- 801619c:	ed9f 7a08 	vldr	s14, [pc, #32]	@ 80161c0 <vm_reverb_update_block+0xd8>
- 80161a0:	edd4 7a3e 	vldr	s15, [r4, #248]	@ 0xf8
- 80161a4:	eee6 7a07 	vfma.f32	s15, s12, s14
- 80161a8:	ee76 6ae7 	vsub.f32	s13, s13, s15
- 80161ac:	edc4 7a3f 	vstr	s15, [r4, #252]	@ 0xfc
- 80161b0:	edc4 6a40 	vstr	s13, [r4, #256]	@ 0x100
- 80161b4:	bd10      	pop	{r4, pc}
- 80161b6:	bf00      	nop
- 80161b8:	3da3d70a 	.word	0x3da3d70a
- 80161bc:	00000000 	.word	0x00000000
- 80161c0:	3f7d70a4 	.word	0x3f7d70a4
+080160b0 <vm_reverb_update_block>:
+ 80160b0:	b510      	push	{r4, lr}
+ 80160b2:	4604      	mov	r4, r0
+ 80160b4:	f004 f814 	bl	801a0e0 <rvb_sync_pat>
+ 80160b8:	b110      	cbz	r0, 80160c0 <vm_reverb_update_block+0x10>
+ 80160ba:	4620      	mov	r0, r4
+ 80160bc:	f009 fe02 	bl	801fcc4 <rvb_recalc_params>
+ 80160c0:	edd4 7a18 	vldr	s15, [r4, #96]	@ 0x60
+ 80160c4:	edd4 6a17 	vldr	s13, [r4, #92]	@ 0x5c
+ 80160c8:	ee27 6aa7 	vmul.f32	s12, s15, s15
+ 80160cc:	eeb7 7a08 	vmov.f32	s14, #120	@ 0x3fc00000  1.5
+ 80160d0:	eea6 6aa6 	vfma.f32	s12, s13, s13
+ 80160d4:	eef6 5a00 	vmov.f32	s11, #96	@ 0x3f000000  0.5
+ 80160d8:	eeb0 5a47 	vmov.f32	s10, s14
+ 80160dc:	eea6 5a65 	vfms.f32	s10, s12, s11
+ 80160e0:	ee67 7a85 	vmul.f32	s15, s15, s10
+ 80160e4:	ee66 6a85 	vmul.f32	s13, s13, s10
+ 80160e8:	edc4 7a18 	vstr	s15, [r4, #96]	@ 0x60
+ 80160ec:	edd4 7a1a 	vldr	s15, [r4, #104]	@ 0x68
+ 80160f0:	edc4 6a17 	vstr	s13, [r4, #92]	@ 0x5c
+ 80160f4:	ee27 6aa7 	vmul.f32	s12, s15, s15
+ 80160f8:	edd4 6a19 	vldr	s13, [r4, #100]	@ 0x64
+ 80160fc:	eea6 6aa6 	vfma.f32	s12, s13, s13
+ 8016100:	eea6 7a65 	vfms.f32	s14, s12, s11
+ 8016104:	ee66 6a87 	vmul.f32	s13, s13, s14
+ 8016108:	ee67 7a87 	vmul.f32	s15, s15, s14
+ 801610c:	edc4 6a19 	vstr	s13, [r4, #100]	@ 0x64
+ 8016110:	ed9f 7a09 	vldr	s14, [pc, #36]	@ 8016138 <vm_reverb_update_block+0x88>
+ 8016114:	edd4 6a3c 	vldr	s13, [r4, #240]	@ 0xf0
+ 8016118:	edc4 7a1a 	vstr	s15, [r4, #104]	@ 0x68
+ 801611c:	edd4 7a3b 	vldr	s15, [r4, #236]	@ 0xec
+ 8016120:	eee6 7a87 	vfma.f32	s15, s13, s14
+ 8016124:	eeb7 7a00 	vmov.f32	s14, #112	@ 0x3f800000  1.0
+ 8016128:	edc4 7a3c 	vstr	s15, [r4, #240]	@ 0xf0
+ 801612c:	ee77 7a67 	vsub.f32	s15, s14, s15
+ 8016130:	edc4 7a3d 	vstr	s15, [r4, #244]	@ 0xf4
+ 8016134:	bd10      	pop	{r4, pc}
+ 8016136:	bf00      	nop
+ 8016138:	3f7d70a4 	.word	0x3f7d70a4
 
-080161c4 <vm_reverb_process>:
- 80161c4:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
- 80161c8:	ed2d 8b0c 	vpush	{d8-d13}
- 80161cc:	4604      	mov	r4, r0
- 80161ce:	b095      	sub	sp, #84	@ 0x54
- 80161d0:	e9cd 2312 	strd	r2, r3, [sp, #72]	@ 0x48
- 80161d4:	468a      	mov	sl, r1
- 80161d6:	eddf aa11 	vldr	s21, [pc, #68]	@ 801621c <vm_reverb_process+0x58>
- 80161da:	ed9f ba11 	vldr	s22, [pc, #68]	@ 8016220 <vm_reverb_process+0x5c>
- 80161de:	f7ff ff83 	bl	80160e8 <vm_reverb_update_block>
- 80161e2:	edd4 ba30 	vldr	s23, [r4, #192]	@ 0xc0
- 80161e6:	ed94 ca31 	vldr	s24, [r4, #196]	@ 0xc4
- 80161ea:	ed94 8a32 	vldr	s16, [r4, #200]	@ 0xc8
- 80161ee:	edd4 8a35 	vldr	s17, [r4, #212]	@ 0xd4
- 80161f2:	edd4 9a3d 	vldr	s19, [r4, #244]	@ 0xf4
- 80161f6:	ed94 2a40 	vldr	s4, [r4, #256]	@ 0x100
- 80161fa:	edd4 1a3f 	vldr	s3, [r4, #252]	@ 0xfc
- 80161fe:	ed94 9a38 	vldr	s18, [r4, #224]	@ 0xe0
- 8016202:	ed94 aa3c 	vldr	s20, [r4, #240]	@ 0xf0
- 8016206:	f04f 0900 	mov.w	r9, #0
- 801620a:	9b13      	ldr	r3, [sp, #76]	@ 0x4c
- 801620c:	4599      	cmp	r9, r3
- 801620e:	db1b      	blt.n	8016248 <vm_reverb_process+0x84>
- 8016210:	b015      	add	sp, #84	@ 0x54
- 8016212:	ecbd 8b0c 	vpop	{d8-d13}
- 8016216:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
- 801621a:	bf00      	nop
- 801621c:	30000000 	.word	0x30000000
- 8016220:	3f7d70a4 	.word	0x3f7d70a4
- 8016224:	39117d6b 	.word	0x39117d6b
- 8016228:	3958ddd2 	.word	0x3958ddd2
- 801622c:	44ff8000 	.word	0x44ff8000
- 8016230:	3eb851ec 	.word	0x3eb851ec
- 8016234:	3ed70a3d 	.word	0x3ed70a3d
- 8016238:	3e6147ae 	.word	0x3e6147ae
- 801623c:	3e75c28f 	.word	0x3e75c28f
- 8016240:	3ea3d70a 	.word	0x3ea3d70a
- 8016244:	3e99999a 	.word	0x3e99999a
- 8016248:	9b12      	ldr	r3, [sp, #72]	@ 0x48
- 801624a:	f853 3029 	ldr.w	r3, [r3, r9, lsl #2]
- 801624e:	930d      	str	r3, [sp, #52]	@ 0x34
- 8016250:	ee07 3a90 	vmov	s15, r3
- 8016254:	9b12      	ldr	r3, [sp, #72]	@ 0x48
- 8016256:	3304      	adds	r3, #4
- 8016258:	eb03 0389 	add.w	r3, r3, r9, lsl #2
- 801625c:	edd3 3a00 	vldr	s7, [r3]
- 8016260:	eeb8 3ae7 	vcvt.f32.s32	s6, s15
- 8016264:	eef8 3ae3 	vcvt.f32.s32	s7, s7
- 8016268:	ee23 3a2a 	vmul.f32	s6, s6, s21
- 801626c:	ee63 3aaa 	vmul.f32	s7, s7, s21
- 8016270:	eef6 2a00 	vmov.f32	s5, #96	@ 0x3f000000  0.5
- 8016274:	ee33 0a23 	vadd.f32	s0, s6, s7
- 8016278:	f104 0110 	add.w	r1, r4, #16
- 801627c:	ee20 0a22 	vmul.f32	s0, s0, s5
- 8016280:	4620      	mov	r0, r4
- 8016282:	f7ff fdcb 	bl	8015e1c <reverb_biquad>
- 8016286:	eeb4 8acb 	vcmpe.f32	s16, s22
- 801628a:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801628e:	eeb0 4a40 	vmov.f32	s8, s0
- 8016292:	d509      	bpl.n	80162a8 <vm_reverb_process+0xe4>
- 8016294:	edd4 7a10 	vldr	s15, [r4, #64]	@ 0x40
- 8016298:	ee30 7a67 	vsub.f32	s14, s0, s15
- 801629c:	eee7 7a08 	vfma.f32	s15, s14, s16
- 80162a0:	eeb0 4a67 	vmov.f32	s8, s15
- 80162a4:	edc4 7a10 	vstr	s15, [r4, #64]	@ 0x40
- 80162a8:	edd4 7a1c 	vldr	s15, [r4, #112]	@ 0x70
- 80162ac:	ed1f 7a23 	vldr	s14, [pc, #-140]	@ 8016224 <vm_reverb_process+0x60>
- 80162b0:	ed94 1a1b 	vldr	s2, [r4, #108]	@ 0x6c
- 80162b4:	edd4 ca1d 	vldr	s25, [r4, #116]	@ 0x74
- 80162b8:	eea7 1a87 	vfma.f32	s2, s15, s14
- 80162bc:	eeb5 9ac0 	vcmpe.f32	s18, #0.0
- 80162c0:	eee1 7a47 	vfms.f32	s15, s2, s14
- 80162c4:	ed1f 7a28 	vldr	s14, [pc, #-160]	@ 8016228 <vm_reverb_process+0x64>
- 80162c8:	edc4 7a1c 	vstr	s15, [r4, #112]	@ 0x70
- 80162cc:	edd4 7a1e 	vldr	s15, [r4, #120]	@ 0x78
- 80162d0:	ed84 1a1b 	vstr	s2, [r4, #108]	@ 0x6c
- 80162d4:	eee7 ca87 	vfma.f32	s25, s15, s14
- 80162d8:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 80162dc:	eeec 7ac7 	vfms.f32	s15, s25, s14
- 80162e0:	edc4 ca1d 	vstr	s25, [r4, #116]	@ 0x74
- 80162e4:	edc4 7a1e 	vstr	s15, [r4, #120]	@ 0x78
- 80162e8:	dd6c      	ble.n	80163c4 <vm_reverb_process+0x200>
- 80162ea:	f894 3096 	ldrb.w	r3, [r4, #150]	@ 0x96
- 80162ee:	f083 0201 	eor.w	r2, r3, #1
- 80162f2:	2b01      	cmp	r3, #1
- 80162f4:	f884 2096 	strb.w	r2, [r4, #150]	@ 0x96
- 80162f8:	d058      	beq.n	80163ac <vm_reverb_process+0x1e8>
- 80162fa:	ee28 7aa2 	vmul.f32	s14, s17, s5
- 80162fe:	edd4 7a18 	vldr	s15, [r4, #96]	@ 0x60
- 8016302:	ed1f 6a36 	vldr	s12, [pc, #-216]	@ 801622c <vm_reverb_process+0x68>
- 8016306:	eee7 7a2c 	vfma.f32	s15, s14, s25
- 801630a:	eef4 7ac6 	vcmpe.f32	s15, s12
- 801630e:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 8016312:	da08      	bge.n	8016326 <vm_reverb_process+0x162>
- 8016314:	eeb3 6a00 	vmov.f32	s12, #48	@ 0x41800000  16.0
- 8016318:	eef4 7ac6 	vcmpe.f32	s15, s12
- 801631c:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 8016320:	bfc8      	it	gt
- 8016322:	eeb0 6a67 	vmovgt.f32	s12, s15
- 8016326:	f8b4 2094 	ldrh.w	r2, [r4, #148]	@ 0x94
- 801632a:	f504 45ba 	add.w	r5, r4, #23808	@ 0x5d00
- 801632e:	351c      	adds	r5, #28
- 8016330:	4611      	mov	r1, r2
- 8016332:	eeb0 0a46 	vmov.f32	s0, s12
- 8016336:	4628      	mov	r0, r5
- 8016338:	f7ff fdb2 	bl	8015ea0 <rvb_dly_read_frac>
- 801633c:	eeb0 da40 	vmov.f32	s26, s0
- 8016340:	ed94 0a39 	vldr	s0, [r4, #228]	@ 0xe4
- 8016344:	4611      	mov	r1, r2
- 8016346:	ee26 0a00 	vmul.f32	s0, s12, s0
- 801634a:	4628      	mov	r0, r5
- 801634c:	f7ff fda8 	bl	8015ea0 <rvb_dly_read_frac>
- 8016350:	eeb4 8acb 	vcmpe.f32	s16, s22
- 8016354:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 8016358:	bf44      	itt	mi
- 801635a:	edd4 7a17 	vldrmi	s15, [r4, #92]	@ 0x5c
- 801635e:	edd4 6a33 	vldrmi	s13, [r4, #204]	@ 0xcc
- 8016362:	edd4 0a34 	vldr	s1, [r4, #208]	@ 0xd0
- 8016366:	bf4a      	itet	mi
- 8016368:	ee3d 7a67 	vsubmi.f32	s14, s26, s15
- 801636c:	eef0 7a4d 	vmovpl.f32	s15, s26
- 8016370:	eee6 7a87 	vfmami.f32	s15, s13, s14
- 8016374:	ed94 7a37 	vldr	s14, [r4, #220]	@ 0xdc
- 8016378:	edc4 7a17 	vstr	s15, [r4, #92]	@ 0x5c
- 801637c:	eef0 da40 	vmov.f32	s27, s0
- 8016380:	eeb0 0a44 	vmov.f32	s0, s8
- 8016384:	eea7 0a27 	vfma.f32	s0, s14, s15
- 8016388:	f7ff fcd7 	bl	8015d3a <rvb_drive_and_limit>
- 801638c:	f502 53ba 	add.w	r3, r2, #5952	@ 0x1740
- 8016390:	3306      	adds	r3, #6
- 8016392:	3201      	adds	r2, #1
- 8016394:	eb04 0383 	add.w	r3, r4, r3, lsl #2
- 8016398:	f3c2 020a 	ubfx	r2, r2, #0, #11
- 801639c:	ed83 0a01 	vstr	s0, [r3, #4]
- 80163a0:	f8a4 2094 	strh.w	r2, [r4, #148]	@ 0x94
- 80163a4:	edc4 da19 	vstr	s27, [r4, #100]	@ 0x64
- 80163a8:	ed84 da1a 	vstr	s26, [r4, #104]	@ 0x68
- 80163ac:	ed94 7a3a 	vldr	s14, [r4, #232]	@ 0xe8
- 80163b0:	edd4 7a1a 	vldr	s15, [r4, #104]	@ 0x68
- 80163b4:	ee67 7a87 	vmul.f32	s15, s15, s14
- 80163b8:	ed94 7a3b 	vldr	s14, [r4, #236]	@ 0xec
- 80163bc:	eee7 7a04 	vfma.f32	s15, s14, s8
- 80163c0:	eeb0 4a67 	vmov.f32	s8, s15
- 80163c4:	eef0 0a6b 	vmov.f32	s1, s23
- 80163c8:	eeb0 0a44 	vmov.f32	s0, s8
- 80163cc:	f104 027c 	add.w	r2, r4, #124	@ 0x7c
- 80163d0:	2159      	movs	r1, #89	@ 0x59
- 80163d2:	f504 7082 	add.w	r0, r4, #260	@ 0x104
- 80163d6:	f7ff fd46 	bl	8015e66 <rvb_allpass>
- 80163da:	f104 027e 	add.w	r2, r4, #126	@ 0x7e
- 80163de:	2149      	movs	r1, #73	@ 0x49
- 80163e0:	f504 701a 	add.w	r0, r4, #616	@ 0x268
- 80163e4:	f7ff fd3f 	bl	8015e66 <rvb_allpass>
- 80163e8:	eef0 0a4c 	vmov.f32	s1, s24
- 80163ec:	f104 0280 	add.w	r2, r4, #128	@ 0x80
- 80163f0:	21b3      	movs	r1, #179	@ 0xb3
- 80163f2:	f504 7063 	add.w	r0, r4, #908	@ 0x38c
- 80163f6:	f7ff fd36 	bl	8015e66 <rvb_allpass>
- 80163fa:	f104 0282 	add.w	r2, r4, #130	@ 0x82
- 80163fe:	2189      	movs	r1, #137	@ 0x89
- 8016400:	f504 60cb 	add.w	r0, r4, #1624	@ 0x658
- 8016404:	f7ff fd2f 	bl	8015e66 <rvb_allpass>
- 8016408:	f504 5815 	add.w	r8, r4, #9536	@ 0x2540
- 801640c:	f104 028e 	add.w	r2, r4, #142	@ 0x8e
- 8016410:	ed94 da13 	vldr	s26, [r4, #76]	@ 0x4c
- 8016414:	9209      	str	r2, [sp, #36]	@ 0x24
- 8016416:	f108 0828 	add.w	r8, r8, #40	@ 0x28
- 801641a:	f240 325f 	movw	r2, #863	@ 0x35f
- 801641e:	e9cd 8207 	strd	r8, r2, [sp, #28]
- 8016422:	f504 5bec 	add.w	fp, r4, #7552	@ 0x1d80
- 8016426:	f104 0286 	add.w	r2, r4, #134	@ 0x86
- 801642a:	9206      	str	r2, [sp, #24]
- 801642c:	f10b 0b1c 	add.w	fp, fp, #28
- 8016430:	f240 12f3 	movw	r2, #499	@ 0x1f3
- 8016434:	e9cd b204 	strd	fp, r2, [sp, #16]
- 8016438:	f104 0244 	add.w	r2, r4, #68	@ 0x44
- 801643c:	9203      	str	r2, [sp, #12]
- 801643e:	f104 028c 	add.w	r2, r4, #140	@ 0x8c
- 8016442:	f504 6356 	add.w	r3, r4, #3424	@ 0xd60
- 8016446:	9202      	str	r2, [sp, #8]
- 8016448:	f240 420f 	movw	r2, #1039	@ 0x40f
- 801644c:	9201      	str	r2, [sp, #4]
- 801644e:	9300      	str	r3, [sp, #0]
- 8016450:	940a      	str	r4, [sp, #40]	@ 0x28
- 8016452:	ee28 1a81 	vmul.f32	s2, s17, s2
- 8016456:	edd4 0a14 	vldr	s1, [r4, #80]	@ 0x50
- 801645a:	930d      	str	r3, [sp, #52]	@ 0x34
- 801645c:	f240 1239 	movw	r2, #313	@ 0x139
- 8016460:	f104 0384 	add.w	r3, r4, #132	@ 0x84
- 8016464:	f604 017c 	addw	r1, r4, #2172	@ 0x87c
- 8016468:	f104 0058 	add.w	r0, r4, #88	@ 0x58
- 801646c:	eeb0 4a40 	vmov.f32	s8, s0
- 8016470:	f7ff fd33 	bl	8015eda <rvb_tank_branch>
- 8016474:	f504 47a3 	add.w	r7, r4, #20864	@ 0x5180
- 8016478:	f104 0392 	add.w	r3, r4, #146	@ 0x92
- 801647c:	ed84 0a13 	vstr	s0, [r4, #76]	@ 0x4c
- 8016480:	3710      	adds	r7, #16
- 8016482:	9309      	str	r3, [sp, #36]	@ 0x24
- 8016484:	f240 23e3 	movw	r3, #739	@ 0x2e3
- 8016488:	e9cd 7307 	strd	r7, r3, [sp, #28]
- 801648c:	f504 468f 	add.w	r6, r4, #18304	@ 0x4780
- 8016490:	f104 038a 	add.w	r3, r4, #138	@ 0x8a
- 8016494:	367c      	adds	r6, #124	@ 0x7c
- 8016496:	9306      	str	r3, [sp, #24]
- 8016498:	f240 2365 	movw	r3, #613	@ 0x265
- 801649c:	e9cd 6304 	strd	r6, r3, [sp, #16]
- 80164a0:	f104 0348 	add.w	r3, r4, #72	@ 0x48
- 80164a4:	9303      	str	r3, [sp, #12]
- 80164a6:	f504 5562 	add.w	r5, r4, #14464	@ 0x3880
- 80164aa:	f104 0390 	add.w	r3, r4, #144	@ 0x90
- 80164ae:	3538      	adds	r5, #56	@ 0x38
- 80164b0:	9302      	str	r3, [sp, #8]
- 80164b2:	f504 514b 	add.w	r1, r4, #12992	@ 0x32c0
- 80164b6:	f240 33d1 	movw	r3, #977	@ 0x3d1
- 80164ba:	ee28 1aac 	vmul.f32	s2, s17, s25
- 80164be:	e9cd 5300 	strd	r5, r3, [sp]
- 80164c2:	f240 1275 	movw	r2, #373	@ 0x175
- 80164c6:	f104 0388 	add.w	r3, r4, #136	@ 0x88
- 80164ca:	3124      	adds	r1, #36	@ 0x24
- 80164cc:	f104 0054 	add.w	r0, r4, #84	@ 0x54
- 80164d0:	eef0 0a4d 	vmov.f32	s1, s26
- 80164d4:	eeb0 0a44 	vmov.f32	s0, s8
- 80164d8:	940a      	str	r4, [sp, #40]	@ 0x28
- 80164da:	f7ff fcfe 	bl	8015eda <rvb_tank_branch>
- 80164de:	f8b4 308c 	ldrh.w	r3, [r4, #140]	@ 0x8c
- 80164e2:	930e      	str	r3, [sp, #56]	@ 0x38
- 80164e4:	f8b4 308e 	ldrh.w	r3, [r4, #142]	@ 0x8e
- 80164e8:	9310      	str	r3, [sp, #64]	@ 0x40
- 80164ea:	f8b4 3090 	ldrh.w	r3, [r4, #144]	@ 0x90
- 80164ee:	930f      	str	r3, [sp, #60]	@ 0x3c
- 80164f0:	f8b4 3092 	ldrh.w	r3, [r4, #146]	@ 0x92
- 80164f4:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
- 80164f6:	9311      	str	r3, [sp, #68]	@ 0x44
- 80164f8:	f240 31d1 	movw	r1, #977	@ 0x3d1
- 80164fc:	235b      	movs	r3, #91	@ 0x5b
- 80164fe:	4628      	mov	r0, r5
- 8016500:	ed84 0a14 	vstr	s0, [r4, #80]	@ 0x50
- 8016504:	f7ff fcc4 	bl	8015e90 <rvb_delay_tap>
- 8016508:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
- 801650a:	ed1f 1ab7 	vldr	s2, [pc, #-732]	@ 8016230 <vm_reverb_process+0x6c>
- 801650e:	ed1f 4ab7 	vldr	s8, [pc, #-732]	@ 8016234 <vm_reverb_process+0x70>
- 8016512:	ed5f 4ab4 	vldr	s9, [pc, #-720]	@ 8016244 <vm_reverb_process+0x80>
- 8016516:	ed1f 5ab6 	vldr	s10, [pc, #-728]	@ 8016240 <vm_reverb_process+0x7c>
- 801651a:	ed5f 5ab8 	vldr	s11, [pc, #-736]	@ 801623c <vm_reverb_process+0x78>
- 801651e:	ed1f 6aba 	vldr	s12, [pc, #-744]	@ 8016238 <vm_reverb_process+0x74>
- 8016522:	f240 23ab 	movw	r3, #683	@ 0x2ab
- 8016526:	4628      	mov	r0, r5
- 8016528:	eeb0 7a40 	vmov.f32	s14, s0
- 801652c:	f7ff fcb0 	bl	8015e90 <rvb_delay_tap>
- 8016530:	ee60 7a01 	vmul.f32	s15, s0, s2
- 8016534:	f8b4 208a 	ldrh.w	r2, [r4, #138]	@ 0x8a
- 8016538:	eee7 7a04 	vfma.f32	s15, s14, s8
- 801653c:	f240 13bb 	movw	r3, #443	@ 0x1bb
- 8016540:	f240 2165 	movw	r1, #613	@ 0x265
- 8016544:	4630      	mov	r0, r6
- 8016546:	f7ff fca3 	bl	8015e90 <rvb_delay_tap>
- 801654a:	9a11      	ldr	r2, [sp, #68]	@ 0x44
- 801654c:	eee0 7a64 	vfms.f32	s15, s0, s9
- 8016550:	f240 13cf 	movw	r3, #463	@ 0x1cf
- 8016554:	f240 21e3 	movw	r1, #739	@ 0x2e3
- 8016558:	4638      	mov	r0, r7
- 801655a:	f7ff fc99 	bl	8015e90 <rvb_delay_tap>
- 801655e:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
- 8016560:	980d      	ldr	r0, [sp, #52]	@ 0x34
- 8016562:	eee0 7a05 	vfma.f32	s15, s0, s10
- 8016566:	f240 13cd 	movw	r3, #461	@ 0x1cd
- 801656a:	f240 410f 	movw	r1, #1039	@ 0x40f
- 801656e:	f7ff fc8f 	bl	8015e90 <rvb_delay_tap>
- 8016572:	9a10      	ldr	r2, [sp, #64]	@ 0x40
- 8016574:	eee0 7a65 	vfms.f32	s15, s0, s11
- 8016578:	23f7      	movs	r3, #247	@ 0xf7
- 801657a:	f240 315f 	movw	r1, #863	@ 0x35f
- 801657e:	4640      	mov	r0, r8
- 8016580:	f7ff fc86 	bl	8015e90 <rvb_delay_tap>
- 8016584:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
- 8016586:	980d      	ldr	r0, [sp, #52]	@ 0x34
- 8016588:	f240 410f 	movw	r1, #1039	@ 0x40f
- 801658c:	2353      	movs	r3, #83	@ 0x53
- 801658e:	eee0 7a46 	vfms.f32	s15, s0, s12
- 8016592:	f7ff fc7d 	bl	8015e90 <rvb_delay_tap>
- 8016596:	e9dd 020d 	ldrd	r0, r2, [sp, #52]	@ 0x34
- 801659a:	f240 3347 	movw	r3, #839	@ 0x347
- 801659e:	eef0 6a40 	vmov.f32	s13, s0
- 80165a2:	f7ff fc75 	bl	8015e90 <rvb_delay_tap>
- 80165a6:	ee20 7a01 	vmul.f32	s14, s0, s2
- 80165aa:	f8b4 2086 	ldrh.w	r2, [r4, #134]	@ 0x86
- 80165ae:	eea6 7a84 	vfma.f32	s14, s13, s8
- 80165b2:	f240 131b 	movw	r3, #283	@ 0x11b
- 80165b6:	f240 11f3 	movw	r1, #499	@ 0x1f3
- 80165ba:	4658      	mov	r0, fp
- 80165bc:	f7ff fc68 	bl	8015e90 <rvb_delay_tap>
- 80165c0:	9a10      	ldr	r2, [sp, #64]	@ 0x40
- 80165c2:	eea0 7a64 	vfms.f32	s14, s0, s9
- 80165c6:	f240 236b 	movw	r3, #619	@ 0x26b
- 80165ca:	f240 315f 	movw	r1, #863	@ 0x35f
- 80165ce:	4640      	mov	r0, r8
- 80165d0:	f7ff fc5e 	bl	8015e90 <rvb_delay_tap>
- 80165d4:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
- 80165d6:	eea0 7a05 	vfma.f32	s14, s0, s10
- 80165da:	f240 13e9 	movw	r3, #489	@ 0x1e9
- 80165de:	f240 31d1 	movw	r1, #977	@ 0x3d1
- 80165e2:	4628      	mov	r0, r5
- 80165e4:	f7ff fc54 	bl	8015e90 <rvb_delay_tap>
- 80165e8:	9a11      	ldr	r2, [sp, #68]	@ 0x44
- 80165ea:	eea0 7a65 	vfms.f32	s14, s0, s11
- 80165ee:	f240 1319 	movw	r3, #281	@ 0x119
- 80165f2:	f240 21e3 	movw	r1, #739	@ 0x2e3
- 80165f6:	4638      	mov	r0, r7
- 80165f8:	f7ff fc4a 	bl	8015e90 <rvb_delay_tap>
- 80165fc:	eea0 7a46 	vfms.f32	s14, s0, s12
- 8016600:	f104 0220 	add.w	r2, r4, #32
- 8016604:	4620      	mov	r0, r4
- 8016606:	ed94 0a19 	vldr	s0, [r4, #100]	@ 0x64
- 801660a:	ed94 4a1a 	vldr	s8, [r4, #104]	@ 0x68
- 801660e:	ee29 0a00 	vmul.f32	s0, s18, s0
- 8016612:	ee29 4a04 	vmul.f32	s8, s18, s8
- 8016616:	eeaa 0a27 	vfma.f32	s0, s20, s15
- 801661a:	4611      	mov	r1, r2
- 801661c:	f104 0330 	add.w	r3, r4, #48	@ 0x30
- 8016620:	eeaa 4a07 	vfma.f32	s8, s20, s14
- 8016624:	f7ff fbfa 	bl	8015e1c <reverb_biquad>
- 8016628:	4619      	mov	r1, r3
- 801662a:	eef0 0a40 	vmov.f32	s1, s0
- 801662e:	eeb0 0a44 	vmov.f32	s0, s8
- 8016632:	f7ff fbf3 	bl	8015e1c <reverb_biquad>
- 8016636:	eeb7 1a08 	vmov.f32	s2, #120	@ 0x3fc00000  1.5
- 801663a:	ee20 4a01 	vmul.f32	s8, s0, s2
- 801663e:	4611      	mov	r1, r2
- 8016640:	ed9f 0a32 	vldr	s0, [pc, #200]	@ 801670c <vm_reverb_process+0x548>
- 8016644:	f7ff fbea 	bl	8015e1c <reverb_biquad>
- 8016648:	4619      	mov	r1, r3
- 801664a:	eef0 ca40 	vmov.f32	s25, s0
- 801664e:	ed9f 0a2f 	vldr	s0, [pc, #188]	@ 801670c <vm_reverb_process+0x548>
- 8016652:	f7ff fbe3 	bl	8015e1c <reverb_biquad>
- 8016656:	eeb0 5a44 	vmov.f32	s10, s8
- 801665a:	eea0 4ac1 	vfms.f32	s8, s1, s2
- 801665e:	f109 0902 	add.w	r9, r9, #2
- 8016662:	f10a 0a10 	add.w	sl, sl, #16
- 8016666:	eea0 5a81 	vfma.f32	s10, s1, s2
- 801666a:	ee24 4a29 	vmul.f32	s8, s8, s19
- 801666e:	ee60 5a01 	vmul.f32	s11, s0, s2
- 8016672:	eeb0 0a44 	vmov.f32	s0, s8
- 8016676:	ee95 0a22 	vfnms.f32	s0, s10, s5
- 801667a:	eea5 4a22 	vfma.f32	s8, s10, s5
- 801667e:	ee20 0a21 	vmul.f32	s0, s0, s3
- 8016682:	eef0 0a65 	vmov.f32	s1, s11
- 8016686:	eea2 0a03 	vfma.f32	s0, s4, s6
- 801668a:	f7ff fba1 	bl	8015dd0 <rvb_out_soft_clip>
- 801668e:	eeec 0a81 	vfma.f32	s1, s25, s2
- 8016692:	eeec 5ac1 	vfms.f32	s11, s25, s2
- 8016696:	eeb0 1a40 	vmov.f32	s2, s0
- 801669a:	ee24 0a21 	vmul.f32	s0, s8, s3
- 801669e:	ee65 5aa9 	vmul.f32	s11, s11, s19
- 80166a2:	eea2 0a03 	vfma.f32	s0, s4, s6
- 80166a6:	f7ff fb93 	bl	8015dd0 <rvb_out_soft_clip>
- 80166aa:	eef0 4a40 	vmov.f32	s9, s0
- 80166ae:	eeb0 0a65 	vmov.f32	s0, s11
- 80166b2:	ee90 0aa2 	vfnms.f32	s0, s1, s5
- 80166b6:	eee0 5aa2 	vfma.f32	s11, s1, s5
- 80166ba:	ee20 0a21 	vmul.f32	s0, s0, s3
- 80166be:	eea2 0a23 	vfma.f32	s0, s4, s7
- 80166c2:	f7ff fb85 	bl	8015dd0 <rvb_out_soft_clip>
- 80166c6:	eeb0 5a40 	vmov.f32	s10, s0
- 80166ca:	ee25 0aa1 	vmul.f32	s0, s11, s3
- 80166ce:	eea2 0a23 	vfma.f32	s0, s4, s7
- 80166d2:	f7ff fb7d 	bl	8015dd0 <rvb_out_soft_clip>
- 80166d6:	eddf 7a0e 	vldr	s15, [pc, #56]	@ 8016710 <vm_reverb_process+0x54c>
- 80166da:	ee21 1a67 	vnmul.f32	s2, s2, s15
- 80166de:	ee64 4ae7 	vnmul.f32	s9, s9, s15
- 80166e2:	ee25 5a67 	vnmul.f32	s10, s10, s15
- 80166e6:	ee20 0a67 	vnmul.f32	s0, s0, s15
- 80166ea:	eebd 1ac1 	vcvt.s32.f32	s2, s2
- 80166ee:	eefd 4ae4 	vcvt.s32.f32	s9, s9
- 80166f2:	eebd 5ac5 	vcvt.s32.f32	s10, s10
- 80166f6:	eebd 0ac0 	vcvt.s32.f32	s0, s0
- 80166fa:	ed0a 1a04 	vstr	s2, [sl, #-16]
- 80166fe:	ed4a 4a03 	vstr	s9, [sl, #-12]
- 8016702:	ed0a 5a02 	vstr	s10, [sl, #-8]
- 8016706:	ed0a 0a01 	vstr	s0, [sl, #-4]
- 801670a:	e57e      	b.n	801620a <vm_reverb_process+0x46>
- 801670c:	00000000 	.word	0x00000000
- 8016710:	4f000000 	.word	0x4f000000
+0801613c <vm_reverb_process>:
+ 801613c:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
+ 8016140:	ed2d 8b10 	vpush	{d8-d15}
+ 8016144:	4604      	mov	r4, r0
+ 8016146:	b095      	sub	sp, #84	@ 0x54
+ 8016148:	e9cd 2312 	strd	r2, r3, [sp, #72]	@ 0x48
+ 801614c:	468a      	mov	sl, r1
+ 801614e:	eddf aa11 	vldr	s21, [pc, #68]	@ 8016194 <vm_reverb_process+0x58>
+ 8016152:	ed9f ba11 	vldr	s22, [pc, #68]	@ 8016198 <vm_reverb_process+0x5c>
+ 8016156:	f7ff ffab 	bl	80160b0 <vm_reverb_update_block>
+ 801615a:	edd4 ba2d 	vldr	s23, [r4, #180]	@ 0xb4
+ 801615e:	ed94 ca2e 	vldr	s24, [r4, #184]	@ 0xb8
+ 8016162:	edd4 8a2f 	vldr	s17, [r4, #188]	@ 0xbc
+ 8016166:	ed94 9a32 	vldr	s18, [r4, #200]	@ 0xc8
+ 801616a:	edd4 9a3a 	vldr	s19, [r4, #232]	@ 0xe8
+ 801616e:	ed94 2a3d 	vldr	s4, [r4, #244]	@ 0xf4
+ 8016172:	edd4 1a3c 	vldr	s3, [r4, #240]	@ 0xf0
+ 8016176:	ed94 8a35 	vldr	s16, [r4, #212]	@ 0xd4
+ 801617a:	ed94 aa39 	vldr	s20, [r4, #228]	@ 0xe4
+ 801617e:	f04f 0900 	mov.w	r9, #0
+ 8016182:	9b13      	ldr	r3, [sp, #76]	@ 0x4c
+ 8016184:	4599      	cmp	r9, r3
+ 8016186:	db21      	blt.n	80161cc <vm_reverb_process+0x90>
+ 8016188:	b015      	add	sp, #84	@ 0x54
+ 801618a:	ecbd 8b10 	vpop	{d8-d15}
+ 801618e:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
+ 8016192:	bf00      	nop
+ 8016194:	30000000 	.word	0x30000000
+ 8016198:	00000000 	.word	0x00000000
+ 801619c:	3f7d70a4 	.word	0x3f7d70a4
+ 80161a0:	3b800000 	.word	0x3b800000
+ 80161a4:	39117d6b 	.word	0x39117d6b
+ 80161a8:	3958ddd2 	.word	0x3958ddd2
+ 80161ac:	3bc00000 	.word	0x3bc00000
+ 80161b0:	44ff8000 	.word	0x44ff8000
+ 80161b4:	3eb851ec 	.word	0x3eb851ec
+ 80161b8:	3ed70a3d 	.word	0x3ed70a3d
+ 80161bc:	3e75c28f 	.word	0x3e75c28f
+ 80161c0:	3ea3d70a 	.word	0x3ea3d70a
+ 80161c4:	3e99999a 	.word	0x3e99999a
+ 80161c8:	3e6147ae 	.word	0x3e6147ae
+ 80161cc:	9b12      	ldr	r3, [sp, #72]	@ 0x48
+ 80161ce:	ed94 4a00 	vldr	s8, [r4]
+ 80161d2:	f853 3029 	ldr.w	r3, [r3, r9, lsl #2]
+ 80161d6:	930d      	str	r3, [sp, #52]	@ 0x34
+ 80161d8:	ee07 3a90 	vmov	s15, r3
+ 80161dc:	9b12      	ldr	r3, [sp, #72]	@ 0x48
+ 80161de:	3304      	adds	r3, #4
+ 80161e0:	eb03 0389 	add.w	r3, r3, r9, lsl #2
+ 80161e4:	ed93 3a00 	vldr	s6, [r3]
+ 80161e8:	eef8 2ae7 	vcvt.f32.s32	s5, s15
+ 80161ec:	eeb8 3ac3 	vcvt.f32.s32	s6, s6
+ 80161f0:	ee62 2aaa 	vmul.f32	s5, s5, s21
+ 80161f4:	ee23 3a2a 	vmul.f32	s6, s6, s21
+ 80161f8:	eeb0 7a44 	vmov.f32	s14, s8
+ 80161fc:	ee72 7a83 	vadd.f32	s15, s5, s6
+ 8016200:	eef6 3a00 	vmov.f32	s7, #96	@ 0x3f000000  0.5
+ 8016204:	ee97 7aa3 	vfnms.f32	s14, s15, s7
+ 8016208:	eef6 7a04 	vmov.f32	s15, #100	@ 0x3f200000  0.625
+ 801620c:	eea7 4a27 	vfma.f32	s8, s14, s15
+ 8016210:	ed5f 7a1e 	vldr	s15, [pc, #-120]	@ 801619c <vm_reverb_process+0x60>
+ 8016214:	ed84 4a00 	vstr	s8, [r4]
+ 8016218:	eef4 8ae7 	vcmpe.f32	s17, s15
+ 801621c:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 8016220:	d509      	bpl.n	8016236 <vm_reverb_process+0xfa>
+ 8016222:	edd4 7a07 	vldr	s15, [r4, #28]
+ 8016226:	ee34 7a67 	vsub.f32	s14, s8, s15
+ 801622a:	eee7 7a28 	vfma.f32	s15, s14, s17
+ 801622e:	eeb0 4a67 	vmov.f32	s8, s15
+ 8016232:	edc4 7a07 	vstr	s15, [r4, #28]
+ 8016236:	edd4 7a16 	vldr	s15, [r4, #88]	@ 0x58
+ 801623a:	ed94 7a2c 	vldr	s14, [r4, #176]	@ 0xb0
+ 801623e:	ed5f 6a28 	vldr	s13, [pc, #-160]	@ 80161a0 <vm_reverb_process+0x64>
+ 8016242:	ed94 1a17 	vldr	s2, [r4, #92]	@ 0x5c
+ 8016246:	edd4 ea19 	vldr	s29, [r4, #100]	@ 0x64
+ 801624a:	ee37 7a67 	vsub.f32	s14, s14, s15
+ 801624e:	eeb5 8ac0 	vcmpe.f32	s16, #0.0
+ 8016252:	eee7 7a26 	vfma.f32	s15, s14, s13
+ 8016256:	ed1f 7a2d 	vldr	s14, [pc, #-180]	@ 80161a4 <vm_reverb_process+0x68>
+ 801625a:	edc4 7a16 	vstr	s15, [r4, #88]	@ 0x58
+ 801625e:	edd4 7a18 	vldr	s15, [r4, #96]	@ 0x60
+ 8016262:	eea7 1a87 	vfma.f32	s2, s15, s14
+ 8016266:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801626a:	eee1 7a47 	vfms.f32	s15, s2, s14
+ 801626e:	ed1f 7a32 	vldr	s14, [pc, #-200]	@ 80161a8 <vm_reverb_process+0x6c>
+ 8016272:	edc4 7a18 	vstr	s15, [r4, #96]	@ 0x60
+ 8016276:	edd4 7a1a 	vldr	s15, [r4, #104]	@ 0x68
+ 801627a:	ed84 1a17 	vstr	s2, [r4, #92]	@ 0x5c
+ 801627e:	eee7 ea87 	vfma.f32	s29, s15, s14
+ 8016282:	eef7 ca08 	vmov.f32	s25, #120	@ 0x3fc00000  1.5
+ 8016286:	eeee 7ac7 	vfms.f32	s15, s29, s14
+ 801628a:	edc4 ea19 	vstr	s29, [r4, #100]	@ 0x64
+ 801628e:	edc4 7a1a 	vstr	s15, [r4, #104]	@ 0x68
+ 8016292:	f340 8250 	ble.w	8016736 <vm_reverb_process+0x5fa>
+ 8016296:	f894 3088 	ldrb.w	r3, [r4, #136]	@ 0x88
+ 801629a:	edd4 da14 	vldr	s27, [r4, #80]	@ 0x50
+ 801629e:	ed94 da15 	vldr	s26, [r4, #84]	@ 0x54
+ 80162a2:	f083 0201 	eor.w	r2, r3, #1
+ 80162a6:	2b01      	cmp	r3, #1
+ 80162a8:	f884 2088 	strb.w	r2, [r4, #136]	@ 0x88
+ 80162ac:	f000 8240 	beq.w	8016730 <vm_reverb_process+0x5f4>
+ 80162b0:	ed94 7a10 	vldr	s14, [r4, #64]	@ 0x40
+ 80162b4:	edd4 7a33 	vldr	s15, [r4, #204]	@ 0xcc
+ 80162b8:	ed5f 6a44 	vldr	s13, [pc, #-272]	@ 80161ac <vm_reverb_process+0x70>
+ 80162bc:	edd4 0a31 	vldr	s1, [r4, #196]	@ 0xc4
+ 80162c0:	ed1f 6a45 	vldr	s12, [pc, #-276]	@ 80161b0 <vm_reverb_process+0x74>
+ 80162c4:	ee77 7ac7 	vsub.f32	s15, s15, s14
+ 80162c8:	eea7 7aa6 	vfma.f32	s14, s15, s13
+ 80162cc:	edd4 7a11 	vldr	s15, [r4, #68]	@ 0x44
+ 80162d0:	ed84 7a10 	vstr	s14, [r4, #64]	@ 0x40
+ 80162d4:	ee37 7a67 	vsub.f32	s14, s14, s15
+ 80162d8:	eee7 7a26 	vfma.f32	s15, s14, s13
+ 80162dc:	ee20 7aac 	vmul.f32	s14, s1, s25
+ 80162e0:	edc4 7a11 	vstr	s15, [r4, #68]	@ 0x44
+ 80162e4:	eee7 7a2e 	vfma.f32	s15, s14, s29
+ 80162e8:	eef4 7ac6 	vcmpe.f32	s15, s12
+ 80162ec:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 80162f0:	da08      	bge.n	8016304 <vm_reverb_process+0x1c8>
+ 80162f2:	eeb3 6a00 	vmov.f32	s12, #48	@ 0x41800000  16.0
+ 80162f6:	eef4 7ac6 	vcmpe.f32	s15, s12
+ 80162fa:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 80162fe:	bfc8      	it	gt
+ 8016300:	eeb0 6a67 	vmovgt.f32	s12, s15
+ 8016304:	f8b4 2084 	ldrh.w	r2, [r4, #132]	@ 0x84
+ 8016308:	f504 45ba 	add.w	r5, r4, #23808	@ 0x5d00
+ 801630c:	3510      	adds	r5, #16
+ 801630e:	4611      	mov	r1, r2
+ 8016310:	eeb0 0a46 	vmov.f32	s0, s12
+ 8016314:	4628      	mov	r0, r5
+ 8016316:	f7ff fd9e 	bl	8015e56 <rvb_dly_read_frac>
+ 801631a:	eeb0 ea40 	vmov.f32	s28, s0
+ 801631e:	ed94 0a36 	vldr	s0, [r4, #216]	@ 0xd8
+ 8016322:	4611      	mov	r1, r2
+ 8016324:	ee26 0a00 	vmul.f32	s0, s12, s0
+ 8016328:	4628      	mov	r0, r5
+ 801632a:	f7ff fd94 	bl	8015e56 <rvb_dly_read_frac>
+ 801632e:	edd4 7a0f 	vldr	s15, [r4, #60]	@ 0x3c
+ 8016332:	edd4 6a30 	vldr	s13, [r4, #192]	@ 0xc0
+ 8016336:	ee3e 7a67 	vsub.f32	s14, s28, s15
+ 801633a:	eeb0 fa40 	vmov.f32	s30, s0
+ 801633e:	eee6 7a87 	vfma.f32	s15, s13, s14
+ 8016342:	edd4 6a34 	vldr	s13, [r4, #208]	@ 0xd0
+ 8016346:	ed94 7a0e 	vldr	s14, [r4, #56]	@ 0x38
+ 801634a:	edc4 7a0f 	vstr	s15, [r4, #60]	@ 0x3c
+ 801634e:	ee34 7a07 	vadd.f32	s14, s8, s14
+ 8016352:	ee27 0aa6 	vmul.f32	s0, s15, s13
+ 8016356:	eea7 0a23 	vfma.f32	s0, s14, s7
+ 801635a:	f7ff fcee 	bl	8015d3a <rvb_drive_and_limit>
+ 801635e:	f502 53ba 	add.w	r3, r2, #5952	@ 0x1740
+ 8016362:	3304      	adds	r3, #4
+ 8016364:	eb04 0383 	add.w	r3, r4, r3, lsl #2
+ 8016368:	ed83 0a00 	vstr	s0, [r3]
+ 801636c:	ed84 fa14 	vstr	s30, [r4, #80]	@ 0x50
+ 8016370:	ed84 ea15 	vstr	s28, [r4, #84]	@ 0x54
+ 8016374:	ee3f fa2d 	vadd.f32	s30, s30, s27
+ 8016378:	ee3e ea0d 	vadd.f32	s28, s28, s26
+ 801637c:	3201      	adds	r2, #1
+ 801637e:	f3c2 020a 	ubfx	r2, r2, #0, #11
+ 8016382:	edc4 da12 	vstr	s27, [r4, #72]	@ 0x48
+ 8016386:	ed84 da13 	vstr	s26, [r4, #76]	@ 0x4c
+ 801638a:	ee6f da23 	vmul.f32	s27, s30, s7
+ 801638e:	ee2e da23 	vmul.f32	s26, s28, s7
+ 8016392:	f8a4 2084 	strh.w	r2, [r4, #132]	@ 0x84
+ 8016396:	edd4 7a37 	vldr	s15, [r4, #220]	@ 0xdc
+ 801639a:	ed94 7a38 	vldr	s14, [r4, #224]	@ 0xe0
+ 801639e:	ee6d 7a27 	vmul.f32	s15, s26, s15
+ 80163a2:	eee7 7a04 	vfma.f32	s15, s14, s8
+ 80163a6:	eeb0 4a67 	vmov.f32	s8, s15
+ 80163aa:	eeb0 0a44 	vmov.f32	s0, s8
+ 80163ae:	eef0 0a6b 	vmov.f32	s1, s23
+ 80163b2:	f104 026c 	add.w	r2, r4, #108	@ 0x6c
+ 80163b6:	2159      	movs	r1, #89	@ 0x59
+ 80163b8:	f104 00f8 	add.w	r0, r4, #248	@ 0xf8
+ 80163bc:	f7ff fd2e 	bl	8015e1c <rvb_allpass>
+ 80163c0:	f104 026e 	add.w	r2, r4, #110	@ 0x6e
+ 80163c4:	2149      	movs	r1, #73	@ 0x49
+ 80163c6:	f504 7017 	add.w	r0, r4, #604	@ 0x25c
+ 80163ca:	f7ff fd27 	bl	8015e1c <rvb_allpass>
+ 80163ce:	eef0 0a4c 	vmov.f32	s1, s24
+ 80163d2:	f104 0270 	add.w	r2, r4, #112	@ 0x70
+ 80163d6:	21b3      	movs	r1, #179	@ 0xb3
+ 80163d8:	f504 7060 	add.w	r0, r4, #896	@ 0x380
+ 80163dc:	f7ff fd1e 	bl	8015e1c <rvb_allpass>
+ 80163e0:	f104 0272 	add.w	r2, r4, #114	@ 0x72
+ 80163e4:	2189      	movs	r1, #137	@ 0x89
+ 80163e6:	f204 604c 	addw	r0, r4, #1612	@ 0x64c
+ 80163ea:	f7ff fd17 	bl	8015e1c <rvb_allpass>
+ 80163ee:	f504 5815 	add.w	r8, r4, #9536	@ 0x2540
+ 80163f2:	f104 027e 	add.w	r2, r4, #126	@ 0x7e
+ 80163f6:	ed94 fa0a 	vldr	s30, [r4, #40]	@ 0x28
+ 80163fa:	9209      	str	r2, [sp, #36]	@ 0x24
+ 80163fc:	f108 081c 	add.w	r8, r8, #28
+ 8016400:	f240 325f 	movw	r2, #863	@ 0x35f
+ 8016404:	e9cd 8207 	strd	r8, r2, [sp, #28]
+ 8016408:	f504 5bec 	add.w	fp, r4, #7552	@ 0x1d80
+ 801640c:	f104 0276 	add.w	r2, r4, #118	@ 0x76
+ 8016410:	9206      	str	r2, [sp, #24]
+ 8016412:	f10b 0b10 	add.w	fp, fp, #16
+ 8016416:	f240 12f3 	movw	r2, #499	@ 0x1f3
+ 801641a:	e9cd b204 	strd	fp, r2, [sp, #16]
+ 801641e:	f104 0220 	add.w	r2, r4, #32
+ 8016422:	9203      	str	r2, [sp, #12]
+ 8016424:	f104 027c 	add.w	r2, r4, #124	@ 0x7c
+ 8016428:	f604 5354 	addw	r3, r4, #3412	@ 0xd54
+ 801642c:	9202      	str	r2, [sp, #8]
+ 801642e:	f240 420f 	movw	r2, #1039	@ 0x40f
+ 8016432:	9201      	str	r2, [sp, #4]
+ 8016434:	9300      	str	r3, [sp, #0]
+ 8016436:	940a      	str	r4, [sp, #40]	@ 0x28
+ 8016438:	ee29 1a01 	vmul.f32	s2, s18, s2
+ 801643c:	edd4 0a0b 	vldr	s1, [r4, #44]	@ 0x2c
+ 8016440:	930d      	str	r3, [sp, #52]	@ 0x34
+ 8016442:	f240 1239 	movw	r2, #313	@ 0x139
+ 8016446:	f104 0374 	add.w	r3, r4, #116	@ 0x74
+ 801644a:	f504 6107 	add.w	r1, r4, #2160	@ 0x870
+ 801644e:	f104 0034 	add.w	r0, r4, #52	@ 0x34
+ 8016452:	eeb0 ea40 	vmov.f32	s28, s0
+ 8016456:	f7ff fd1b 	bl	8015e90 <rvb_tank_branch>
+ 801645a:	f504 47a3 	add.w	r7, r4, #20864	@ 0x5180
+ 801645e:	f104 0382 	add.w	r3, r4, #130	@ 0x82
+ 8016462:	ed84 0a0a 	vstr	s0, [r4, #40]	@ 0x28
+ 8016466:	3704      	adds	r7, #4
+ 8016468:	9309      	str	r3, [sp, #36]	@ 0x24
+ 801646a:	f240 23e3 	movw	r3, #739	@ 0x2e3
+ 801646e:	e9cd 7307 	strd	r7, r3, [sp, #28]
+ 8016472:	f504 468f 	add.w	r6, r4, #18304	@ 0x4780
+ 8016476:	f104 037a 	add.w	r3, r4, #122	@ 0x7a
+ 801647a:	3670      	adds	r6, #112	@ 0x70
+ 801647c:	9306      	str	r3, [sp, #24]
+ 801647e:	f240 2365 	movw	r3, #613	@ 0x265
+ 8016482:	e9cd 6304 	strd	r6, r3, [sp, #16]
+ 8016486:	f104 0324 	add.w	r3, r4, #36	@ 0x24
+ 801648a:	9303      	str	r3, [sp, #12]
+ 801648c:	f504 5562 	add.w	r5, r4, #14464	@ 0x3880
+ 8016490:	f104 0380 	add.w	r3, r4, #128	@ 0x80
+ 8016494:	352c      	adds	r5, #44	@ 0x2c
+ 8016496:	9302      	str	r3, [sp, #8]
+ 8016498:	f504 514b 	add.w	r1, r4, #12992	@ 0x32c0
+ 801649c:	f240 33d1 	movw	r3, #977	@ 0x3d1
+ 80164a0:	e9cd 5300 	strd	r5, r3, [sp]
+ 80164a4:	ee29 1a2e 	vmul.f32	s2, s18, s29
+ 80164a8:	f104 0378 	add.w	r3, r4, #120	@ 0x78
+ 80164ac:	f240 1275 	movw	r2, #373	@ 0x175
+ 80164b0:	3118      	adds	r1, #24
+ 80164b2:	f104 0030 	add.w	r0, r4, #48	@ 0x30
+ 80164b6:	eef0 0a4f 	vmov.f32	s1, s30
+ 80164ba:	940a      	str	r4, [sp, #40]	@ 0x28
+ 80164bc:	eeb0 0a4e 	vmov.f32	s0, s28
+ 80164c0:	f7ff fce6 	bl	8015e90 <rvb_tank_branch>
+ 80164c4:	f8b4 307c 	ldrh.w	r3, [r4, #124]	@ 0x7c
+ 80164c8:	930e      	str	r3, [sp, #56]	@ 0x38
+ 80164ca:	f8b4 307e 	ldrh.w	r3, [r4, #126]	@ 0x7e
+ 80164ce:	9310      	str	r3, [sp, #64]	@ 0x40
+ 80164d0:	f8b4 3080 	ldrh.w	r3, [r4, #128]	@ 0x80
+ 80164d4:	930f      	str	r3, [sp, #60]	@ 0x3c
+ 80164d6:	f8b4 3082 	ldrh.w	r3, [r4, #130]	@ 0x82
+ 80164da:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
+ 80164dc:	9311      	str	r3, [sp, #68]	@ 0x44
+ 80164de:	f240 31d1 	movw	r1, #977	@ 0x3d1
+ 80164e2:	235b      	movs	r3, #91	@ 0x5b
+ 80164e4:	4628      	mov	r0, r5
+ 80164e6:	ed84 0a0b 	vstr	s0, [r4, #44]	@ 0x2c
+ 80164ea:	f7ff fcac 	bl	8015e46 <rvb_delay_tap>
+ 80164ee:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
+ 80164f0:	ed5f 7ad0 	vldr	s15, [pc, #-832]	@ 80161b4 <vm_reverb_process+0x78>
+ 80164f4:	ed5f 4ad0 	vldr	s9, [pc, #-832]	@ 80161b8 <vm_reverb_process+0x7c>
+ 80164f8:	ed1f 5ace 	vldr	s10, [pc, #-824]	@ 80161c4 <vm_reverb_process+0x88>
+ 80164fc:	ed5f 5ad0 	vldr	s11, [pc, #-832]	@ 80161c0 <vm_reverb_process+0x84>
+ 8016500:	ed1f 6ad2 	vldr	s12, [pc, #-840]	@ 80161bc <vm_reverb_process+0x80>
+ 8016504:	f240 23ab 	movw	r3, #683	@ 0x2ab
+ 8016508:	4628      	mov	r0, r5
+ 801650a:	eef0 6a40 	vmov.f32	s13, s0
+ 801650e:	f7ff fc9a 	bl	8015e46 <rvb_delay_tap>
+ 8016512:	ee20 7a27 	vmul.f32	s14, s0, s15
+ 8016516:	f8b4 207a 	ldrh.w	r2, [r4, #122]	@ 0x7a
+ 801651a:	eea6 7aa4 	vfma.f32	s14, s13, s9
+ 801651e:	f240 13bb 	movw	r3, #443	@ 0x1bb
+ 8016522:	f240 2165 	movw	r1, #613	@ 0x265
+ 8016526:	4630      	mov	r0, r6
+ 8016528:	f7ff fc8d 	bl	8015e46 <rvb_delay_tap>
+ 801652c:	9a11      	ldr	r2, [sp, #68]	@ 0x44
+ 801652e:	ed5f 6ada 	vldr	s13, [pc, #-872]	@ 80161c8 <vm_reverb_process+0x8c>
+ 8016532:	eea0 7a45 	vfms.f32	s14, s0, s10
+ 8016536:	f240 13cf 	movw	r3, #463	@ 0x1cf
+ 801653a:	f240 21e3 	movw	r1, #739	@ 0x2e3
+ 801653e:	4638      	mov	r0, r7
+ 8016540:	f7ff fc81 	bl	8015e46 <rvb_delay_tap>
+ 8016544:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
+ 8016546:	980d      	ldr	r0, [sp, #52]	@ 0x34
+ 8016548:	eea0 7a25 	vfma.f32	s14, s0, s11
+ 801654c:	f240 13cd 	movw	r3, #461	@ 0x1cd
+ 8016550:	f240 410f 	movw	r1, #1039	@ 0x40f
+ 8016554:	f7ff fc77 	bl	8015e46 <rvb_delay_tap>
+ 8016558:	9a10      	ldr	r2, [sp, #64]	@ 0x40
+ 801655a:	eea0 7a46 	vfms.f32	s14, s0, s12
+ 801655e:	23f7      	movs	r3, #247	@ 0xf7
+ 8016560:	f240 315f 	movw	r1, #863	@ 0x35f
+ 8016564:	4640      	mov	r0, r8
+ 8016566:	f7ff fc6e 	bl	8015e46 <rvb_delay_tap>
+ 801656a:	9a0e      	ldr	r2, [sp, #56]	@ 0x38
+ 801656c:	980d      	ldr	r0, [sp, #52]	@ 0x34
+ 801656e:	f240 410f 	movw	r1, #1039	@ 0x40f
+ 8016572:	2353      	movs	r3, #83	@ 0x53
+ 8016574:	eea0 7a66 	vfms.f32	s14, s0, s13
+ 8016578:	f7ff fc65 	bl	8015e46 <rvb_delay_tap>
+ 801657c:	e9dd 020d 	ldrd	r0, r2, [sp, #52]	@ 0x34
+ 8016580:	f240 3347 	movw	r3, #839	@ 0x347
+ 8016584:	eeb0 4a40 	vmov.f32	s8, s0
+ 8016588:	f7ff fc5d 	bl	8015e46 <rvb_delay_tap>
+ 801658c:	ee60 7a27 	vmul.f32	s15, s0, s15
+ 8016590:	f8b4 2076 	ldrh.w	r2, [r4, #118]	@ 0x76
+ 8016594:	eee4 7a24 	vfma.f32	s15, s8, s9
+ 8016598:	f240 131b 	movw	r3, #283	@ 0x11b
+ 801659c:	f240 11f3 	movw	r1, #499	@ 0x1f3
+ 80165a0:	4658      	mov	r0, fp
+ 80165a2:	f7ff fc50 	bl	8015e46 <rvb_delay_tap>
+ 80165a6:	9a10      	ldr	r2, [sp, #64]	@ 0x40
+ 80165a8:	eee0 7a45 	vfms.f32	s15, s0, s10
+ 80165ac:	f240 236b 	movw	r3, #619	@ 0x26b
+ 80165b0:	f240 315f 	movw	r1, #863	@ 0x35f
+ 80165b4:	4640      	mov	r0, r8
+ 80165b6:	f7ff fc46 	bl	8015e46 <rvb_delay_tap>
+ 80165ba:	9a0f      	ldr	r2, [sp, #60]	@ 0x3c
+ 80165bc:	eee0 7a25 	vfma.f32	s15, s0, s11
+ 80165c0:	f240 13e9 	movw	r3, #489	@ 0x1e9
+ 80165c4:	f240 31d1 	movw	r1, #977	@ 0x3d1
+ 80165c8:	4628      	mov	r0, r5
+ 80165ca:	f7ff fc3c 	bl	8015e46 <rvb_delay_tap>
+ 80165ce:	9a11      	ldr	r2, [sp, #68]	@ 0x44
+ 80165d0:	eee0 7a46 	vfms.f32	s15, s0, s12
+ 80165d4:	f240 1319 	movw	r3, #281	@ 0x119
+ 80165d8:	f240 21e3 	movw	r1, #739	@ 0x2e3
+ 80165dc:	4638      	mov	r0, r7
+ 80165de:	f7ff fc32 	bl	8015e46 <rvb_delay_tap>
+ 80165e2:	ee6d da88 	vmul.f32	s27, s27, s16
+ 80165e6:	eee0 7a66 	vfms.f32	s15, s0, s13
+ 80165ea:	f109 0902 	add.w	r9, r9, #2
+ 80165ee:	f10a 0a10 	add.w	sl, sl, #16
+ 80165f2:	eeea da07 	vfma.f32	s27, s20, s14
+ 80165f6:	ee2d 7a08 	vmul.f32	s14, s26, s16
+ 80165fa:	ed9f 6a51 	vldr	s12, [pc, #324]	@ 8016740 <vm_reverb_process+0x604>
+ 80165fe:	eeaa 7a27 	vfma.f32	s14, s20, s15
+ 8016602:	edd4 7a01 	vldr	s15, [r4, #4]
+ 8016606:	eef0 6a67 	vmov.f32	s13, s15
+ 801660a:	eedd 6aac 	vfnms.f32	s13, s27, s25
+ 801660e:	eee6 7a86 	vfma.f32	s15, s13, s12
+ 8016612:	edc4 7a01 	vstr	s15, [r4, #4]
+ 8016616:	edd4 6a02 	vldr	s13, [r4, #8]
+ 801661a:	eef0 5a66 	vmov.f32	s11, s13
+ 801661e:	eed7 5a2c 	vfnms.f32	s11, s14, s25
+ 8016622:	eedd 7aac 	vfnms.f32	s15, s27, s25
+ 8016626:	eee5 6a86 	vfma.f32	s13, s11, s12
+ 801662a:	ed94 6a03 	vldr	s12, [r4, #12]
+ 801662e:	edc4 6a02 	vstr	s13, [r4, #8]
+ 8016632:	eed7 6a2c 	vfnms.f32	s13, s14, s25
+ 8016636:	ed94 7a05 	vldr	s14, [r4, #20]
+ 801663a:	edc4 7a03 	vstr	s15, [r4, #12]
+ 801663e:	ee37 6a86 	vadd.f32	s12, s15, s12
+ 8016642:	eef0 5a47 	vmov.f32	s11, s14
+ 8016646:	eed6 5a23 	vfnms.f32	s11, s12, s7
+ 801664a:	eeb5 6a0e 	vmov.f32	s12, #94	@ 0x3ef00000  0.4687500
+ 801664e:	eea5 7a86 	vfma.f32	s14, s11, s12
+ 8016652:	ee77 5ac7 	vsub.f32	s11, s15, s14
+ 8016656:	eeb0 5a47 	vmov.f32	s10, s14
+ 801665a:	eea5 5a86 	vfma.f32	s10, s11, s12
+ 801665e:	edd4 5a04 	vldr	s11, [r4, #16]
+ 8016662:	edd4 7a06 	vldr	s15, [r4, #24]
+ 8016666:	edc4 6a04 	vstr	s13, [r4, #16]
+ 801666a:	ee76 5aa5 	vadd.f32	s11, s13, s11
+ 801666e:	eef0 4a67 	vmov.f32	s9, s15
+ 8016672:	eed5 4aa3 	vfnms.f32	s9, s11, s7
+ 8016676:	ed84 5a05 	vstr	s10, [r4, #20]
+ 801667a:	eee4 7a86 	vfma.f32	s15, s9, s12
+ 801667e:	ee76 5ae7 	vsub.f32	s11, s13, s15
+ 8016682:	eeb0 0a67 	vmov.f32	s0, s15
+ 8016686:	eea5 0a86 	vfma.f32	s0, s11, s12
+ 801668a:	ee77 0a27 	vadd.f32	s1, s14, s15
+ 801668e:	ee77 7ac7 	vsub.f32	s15, s15, s14
+ 8016692:	ee35 1a00 	vadd.f32	s2, s10, s0
+ 8016696:	ee67 5aa9 	vmul.f32	s11, s15, s19
+ 801669a:	ed84 0a06 	vstr	s0, [r4, #24]
+ 801669e:	ee30 0a45 	vsub.f32	s0, s0, s10
+ 80166a2:	ee20 4a29 	vmul.f32	s8, s0, s19
+ 80166a6:	eeb0 0a65 	vmov.f32	s0, s11
+ 80166aa:	ee90 0aa3 	vfnms.f32	s0, s1, s7
+ 80166ae:	eee0 5aa3 	vfma.f32	s11, s1, s7
+ 80166b2:	ee20 0a21 	vmul.f32	s0, s0, s3
+ 80166b6:	eea2 0a22 	vfma.f32	s0, s4, s5
+ 80166ba:	f7ff fb89 	bl	8015dd0 <rvb_out_soft_clip>
+ 80166be:	eef0 4a40 	vmov.f32	s9, s0
+ 80166c2:	ee25 0aa1 	vmul.f32	s0, s11, s3
+ 80166c6:	eea2 0a22 	vfma.f32	s0, s4, s5
+ 80166ca:	f7ff fb81 	bl	8015dd0 <rvb_out_soft_clip>
+ 80166ce:	eeb0 5a40 	vmov.f32	s10, s0
+ 80166d2:	eeb0 0a44 	vmov.f32	s0, s8
+ 80166d6:	ee91 0a23 	vfnms.f32	s0, s2, s7
+ 80166da:	eea1 4a23 	vfma.f32	s8, s2, s7
+ 80166de:	ee20 0a21 	vmul.f32	s0, s0, s3
+ 80166e2:	eea2 0a03 	vfma.f32	s0, s4, s6
+ 80166e6:	f7ff fb73 	bl	8015dd0 <rvb_out_soft_clip>
+ 80166ea:	eef0 5a40 	vmov.f32	s11, s0
+ 80166ee:	ee24 0a21 	vmul.f32	s0, s8, s3
+ 80166f2:	eea2 0a03 	vfma.f32	s0, s4, s6
+ 80166f6:	f7ff fb6b 	bl	8015dd0 <rvb_out_soft_clip>
+ 80166fa:	eddf 7a12 	vldr	s15, [pc, #72]	@ 8016744 <vm_reverb_process+0x608>
+ 80166fe:	ee64 4ae7 	vnmul.f32	s9, s9, s15
+ 8016702:	ee25 5a67 	vnmul.f32	s10, s10, s15
+ 8016706:	ee65 5ae7 	vnmul.f32	s11, s11, s15
+ 801670a:	ee20 0a67 	vnmul.f32	s0, s0, s15
+ 801670e:	eefd 4ae4 	vcvt.s32.f32	s9, s9
+ 8016712:	eebd 5ac5 	vcvt.s32.f32	s10, s10
+ 8016716:	eefd 5ae5 	vcvt.s32.f32	s11, s11
+ 801671a:	eebd 0ac0 	vcvt.s32.f32	s0, s0
+ 801671e:	ed4a 4a04 	vstr	s9, [sl, #-16]
+ 8016722:	ed0a 5a03 	vstr	s10, [sl, #-12]
+ 8016726:	ed4a 5a02 	vstr	s11, [sl, #-8]
+ 801672a:	ed0a 0a01 	vstr	s0, [sl, #-4]
+ 801672e:	e528      	b.n	8016182 <vm_reverb_process+0x46>
+ 8016730:	ed84 4a0e 	vstr	s8, [r4, #56]	@ 0x38
+ 8016734:	e62f      	b.n	8016396 <vm_reverb_process+0x25a>
+ 8016736:	eeb0 da4b 	vmov.f32	s26, s22
+ 801673a:	eef0 da4b 	vmov.f32	s27, s22
+ 801673e:	e634      	b.n	80163aa <vm_reverb_process+0x26e>
+ 8016740:	3d500000 	.word	0x3d500000
+ 8016744:	4f000000 	.word	0x4f000000
 
-08016714 <reverb_init>:
- 8016714:	b508      	push	{r3, lr}
- 8016716:	f04f 5000 	mov.w	r0, #536870912	@ 0x20000000
- 801671a:	f7ff fc8d 	bl	8016038 <vm_reverb_init>
- 801671e:	4b02      	ldr	r3, [pc, #8]	@ (8016728 <reverb_init+0x14>)
- 8016720:	4a02      	ldr	r2, [pc, #8]	@ (801672c <reverb_init+0x18>)
- 8016722:	f8c3 2608 	str.w	r2, [r3, #1544]	@ 0x608
- 8016726:	bd08      	pop	{r3, pc}
- 8016728:	2000d000 	.word	0x2000d000
- 801672c:	3d4ccccd 	.word	0x3d4ccccd
+08016748 <reverb_init>:
+ 8016748:	b508      	push	{r3, lr}
+ 801674a:	f04f 5000 	mov.w	r0, #536870912	@ 0x20000000
+ 801674e:	f7ff fc4b 	bl	8015fe8 <vm_reverb_init>
+ 8016752:	4b02      	ldr	r3, [pc, #8]	@ (801675c <reverb_init+0x14>)
+ 8016754:	4a02      	ldr	r2, [pc, #8]	@ (8016760 <reverb_init+0x18>)
+ 8016756:	f8c3 2608 	str.w	r2, [r3, #1544]	@ 0x608
+ 801675a:	bd08      	pop	{r3, pc}
+ 801675c:	2000d000 	.word	0x2000d000
+ 8016760:	3d4ccccd 	.word	0x3d4ccccd
 
-08016730 <reverb_set_param>:
- 8016730:	4601      	mov	r1, r0
- 8016732:	f04f 5000 	mov.w	r0, #536870912	@ 0x20000000
- 8016736:	f7ff bca5 	b.w	8016084 <vm_reverb_set_param>
+08016764 <reverb_set_param>:
+ 8016764:	4601      	mov	r1, r0
+ 8016766:	f04f 5000 	mov.w	r0, #536870912	@ 0x20000000
+ 801676a:	f7ff bc5d 	b.w	8016028 <vm_reverb_set_param>
 
-0801673a <reverb_process>:
- 801673a:	4613      	mov	r3, r2
- 801673c:	460a      	mov	r2, r1
- 801673e:	4601      	mov	r1, r0
- 8016740:	f04f 5000 	mov.w	r0, #536870912	@ 0x20000000
- 8016744:	f7ff bd3e 	b.w	80161c4 <vm_reverb_process>
+0801676e <reverb_process>:
+ 801676e:	4613      	mov	r3, r2
+ 8016770:	460a      	mov	r2, r1
+ 8016772:	4601      	mov	r1, r0
+ 8016774:	f04f 5000 	mov.w	r0, #536870912	@ 0x20000000
+ 8016778:	f7ff bce0 	b.w	801613c <vm_reverb_process>
 
-08016748 <rvb_presets>:
- 8016748:	0040 0000 0078 0100 4894 0100 00b8 0200     @...x....H......
- 8016758:	9088 0000 68d4 0300 30e4 0200 d0fa 0300     .....h...0......
- 8016768:	0048 0044 0094 018c 00ac 02b0 a8b8 07cc     H.D.............
- 8016778:	0088 094b 00b4 0a9c 74d4 0ebc dcf0 0fe4     ..K......t......
+0801677c <rvb_presets>:
+ 801677c:	0040 0000 0078 0100 4894 0100 00b8 0200     @...x....H......
+ 801678c:	9088 0000 68d4 0300 30e4 0200 d0fa 0300     .....h...0......
+ 801679c:	0048 0044 0094 018c 00ac 02b0 a8b8 07cc     H.D.............
+ 80167ac:	0088 094b 00b4 0a9c 74d4 0ebc dcf0 0fe4     ..K......t......
 
-08016788 <rvb_dly_ratios>:
- 8016788:	999a 3f59 0000 3f40 0000 3f00 f5c3 3f28     ..Y?..@?...?..(?
+080167bc <rvb_dly_ratios>:
+ 80167bc:	999a 3f59 0000 3f40 0000 3f00 f5c3 3f28     ..Y?..@?...?..(?
 
 Disassembly of section .text_ext2:
 
@@ -2109,46 +2118,46 @@ Disassembly of section .text_ext3:
  801a110:	f882 40ee 	strb.w	r4, [r2, #238]	@ 0xee
  801a114:	2203      	movs	r2, #3
  801a116:	f883 20ef 	strb.w	r2, [r3, #239]	@ 0xef
- 801a11a:	f890 4097 	ldrb.w	r4, [r0, #151]	@ 0x97
+ 801a11a:	f890 4089 	ldrb.w	r4, [r0, #137]	@ 0x89
  801a11e:	f893 20ed 	ldrb.w	r2, [r3, #237]	@ 0xed
  801a122:	f893 30ee 	ldrb.w	r3, [r3, #238]	@ 0xee
  801a126:	428c      	cmp	r4, r1
  801a128:	b2d2      	uxtb	r2, r2
  801a12a:	b2db      	uxtb	r3, r3
  801a12c:	d107      	bne.n	801a13e <rvb_sync_pat+0x5e>
- 801a12e:	f890 4099 	ldrb.w	r4, [r0, #153]	@ 0x99
+ 801a12e:	f890 408b 	ldrb.w	r4, [r0, #139]	@ 0x8b
  801a132:	4294      	cmp	r4, r2
  801a134:	d103      	bne.n	801a13e <rvb_sync_pat+0x5e>
- 801a136:	f890 409a 	ldrb.w	r4, [r0, #154]	@ 0x9a
+ 801a136:	f890 408c 	ldrb.w	r4, [r0, #140]	@ 0x8c
  801a13a:	429c      	cmp	r4, r3
  801a13c:	d023      	beq.n	801a186 <rvb_sync_pat+0xa6>
  801a13e:	ee07 2a90 	vmov	s15, r2
  801a142:	ed9f 7a14 	vldr	s14, [pc, #80]	@ 801a194 <rvb_sync_pat+0xb4>
- 801a146:	f880 309a 	strb.w	r3, [r0, #154]	@ 0x9a
+ 801a146:	f880 308c 	strb.w	r3, [r0, #140]	@ 0x8c
  801a14a:	eef8 7a67 	vcvt.f32.u32	s15, s15
  801a14e:	2b03      	cmp	r3, #3
  801a150:	ee67 7a87 	vmul.f32	s15, s15, s14
  801a154:	bf98      	it	ls
  801a156:	2300      	movls	r3, #0
- 801a158:	edc0 7a2d 	vstr	s15, [r0, #180]	@ 0xb4
+ 801a158:	edc0 7a2a 	vstr	s15, [r0, #168]	@ 0xa8
  801a15c:	bf86      	itte	hi
  801a15e:	ee07 3a90 	vmovhi	s15, r3
  801a162:	eef8 7a67 	vcvthi.f32.u32	s15, s15
  801a166:	eddf 7a0c 	vldrls	s15, [pc, #48]	@ 801a198 <rvb_sync_pat+0xb8>
- 801a16a:	f880 1097 	strb.w	r1, [r0, #151]	@ 0x97
+ 801a16a:	f880 1089 	strb.w	r1, [r0, #137]	@ 0x89
  801a16e:	bf84      	itt	hi
  801a170:	ee67 7a87 	vmulhi.f32	s15, s15, s14
  801a174:	2302      	movhi	r3, #2
- 801a176:	f880 2099 	strb.w	r2, [r0, #153]	@ 0x99
- 801a17a:	edc0 7a2e 	vstr	s15, [r0, #184]	@ 0xb8
- 801a17e:	f880 3098 	strb.w	r3, [r0, #152]	@ 0x98
+ 801a176:	f880 208b 	strb.w	r2, [r0, #139]	@ 0x8b
+ 801a17a:	edc0 7a2b 	vstr	s15, [r0, #172]	@ 0xac
+ 801a17e:	f880 308a 	strb.w	r3, [r0, #138]	@ 0x8a
  801a182:	2001      	movs	r0, #1
  801a184:	bd10      	pop	{r4, pc}
  801a186:	2000      	movs	r0, #0
  801a188:	e7fc      	b.n	801a184 <rvb_sync_pat+0xa4>
  801a18a:	bf00      	nop
  801a18c:	2000e000 	.word	0x2000e000
- 801a190:	08016748 	.word	0x08016748
+ 801a190:	0801677c 	.word	0x0801677c
  801a194:	3b808081 	.word	0x3b808081
  801a198:	00000000 	.word	0x00000000
 
@@ -2223,7 +2232,7 @@ Disassembly of section .text_ext:
  80181cc:	080130c9 	.word	0x080130c9
  80181d0:	2000e0dc 	.word	0x2000e0dc
  80181d4:	2000e300 	.word	0x2000e300
- 80181d8:	0801ff78 	.word	0x0801ff78
+ 80181d8:	0801ff00 	.word	0x0801ff00
 
 080181dc <ls_my_id>:
  80181dc:	b508      	push	{r3, lr}
@@ -4248,7 +4257,7 @@ Disassembly of section .text:
  801e30e:	bf08      	it	eq
  801e310:	4618      	moveq	r0, r3
  801e312:	e7e8      	b.n	801e2e6 <cs_gravity_mask+0xe>
- 801e314:	0801ff78 	.word	0x0801ff78
+ 801e314:	0801ff00 	.word	0x0801ff00
  801e318:	2000e0dc 	.word	0x2000e0dc
 
 0801e31c <cs_reset_runtime>:
@@ -5159,7 +5168,7 @@ Disassembly of section .text:
  801ec18:	2000e000 	.word	0x2000e000
  801ec1c:	2000e89c 	.word	0x2000e89c
  801ec20:	2000e3a4 	.word	0x2000e3a4
- 801ec24:	0801ff78 	.word	0x0801ff78
+ 801ec24:	0801ff00 	.word	0x0801ff00
  801ec28:	2000e300 	.word	0x2000e300
  801ec2c:	2a06      	cmp	r2, #6
  801ec2e:	d107      	bne.n	801ec40 <cs_knob_set_param+0x360>
@@ -5217,7 +5226,7 @@ Disassembly of section .text:
  801ecb6:	4630      	mov	r0, r6
  801ecb8:	b002      	add	sp, #8
  801ecba:	e8bd 47f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, lr}
- 801ecbe:	f001 b959 	b.w	801ff74 <rvb_knob_set_param>
+ 801ecbe:	f001 b91d 	b.w	801fefc <rvb_knob_set_param>
  801ecc2:	f885 302a 	strb.w	r3, [r5, #42]	@ 0x2a
  801ecc6:	b002      	add	sp, #8
  801ecc8:	e8bd 87f0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, pc}
@@ -5226,7 +5235,7 @@ Disassembly of section .text:
  801ecd4:	f44f 7361 	mov.w	r3, #900	@ 0x384
  801ecd8:	e6b0      	b.n	801ea3c <cs_knob_set_param+0x15c>
  801ecda:	bf00      	nop
- 801ecdc:	0801ff78 	.word	0x0801ff78
+ 801ecdc:	0801ff00 	.word	0x0801ff00
  801ece0:	2000e89c 	.word	0x2000e89c
 
 0801ece4 <cs_pre_step>:
@@ -5822,7 +5831,7 @@ Disassembly of section .text:
  801f32e:	2301      	movs	r3, #1
  801f330:	e7f3      	b.n	801f31a <cs_post_step+0x56a>
  801f332:	bf00      	nop
- 801f334:	0801ff78 	.word	0x0801ff78
+ 801f334:	0801ff00 	.word	0x0801ff00
  801f338:	2000e89c 	.word	0x2000e89c
  801f33c:	2000d300 	.word	0x2000d300
  801f340:	2000d200 	.word	0x2000d200
@@ -5917,7 +5926,7 @@ Disassembly of section .text:
  801f428:	e7e4      	b.n	801f3f4 <cs_post_step+0x644>
  801f42a:	b011      	add	sp, #68	@ 0x44
  801f42c:	e8bd 8ff0 	ldmia.w	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, pc}
- 801f430:	0801ff78 	.word	0x0801ff78
+ 801f430:	0801ff00 	.word	0x0801ff00
 
 0801f434 <cs_play_step>:
  801f434:	e92d 4ff0 	stmdb	sp!, {r4, r5, r6, r7, r8, r9, sl, fp, lr}
@@ -6153,7 +6162,7 @@ Disassembly of section .text:
  801f69c:	2000e300 	.word	0x2000e300
  801f6a0:	2000e3a4 	.word	0x2000e3a4
  801f6a4:	2000d400 	.word	0x2000d400
- 801f6a8:	0801ff78 	.word	0x0801ff78
+ 801f6a8:	0801ff00 	.word	0x0801ff00
  801f6ac:	2000e89c 	.word	0x2000e89c
  801f6b0:	2000e8db 	.word	0x2000e8db
  801f6b4:	0801293d 	.word	0x0801293d
@@ -6760,209 +6769,180 @@ Disassembly of section .text:
  801fcc0:	080140d9 	.word	0x080140d9
 
 0801fcc4 <rvb_recalc_params>:
- 801fcc4:	f890 3097 	ldrb.w	r3, [r0, #151]	@ 0x97
- 801fcc8:	4a9c      	ldr	r2, [pc, #624]	@ (801ff3c <rvb_recalc_params+0x278>)
- 801fcca:	ed90 6a2b 	vldr	s12, [r0, #172]	@ 0xac
- 801fcce:	ed90 3a2c 	vldr	s6, [r0, #176]	@ 0xb0
- 801fcd2:	edd0 5a2d 	vldr	s11, [r0, #180]	@ 0xb4
- 801fcd6:	ed90 5a2e 	vldr	s10, [r0, #184]	@ 0xb8
+ 801fcc4:	f890 3089 	ldrb.w	r3, [r0, #137]	@ 0x89
+ 801fcc8:	4986      	ldr	r1, [pc, #536]	@ (801fee4 <rvb_recalc_params+0x220>)
+ 801fcca:	edd0 6a28 	vldr	s13, [r0, #160]	@ 0xa0
+ 801fcce:	edd0 2a29 	vldr	s5, [r0, #164]	@ 0xa4
+ 801fcd2:	edd0 4a2a 	vldr	s9, [r0, #168]	@ 0xa8
+ 801fcd6:	ed90 5a2b 	vldr	s10, [r0, #172]	@ 0xac
  801fcda:	f003 030f 	and.w	r3, r3, #15
- 801fcde:	0099      	lsls	r1, r3, #2
- 801fce0:	eb02 0383 	add.w	r3, r2, r3, lsl #2
- 801fce4:	b530      	push	{r4, r5, lr}
+ 801fcde:	009a      	lsls	r2, r3, #2
+ 801fce0:	eb01 0383 	add.w	r3, r1, r3, lsl #2
+ 801fce4:	b510      	push	{r4, lr}
  801fce6:	78db      	ldrb	r3, [r3, #3]
- 801fce8:	eef5 3a00 	vmov.f32	s7, #80	@ 0x3e800000  0.250
- 801fcec:	f003 0403 	and.w	r4, r3, #3
- 801fcf0:	ee04 4a10 	vmov	s8, r4
- 801fcf4:	eeb4 6ae3 	vcmpe.f32	s12, s7
- 801fcf8:	eef7 6a0c 	vmov.f32	s13, #124	@ 0x3fe00000  1.750
- 801fcfc:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801fd00:	eebb 4aee 	vcvt.f32.u32	s8, s8, #3
- 801fd04:	ee66 6a26 	vmul.f32	s13, s12, s13
- 801fd08:	eef6 4a00 	vmov.f32	s9, #96	@ 0x3f000000  0.5
- 801fd0c:	eef5 7a08 	vmov.f32	s15, #88	@ 0x3ec00000  0.375
- 801fd10:	f140 809d 	bpl.w	801fe4e <rvb_recalc_params+0x18a>
- 801fd14:	ee36 7a06 	vadd.f32	s14, s12, s12
- 801fd18:	eddf 2a89 	vldr	s5, [pc, #548]	@ 801ff40 <rvb_recalc_params+0x27c>
- 801fd1c:	ee27 7a22 	vmul.f32	s14, s14, s5
- 801fd20:	ee76 6aa3 	vadd.f32	s13, s13, s7
- 801fd24:	ed80 7a3e 	vstr	s14, [r0, #248]	@ 0xf8
- 801fd28:	eeb7 7a00 	vmov.f32	s14, #112	@ 0x3f800000  1.0
- 801fd2c:	eef4 6ac7 	vcmpe.f32	s13, s14
- 801fd30:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801fd34:	bfc8      	it	gt
- 801fd36:	eef0 6a47 	vmovgt.f32	s13, s14
- 801fd3a:	edc0 6a3d 	vstr	s13, [r0, #244]	@ 0xf4
- 801fd3e:	eef0 6a64 	vmov.f32	s13, s9
- 801fd42:	eee4 6a24 	vfma.f32	s13, s8, s9
- 801fd46:	4411      	add	r1, r2
- 801fd48:	7889      	ldrb	r1, [r1, #2]
- 801fd4a:	edc0 6a30 	vstr	s13, [r0, #192]	@ 0xc0
- 801fd4e:	eef0 6a67 	vmov.f32	s13, s15
- 801fd52:	eee4 6a24 	vfma.f32	s13, s8, s9
- 801fd56:	edc0 6a31 	vstr	s13, [r0, #196]	@ 0xc4
- 801fd5a:	b919      	cbnz	r1, 801fd64 <rvb_recalc_params+0xa0>
- 801fd5c:	eef6 6a08 	vmov.f32	s13, #104	@ 0x3f400000  0.750
- 801fd60:	eee3 5a26 	vfma.f32	s11, s6, s13
- 801fd64:	eef4 5ac7 	vcmpe.f32	s11, s14
- 801fd68:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801fd6c:	bfc8      	it	gt
- 801fd6e:	eef0 5a47 	vmovgt.f32	s11, s14
- 801fd72:	eef0 6a00 	vmov.f32	s13, #0	@ 0x40000000  2.0
- 801fd76:	ee76 6ae5 	vsub.f32	s13, s13, s11
- 801fd7a:	ed9f 4a72 	vldr	s8, [pc, #456]	@ 801ff44 <rvb_recalc_params+0x280>
- 801fd7e:	ee66 6aa5 	vmul.f32	s13, s13, s11
- 801fd82:	eef5 5a04 	vmov.f32	s11, #84	@ 0x3ea00000  0.3125000
- 801fd86:	eee6 5a84 	vfma.f32	s11, s13, s8
- 801fd8a:	edc0 5a2f 	vstr	s11, [r0, #188]	@ 0xbc
- 801fd8e:	eddf 5a6e 	vldr	s11, [pc, #440]	@ 801ff48 <rvb_recalc_params+0x284>
- 801fd92:	2900      	cmp	r1, #0
- 801fd94:	d169      	bne.n	801fe6a <rvb_recalc_params+0x1a6>
- 801fd96:	eef7 3a00 	vmov.f32	s7, #112	@ 0x3f800000  1.0
- 801fd9a:	edc0 5a36 	vstr	s11, [r0, #216]	@ 0xd8
- 801fd9e:	edc0 5a37 	vstr	s11, [r0, #220]	@ 0xdc
- 801fda2:	eeb0 3a65 	vmov.f32	s6, s11
- 801fda6:	eef0 6a63 	vmov.f32	s13, s7
- 801fdaa:	eeb5 5ac0 	vcmpe.f32	s10, #0.0
- 801fdae:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801fdb2:	edc0 5a38 	vstr	s11, [r0, #224]	@ 0xe0
- 801fdb6:	ed80 3a3a 	vstr	s6, [r0, #232]	@ 0xe8
- 801fdba:	edc0 3a3b 	vstr	s7, [r0, #236]	@ 0xec
- 801fdbe:	edc0 6a3c 	vstr	s13, [r0, #240]	@ 0xf0
- 801fdc2:	f200 809c 	bhi.w	801fefe <rvb_recalc_params+0x23a>
- 801fdc6:	2900      	cmp	r1, #0
- 801fdc8:	f040 8096 	bne.w	801fef8 <rvb_recalc_params+0x234>
- 801fdcc:	eef0 5a04 	vmov.f32	s11, #4	@ 0x40200000  2.5
- 801fdd0:	eef7 6a08 	vmov.f32	s13, #120	@ 0x3fc00000  1.5
- 801fdd4:	eee6 6a25 	vfma.f32	s13, s12, s11
- 801fdd8:	eee6 7a24 	vfma.f32	s15, s12, s9
- 801fddc:	eddf 4a5a 	vldr	s9, [pc, #360]	@ 801ff48 <rvb_recalc_params+0x284>
- 801fde0:	eeb7 4a00 	vmov.f32	s8, #112	@ 0x3f800000  1.0
- 801fde4:	eef6 3a0a 	vmov.f32	s7, #106	@ 0x3f500000  0.8125000
- 801fde8:	ee37 7a67 	vsub.f32	s14, s14, s15
- 801fdec:	edc0 6a35 	vstr	s13, [r0, #212]	@ 0xd4
- 801fdf0:	eddf 6a56 	vldr	s13, [pc, #344]	@ 801ff4c <rvb_recalc_params+0x288>
- 801fdf4:	ed9f 6a56 	vldr	s12, [pc, #344]	@ 801ff50 <rvb_recalc_params+0x28c>
- 801fdf8:	ed80 4a32 	vstr	s8, [r0, #200]	@ 0xc8
- 801fdfc:	ee67 6a26 	vmul.f32	s13, s14, s13
- 801fe00:	edc0 3a33 	vstr	s7, [r0, #204]	@ 0xcc
- 801fe04:	eee7 6a86 	vfma.f32	s13, s15, s12
- 801fe08:	ed9f 6a52 	vldr	s12, [pc, #328]	@ 801ff54 <rvb_recalc_params+0x290>
- 801fe0c:	edc0 6a00 	vstr	s13, [r0]
- 801fe10:	eddf 6a51 	vldr	s13, [pc, #324]	@ 801ff58 <rvb_recalc_params+0x294>
- 801fe14:	edc0 4a34 	vstr	s9, [r0, #208]	@ 0xd0
- 801fe18:	ee67 6a26 	vmul.f32	s13, s14, s13
- 801fe1c:	eee7 6a86 	vfma.f32	s13, s15, s12
- 801fe20:	ed9f 6a4e 	vldr	s12, [pc, #312]	@ 801ff5c <rvb_recalc_params+0x298>
- 801fe24:	edc0 6a01 	vstr	s13, [r0, #4]
- 801fe28:	eddf 6a4d 	vldr	s13, [pc, #308]	@ 801ff60 <rvb_recalc_params+0x29c>
- 801fe2c:	ee67 6a26 	vmul.f32	s13, s14, s13
- 801fe30:	eee7 6a86 	vfma.f32	s13, s15, s12
- 801fe34:	edc0 6a02 	vstr	s13, [r0, #8]
- 801fe38:	eddf 6a4a 	vldr	s13, [pc, #296]	@ 801ff64 <rvb_recalc_params+0x2a0>
- 801fe3c:	ee27 7a26 	vmul.f32	s14, s14, s13
- 801fe40:	eddf 6a49 	vldr	s13, [pc, #292]	@ 801ff68 <rvb_recalc_params+0x2a4>
- 801fe44:	eea7 7aa6 	vfma.f32	s14, s15, s13
- 801fe48:	ed80 7a03 	vstr	s14, [r0, #12]
- 801fe4c:	bd30      	pop	{r4, r5, pc}
- 801fe4e:	eeb6 7a08 	vmov.f32	s14, #104	@ 0x3f400000  0.750
- 801fe52:	eeb4 6ac7 	vcmpe.f32	s12, s14
- 801fe56:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801fe5a:	bf46      	itte	mi
- 801fe5c:	eeb0 7a67 	vmovmi.f32	s14, s15
- 801fe60:	eea6 7a24 	vfmami.f32	s14, s12, s9
- 801fe64:	ee36 7ac7 	vsubpl.f32	s14, s13, s14
- 801fe68:	e756      	b.n	801fd18 <rvb_recalc_params+0x54>
- 801fe6a:	eeb4 4a04 	vmov.f32	s8, #68	@ 0x3e200000  0.1562500
- 801fe6e:	eef6 2a08 	vmov.f32	s5, #104	@ 0x3f400000  0.750
- 801fe72:	eef0 5a44 	vmov.f32	s11, s8
- 801fe76:	eee6 5aa2 	vfma.f32	s11, s13, s5
- 801fe7a:	00cd      	lsls	r5, r1, #3
- 801fe7c:	f3c3 0381 	ubfx	r3, r3, #2, #2
- 801fe80:	ee06 5a90 	vmov	s13, r5
- 801fe84:	edc0 5a37 	vstr	s11, [r0, #220]	@ 0xdc
- 801fe88:	eef8 6ae6 	vcvt.f32.s32	s13, s13
- 801fe8c:	eddf 5a37 	vldr	s11, [pc, #220]	@ 801ff6c <rvb_recalc_params+0x2a8>
- 801fe90:	eee3 6a25 	vfma.f32	s13, s6, s11
- 801fe94:	eb02 0284 	add.w	r2, r2, r4, lsl #2
- 801fe98:	eddf 5a35 	vldr	s11, [pc, #212]	@ 801ff70 <rvb_recalc_params+0x2ac>
- 801fe9c:	ed90 3a18 	vldr	s6, [r0, #96]	@ 0x60
- 801fea0:	6c12      	ldr	r2, [r2, #64]	@ 0x40
- 801fea2:	f8c0 20e4 	str.w	r2, [r0, #228]	@ 0xe4
- 801fea6:	eef4 6ae5 	vcmpe.f32	s13, s11
- 801feaa:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801feae:	bfc8      	it	gt
- 801feb0:	eef0 6a65 	vmovgt.f32	s13, s11
- 801feb4:	eef3 5a00 	vmov.f32	s11, #48	@ 0x41800000  16.0
- 801feb8:	eeb4 3ae5 	vcmpe.f32	s6, s11
- 801febc:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
- 801fec0:	edc0 6a36 	vstr	s13, [r0, #216]	@ 0xd8
- 801fec4:	bf48      	it	mi
- 801fec6:	edc0 6a18 	vstrmi	s13, [r0, #96]	@ 0x60
- 801feca:	ee06 3a90 	vmov	s13, r3
- 801fece:	eef8 6a66 	vcvt.f32.u32	s13, s13
- 801fed2:	eef6 5a0c 	vmov.f32	s11, #108	@ 0x3f600000  0.875
- 801fed6:	ee66 6aa3 	vmul.f32	s13, s13, s7
- 801feda:	eeb0 3a44 	vmov.f32	s6, s8
- 801fede:	eee6 5ae3 	vfms.f32	s11, s13, s7
- 801fee2:	eea6 3aa2 	vfma.f32	s6, s13, s5
- 801fee6:	eef0 3a44 	vmov.f32	s7, s8
- 801feea:	eef6 2a04 	vmov.f32	s5, #100	@ 0x3f200000  0.625
- 801feee:	eee6 3aa2 	vfma.f32	s7, s13, s5
- 801fef2:	ee76 6a84 	vadd.f32	s13, s13, s8
- 801fef6:	e758      	b.n	801fdaa <rvb_recalc_params+0xe6>
- 801fef8:	eddf 6a13 	vldr	s13, [pc, #76]	@ 801ff48 <rvb_recalc_params+0x284>
- 801fefc:	e76c      	b.n	801fdd8 <rvb_recalc_params+0x114>
- 801fefe:	eef6 5a04 	vmov.f32	s11, #100	@ 0x3f200000  0.625
- 801ff02:	eef0 3a65 	vmov.f32	s7, s11
- 801ff06:	eeb6 4a08 	vmov.f32	s8, #104	@ 0x3f400000  0.750
- 801ff0a:	eea5 4a67 	vfms.f32	s8, s10, s15
- 801ff0e:	eee5 3a67 	vfms.f32	s7, s10, s15
- 801ff12:	eef1 6a00 	vmov.f32	s13, #16	@ 0x40800000  4.0
- 801ff16:	eee6 7a25 	vfma.f32	s15, s12, s11
- 801ff1a:	eeb1 6a08 	vmov.f32	s12, #24	@ 0x40c00000  6.0
- 801ff1e:	eee5 6a06 	vfma.f32	s13, s10, s12
- 801ff22:	eef4 4a04 	vmov.f32	s9, #68	@ 0x3e200000  0.1562500
- 801ff26:	eeb5 6a0c 	vmov.f32	s12, #92	@ 0x3ee00000  0.4375000
- 801ff2a:	eee5 4a25 	vfma.f32	s9, s10, s11
- 801ff2e:	eee5 5a46 	vfms.f32	s11, s10, s12
- 801ff32:	ee67 6aa6 	vmul.f32	s13, s15, s13
- 801ff36:	ee67 7aa5 	vmul.f32	s15, s15, s11
- 801ff3a:	e755      	b.n	801fde8 <rvb_recalc_params+0x124>
- 801ff3c:	08016748 	.word	0x08016748
- 801ff40:	3c23d70a 	.word	0x3c23d70a
- 801ff44:	3f23d70a 	.word	0x3f23d70a
- 801ff48:	00000000 	.word	0x00000000
- 801ff4c:	3f3074a7 	.word	0x3f3074a7
- 801ff50:	3f695d4f 	.word	0x3f695d4f
- 801ff54:	3fe95e9e 	.word	0x3fe95e9e
- 801ff58:	3fb075f7 	.word	0x3fb075f7
- 801ff5c:	bfe85bc0 	.word	0xbfe85bc0
- 801ff60:	bfa3c9ef 	.word	0xbfa3c9ef
- 801ff64:	bef47ed0 	.word	0xbef47ed0
- 801ff68:	bf54bb1b 	.word	0xbf54bb1b
- 801ff6c:	44960000 	.word	0x44960000
- 801ff70:	44ff0000 	.word	0x44ff0000
+ 801fce8:	f003 0403 	and.w	r4, r3, #3
+ 801fcec:	ee07 4a90 	vmov	s15, r4
+ 801fcf0:	eef5 3a00 	vmov.f32	s7, #80	@ 0x3e800000  0.250
+ 801fcf4:	eeb8 4a67 	vcvt.f32.u32	s8, s15
+ 801fcf8:	eef4 6ae3 	vcmpe.f32	s13, s7
+ 801fcfc:	eef4 7a00 	vmov.f32	s15, #64	@ 0x3e000000  0.125
+ 801fd00:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fd04:	ee24 4a27 	vmul.f32	s8, s8, s15
+ 801fd08:	eef6 5a00 	vmov.f32	s11, #96	@ 0x3f000000  0.5
+ 801fd0c:	eeb5 7a08 	vmov.f32	s14, #88	@ 0x3ec00000  0.375
+ 801fd10:	d57b      	bpl.n	801fe0a <rvb_recalc_params+0x146>
+ 801fd12:	ee36 6aa6 	vadd.f32	s12, s13, s13
+ 801fd16:	ed9f 3a74 	vldr	s6, [pc, #464]	@ 801fee8 <rvb_recalc_params+0x224>
+ 801fd1a:	ee26 6a03 	vmul.f32	s12, s12, s6
+ 801fd1e:	440a      	add	r2, r1
+ 801fd20:	ed80 6a3b 	vstr	s12, [r0, #236]	@ 0xec
+ 801fd24:	eeb6 6a0c 	vmov.f32	s12, #108	@ 0x3f600000  0.875
+ 801fd28:	eee6 7a86 	vfma.f32	s15, s13, s12
+ 801fd2c:	7892      	ldrb	r2, [r2, #2]
+ 801fd2e:	eef4 7ae5 	vcmpe.f32	s15, s11
+ 801fd32:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fd36:	bfc8      	it	gt
+ 801fd38:	eef0 7a65 	vmovgt.f32	s15, s11
+ 801fd3c:	edc0 7a3a 	vstr	s15, [r0, #232]	@ 0xe8
+ 801fd40:	eef0 7a65 	vmov.f32	s15, s11
+ 801fd44:	eee4 7a25 	vfma.f32	s15, s8, s11
+ 801fd48:	edc0 7a2d 	vstr	s15, [r0, #180]	@ 0xb4
+ 801fd4c:	eef0 7a47 	vmov.f32	s15, s14
+ 801fd50:	eee4 7a25 	vfma.f32	s15, s8, s11
+ 801fd54:	edc0 7a2e 	vstr	s15, [r0, #184]	@ 0xb8
+ 801fd58:	b91a      	cbnz	r2, 801fd62 <rvb_recalc_params+0x9e>
+ 801fd5a:	eef6 7a08 	vmov.f32	s15, #104	@ 0x3f400000  0.750
+ 801fd5e:	eee2 4aa7 	vfma.f32	s9, s5, s15
+ 801fd62:	eef7 5a00 	vmov.f32	s11, #112	@ 0x3f800000  1.0
+ 801fd66:	eef4 4ae5 	vcmpe.f32	s9, s11
+ 801fd6a:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fd6e:	bfd8      	it	le
+ 801fd70:	eef0 5a64 	vmovle.f32	s11, s9
+ 801fd74:	eef0 7a00 	vmov.f32	s15, #0	@ 0x40000000  2.0
+ 801fd78:	ee77 7ae5 	vsub.f32	s15, s15, s11
+ 801fd7c:	eddf 4a5b 	vldr	s9, [pc, #364]	@ 801feec <rvb_recalc_params+0x228>
+ 801fd80:	ed90 4a16 	vldr	s8, [r0, #88]	@ 0x58
+ 801fd84:	ee67 7aa5 	vmul.f32	s15, s15, s11
+ 801fd88:	eef5 5a04 	vmov.f32	s11, #84	@ 0x3ea00000  0.3125000
+ 801fd8c:	eee7 5aa4 	vfma.f32	s11, s15, s9
+ 801fd90:	eddf 4a57 	vldr	s9, [pc, #348]	@ 801fef0 <rvb_recalc_params+0x22c>
+ 801fd94:	edc0 5a2c 	vstr	s11, [r0, #176]	@ 0xb0
+ 801fd98:	eeb4 4ae4 	vcmpe.f32	s8, s9
+ 801fd9c:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fda0:	bf48      	it	mi
+ 801fda2:	edc0 5a16 	vstrmi	s11, [r0, #88]	@ 0x58
+ 801fda6:	eddf 5a53 	vldr	s11, [pc, #332]	@ 801fef4 <rvb_recalc_params+0x230>
+ 801fdaa:	2a00      	cmp	r2, #0
+ 801fdac:	d140      	bne.n	801fe30 <rvb_recalc_params+0x16c>
+ 801fdae:	eef7 4a00 	vmov.f32	s9, #112	@ 0x3f800000  1.0
+ 801fdb2:	edc0 5a33 	vstr	s11, [r0, #204]	@ 0xcc
+ 801fdb6:	edc0 5a34 	vstr	s11, [r0, #208]	@ 0xd0
+ 801fdba:	eeb0 6a65 	vmov.f32	s12, s11
+ 801fdbe:	eeb0 4a65 	vmov.f32	s8, s11
+ 801fdc2:	eef0 7a64 	vmov.f32	s15, s9
+ 801fdc6:	eeb5 5ac0 	vcmpe.f32	s10, #0.0
+ 801fdca:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fdce:	ed80 6a35 	vstr	s12, [r0, #212]	@ 0xd4
+ 801fdd2:	ed80 4a37 	vstr	s8, [r0, #220]	@ 0xdc
+ 801fdd6:	edc0 4a38 	vstr	s9, [r0, #224]	@ 0xe0
+ 801fdda:	edc0 7a39 	vstr	s15, [r0, #228]	@ 0xe4
+ 801fdde:	d867      	bhi.n	801feb0 <rvb_recalc_params+0x1ec>
+ 801fde0:	eef0 7a04 	vmov.f32	s15, #4	@ 0x40200000  2.5
+ 801fde4:	eeb7 7a08 	vmov.f32	s14, #120	@ 0x3fc00000  1.5
+ 801fde8:	eea6 7aa7 	vfma.f32	s14, s13, s15
+ 801fdec:	eddf 7a41 	vldr	s15, [pc, #260]	@ 801fef4 <rvb_recalc_params+0x230>
+ 801fdf0:	eeb7 6a00 	vmov.f32	s12, #112	@ 0x3f800000  1.0
+ 801fdf4:	eef6 4a0a 	vmov.f32	s9, #106	@ 0x3f500000  0.8125000
+ 801fdf8:	ed80 6a2f 	vstr	s12, [r0, #188]	@ 0xbc
+ 801fdfc:	edc0 4a30 	vstr	s9, [r0, #192]	@ 0xc0
+ 801fe00:	edc0 7a31 	vstr	s15, [r0, #196]	@ 0xc4
+ 801fe04:	ed80 7a32 	vstr	s14, [r0, #200]	@ 0xc8
+ 801fe08:	bd10      	pop	{r4, pc}
+ 801fe0a:	eeb6 6a08 	vmov.f32	s12, #104	@ 0x3f400000  0.750
+ 801fe0e:	eef4 6ac6 	vcmpe.f32	s13, s12
+ 801fe12:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fe16:	bf4d      	iteet	mi
+ 801fe18:	eeb0 6a47 	vmovmi.f32	s12, s14
+ 801fe1c:	eeb7 3a0c 	vmovpl.f32	s6, #124	@ 0x3fe00000  1.750
+ 801fe20:	eebe 6a08 	vmovpl.f32	s12, #232	@ 0xbf400000 -0.750
+ 801fe24:	eea6 6aa5 	vfmami.f32	s12, s13, s11
+ 801fe28:	bf58      	it	pl
+ 801fe2a:	eea6 6a83 	vfmapl.f32	s12, s13, s6
+ 801fe2e:	e772      	b.n	801fd16 <rvb_recalc_params+0x52>
+ 801fe30:	eef4 5a04 	vmov.f32	s11, #68	@ 0x3e200000  0.1562500
+ 801fe34:	eeb6 3a08 	vmov.f32	s6, #104	@ 0x3f400000  0.750
+ 801fe38:	eef0 4a65 	vmov.f32	s9, s11
+ 801fe3c:	eee7 4a83 	vfma.f32	s9, s15, s6
+ 801fe40:	00d2      	lsls	r2, r2, #3
+ 801fe42:	f3c3 0381 	ubfx	r3, r3, #2, #2
+ 801fe46:	ee07 2a90 	vmov	s15, r2
+ 801fe4a:	edc0 4a34 	vstr	s9, [r0, #208]	@ 0xd0
+ 801fe4e:	eef8 7ae7 	vcvt.f32.s32	s15, s15
+ 801fe52:	eddf 4a29 	vldr	s9, [pc, #164]	@ 801fef8 <rvb_recalc_params+0x234>
+ 801fe56:	ed90 4a11 	vldr	s8, [r0, #68]	@ 0x44
+ 801fe5a:	ee74 4ae7 	vsub.f32	s9, s9, s15
+ 801fe5e:	eb01 0184 	add.w	r1, r1, r4, lsl #2
+ 801fe62:	eee4 7aa2 	vfma.f32	s15, s9, s5
+ 801fe66:	6c0a      	ldr	r2, [r1, #64]	@ 0x40
+ 801fe68:	f8c0 20d8 	str.w	r2, [r0, #216]	@ 0xd8
+ 801fe6c:	eef3 4a00 	vmov.f32	s9, #48	@ 0x41800000  16.0
+ 801fe70:	eeb4 4ae4 	vcmpe.f32	s8, s9
+ 801fe74:	eef1 fa10 	vmrs	APSR_nzcv, fpscr
+ 801fe78:	edc0 7a33 	vstr	s15, [r0, #204]	@ 0xcc
+ 801fe7c:	bf44      	itt	mi
+ 801fe7e:	edc0 7a10 	vstrmi	s15, [r0, #64]	@ 0x40
+ 801fe82:	edc0 7a11 	vstrmi	s15, [r0, #68]	@ 0x44
+ 801fe86:	ee07 3a90 	vmov	s15, r3
+ 801fe8a:	eef8 7a67 	vcvt.f32.u32	s15, s15
+ 801fe8e:	eeb0 4a65 	vmov.f32	s8, s11
+ 801fe92:	ee67 7aa3 	vmul.f32	s15, s15, s7
+ 801fe96:	eef0 4a65 	vmov.f32	s9, s11
+ 801fe9a:	eea7 6ae3 	vfms.f32	s12, s15, s7
+ 801fe9e:	eef6 3a04 	vmov.f32	s7, #100	@ 0x3f200000  0.625
+ 801fea2:	eea7 4a83 	vfma.f32	s8, s15, s6
+ 801fea6:	eee7 4aa3 	vfma.f32	s9, s15, s7
+ 801feaa:	ee77 7aa5 	vadd.f32	s15, s15, s11
+ 801feae:	e78a      	b.n	801fdc6 <rvb_recalc_params+0x102>
+ 801feb0:	eef6 5a04 	vmov.f32	s11, #100	@ 0x3f200000  0.625
+ 801feb4:	eef0 4a65 	vmov.f32	s9, s11
+ 801feb8:	eeb6 6a08 	vmov.f32	s12, #104	@ 0x3f400000  0.750
+ 801febc:	eef4 7a04 	vmov.f32	s15, #68	@ 0x3e200000  0.1562500
+ 801fec0:	eea5 6a47 	vfms.f32	s12, s10, s14
+ 801fec4:	eee5 4a47 	vfms.f32	s9, s10, s14
+ 801fec8:	eee5 7a25 	vfma.f32	s15, s10, s11
+ 801fecc:	eea6 7aa5 	vfma.f32	s14, s13, s11
+ 801fed0:	eef1 5a02 	vmov.f32	s11, #18	@ 0x40900000  4.5
+ 801fed4:	eef0 6a0c 	vmov.f32	s13, #12	@ 0x40600000  3.5
+ 801fed8:	eee5 6a25 	vfma.f32	s13, s10, s11
+ 801fedc:	ee27 7a26 	vmul.f32	s14, s14, s13
+ 801fee0:	e78a      	b.n	801fdf8 <rvb_recalc_params+0x134>
+ 801fee2:	bf00      	nop
+ 801fee4:	0801677c 	.word	0x0801677c
+ 801fee8:	3c23d70a 	.word	0x3c23d70a
+ 801feec:	3f23d70a 	.word	0x3f23d70a
+ 801fef0:	3dcccccd 	.word	0x3dcccccd
+ 801fef4:	00000000 	.word	0x00000000
+ 801fef8:	44ff0000 	.word	0x44ff0000
 
-0801ff74 <rvb_knob_set_param>:
- 801ff74:	f7ff be5c 	b.w	801fc30 <knob_set_param>
+0801fefc <rvb_knob_set_param>:
+ 801fefc:	f7ff be98 	b.w	801fc30 <knob_set_param>
 
-0801ff78 <grids.0>:
- 801ff78:	1111 1249 8421                              ..I.!.
+0801ff00 <grids.0>:
+ 801ff00:	1111 1249 8421                              ..I.!.
 
-0801ff7e <cs_mode_def>:
- 801ff7e:	0000 8000 8040 8040 28b8 0050 4040 606e     ....@.@..(P.@@n`
- 801ff8e:	60b0 2880 808c 0080 0000 5064 6e60 806e     .`.(......dP`nn.
+0801ff06 <cs_mode_def>:
+ 801ff06:	0000 8000 8040 8040 28b8 0050 4040 606e     ....@.@..(P.@@n`
+ 801ff16:	60b0 2880 808c 0080 0000 5064 6e60 806e     .`.(......dP`nn.
 
-0801ff9e <cs_ab_table>:
- 801ff9e:	0201 0202 0401 0402 0403 0404 0801 0802     ................
- 801ffae:	0803 0804 0805 0806 0807 0808               ............
+0801ff26 <cs_ab_table>:
+ 801ff26:	0201 0202 0401 0402 0403 0404 0801 0802     ................
+ 801ff36:	0803 0804 0805 0806 0807 0808               ............
 
-0801ffba <cs_len_tbl>:
- 801ffba:	0201 0403 0806 100c                         ........
+0801ff42 <cs_len_tbl>:
+ 801ff42:	0201 0403 0806 100c                         ........
 
-0801ffc2 <cs_stride_tbl>:
- 801ffc2:	0201 0403 0605 0907                         ........
+0801ff4a <cs_stride_tbl>:
+ 801ff4a:	0201 0403 0605 0907                         ........
 
-0801ffca <cs_dual_b_tbl>:
- 801ffca:	02ff 0403 0705 00fe                         ........
+0801ff52 <cs_dual_b_tbl>:
+ 801ff52:	02ff 0403 0705 00fe                         ........

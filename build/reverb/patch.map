@@ -1,12 +1,12 @@
 
 Discarded input sections
 
- .text          0x00000000        0x0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
- .bss           0x00000000        0x0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp2b55jl6y/reverb.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp2b55jl6y/reverb.o
+ .bss           0x00000000        0x0 /home/timbos/temp/tmp2b55jl6y/reverb.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp2b55jl6y/reverb.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+                0x00000000       0x34 /home/timbos/temp/tmp2b55jl6y/reverb.o
 
 Memory Configuration
 
@@ -22,21 +22,21 @@ PRAM             0x2000e800         0x00000600         rw
 Linker script and memory map
 
                 0x080140d9                        rvb_next_knob_set_param = 0x80140d9
-LOAD /home/timbos/temp/tmpd7xkg7a1/reverb.o
+LOAD /home/timbos/temp/tmp2b55jl6y/reverb.o
 
-.text_reverb    0x08015cf4      0xaa4
+.text_reverb    0x08015cf4      0xad8
  *(.text.reverb*)
- .text.reverb   0x08015cf4      0xa54 /home/timbos/temp/tmpd7xkg7a1/reverb.o
-                0x08016038                vm_reverb_init
-                0x08016084                vm_reverb_set_param
-                0x080160e8                vm_reverb_update_block
-                0x080161c4                vm_reverb_process
-                0x08016714                reverb_init
-                0x08016730                reverb_set_param
-                0x0801673a                reverb_process
+ .text.reverb   0x08015cf4      0xa88 /home/timbos/temp/tmp2b55jl6y/reverb.o
+                0x08015fe8                vm_reverb_init
+                0x08016028                vm_reverb_set_param
+                0x080160b0                vm_reverb_update_block
+                0x0801613c                vm_reverb_process
+                0x08016748                reverb_init
+                0x08016764                reverb_set_param
+                0x0801676e                reverb_process
  *(.rodata.reverb*)
  .rodata.reverb
-                0x08016748       0x50 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+                0x0801677c       0x50 /home/timbos/temp/tmp2b55jl6y/reverb.o
 
 .text_ext2
  *(.text.ext2*)
@@ -52,35 +52,35 @@ LOAD /home/timbos/temp/tmpd7xkg7a1/reverb.o
  *(.text.ext)
  *link_swarm.o(.text*)
 
-.text           0x0801e0a0      0x4ec
+.text           0x0801e0a0      0x474
  *(.text.*)
  .text.rvb_recalc_params
-                0x0801e0a0      0x2b0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+                0x0801e0a0      0x238 /home/timbos/temp/tmp2b55jl6y/reverb.o
  .text.rvb_sync_pat
-                0x0801e350       0xbc /home/timbos/temp/tmpd7xkg7a1/reverb.o
+                0x0801e2d8       0xbc /home/timbos/temp/tmp2b55jl6y/reverb.o
  .text.rvb_knob_set_param
-                0x0801e40c      0x180 /home/timbos/temp/tmpd7xkg7a1/reverb.o
-                0x0801e40c                rvb_knob_set_param
+                0x0801e394      0x180 /home/timbos/temp/tmp2b55jl6y/reverb.o
+                0x0801e394                rvb_knob_set_param
  *(.text)
  *(.rodata*)
 
-.glue_7         0x0801e58c        0x0
- .glue_7        0x0801e58c        0x0 linker stubs
+.glue_7         0x0801e514        0x0
+ .glue_7        0x0801e514        0x0 linker stubs
 
-.glue_7t        0x0801e58c        0x0
- .glue_7t       0x0801e58c        0x0 linker stubs
+.glue_7t        0x0801e514        0x0
+ .glue_7t       0x0801e514        0x0 linker stubs
 
-.vfp11_veneer   0x0801e58c        0x0
- .vfp11_veneer  0x0801e58c        0x0 linker stubs
+.vfp11_veneer   0x0801e514        0x0
+ .vfp11_veneer  0x0801e514        0x0 linker stubs
 
-.v4_bx          0x0801e58c        0x0
- .v4_bx         0x0801e58c        0x0 linker stubs
+.v4_bx          0x0801e514        0x0
+ .v4_bx         0x0801e514        0x0 linker stubs
 
-.iplt           0x0801e58c        0x0
- .iplt          0x0801e58c        0x0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+.iplt           0x0801e514        0x0
+ .iplt          0x0801e514        0x0 /home/timbos/temp/tmp2b55jl6y/reverb.o
 
-.rel.dyn        0x0801e58c        0x0
- .rel.iplt      0x0801e58c        0x0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+.rel.dyn        0x0801e514        0x0
+ .rel.iplt      0x0801e514        0x0 /home/timbos/temp/tmp2b55jl6y/reverb.o
 
 .bss
  *(.bss*)
@@ -90,7 +90,7 @@ LOAD /home/timbos/temp/tmpd7xkg7a1/reverb.o
  *(.data*)
 
 .igot.plt       0x2000e800        0x0
- .igot.plt      0x2000e800        0x0 /home/timbos/temp/tmpd7xkg7a1/reverb.o
+ .igot.plt      0x2000e800        0x0 /home/timbos/temp/tmp2b55jl6y/reverb.o
 
 /DISCARD/
  *(.ARM.*)

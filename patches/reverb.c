@@ -143,22 +143,6 @@ static void REVERB_SECT reverb_zero32(void *dst, uint32_t count)
         *p++ = 0;
 }
 
-/* Symmetric-numerator 2nd-order lowpass biquad (anti-aliasing / reconstruction) */
-static float REVERB_SECT reverb_biquad(const float coeffs[4], float state[4], float x)
-{
-    float x1 = state[0];
-    float x2 = state[1];
-    float y1 = state[2];
-    float y2 = state[3];
-    float b0 = coeffs[0];
-    float y  = b0 * x + x1 * coeffs[1] + b0 * x2 + y1 * coeffs[2] + coeffs[3] * y2;
-    state[0] = x;
-    state[1] = x1;
-    state[2] = y;
-    state[3] = y1;
-    return y;
-}
-
 /* Standard Schroeder / Dattorro all-pass filter */
 static float REVERB_SECT rvb_allpass(float *buf, uint32_t len, uint16_t *pos, float in, float coeff)
 {
@@ -243,19 +227,21 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
     else
         w = x * 1.75f - 0.75f;
     r->wet_target   = w * 0.01f;
-    float sw        = x * 1.75f + 0.25f;
-    r->stereo_width = (sw > 1.0f) ? 1.0f : sw;
+    float sw        = x * 0.875f + 0.125f;
+    r->stereo_width = (sw > 0.5f) ? 0.5f : sw;
 
     /* Preset-voiced input & tank diffusion */
     r->diff1 = 0.50f  + 0.50f * fstyle;
     r->diff2 = 0.375f + 0.50f * fstyle;
 
-    /* Reverb Decay (CV adds to Decay in Reverb presets 1-8) */
+    /* Reverb Decay (CV adds to Decay in Reverb presets 1-8 only) */
     float eff_dec = (pr->dly_time == 0u) ? (dec + cv * 0.75f) : dec;
     if (eff_dec > 1.0f)
         eff_dec = 1.0f;
     float xs = eff_dec * (2.0f - eff_dec);
     r->krt   = 0.3125f + 0.64f * xs;
+    if (r->krt_smooth < 0.1f)
+        r->krt_smooth = r->krt;
 
     if (pr->dly_time == 0u) {
         r->dly_target  = 0.0f;
@@ -265,14 +251,16 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
         r->rvb_in_gain = 1.0f;
         r->rvb_wet     = 1.0f;
     } else {
-        /* Presets 9-16 (Delay & Delay->Reverb): SPACE OUT CV controls Delay Time */
+        /* Presets 9-16 (Delay & Delay->Reverb): SPACE OUT CV controls Delay Time only */
         r->dly_fb     = 0.15625f + 0.75f * xs;
-        float dly_tgt = (float)((uint32_t)pr->dly_time << 3) + cv * 1200.0f;
-        if (dly_tgt > (float)(VM_RVB_DLY_LEN - 8u))
-            dly_tgt = (float)(VM_RVB_DLY_LEN - 8u);
+        float base    = (float)((uint32_t)pr->dly_time << 3);
+        float max_dly = (float)(VM_RVB_DLY_LEN - 8u);
+        float dly_tgt = base + cv * (max_dly - base);
         r->dly_target = dly_tgt;
-        if (r->dly_len_smooth < 16.0f)
+        if (r->dly_len_smooth < 16.0f) {
+            r->dly_lp_s1      = dly_tgt;
             r->dly_len_smooth = dly_tgt;
+        }
         r->dly_ratio = rvb_dly_ratios[style];
 
         float rm       = (float)((pr->cfg >> 2) & 3u) * 0.25f;
@@ -283,26 +271,17 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
     }
 
     /* Quality Mode: drive == 0 -> Clean (no quality DSP); drive > 0 -> Mode 4 [TAPE] */
-    float t;
     if (drv <= 0.0f) {
         r->in_lp    = 1.0f;
         r->damp_c   = 0.8125f;
         r->tank_sat = 0.0f;
-        r->mod_amp  = (pr->dly_time == 0u) ? (1.5f + 2.5f * x) : 0.0f;
-        t           = 0.375f + 0.5f * x;
+        r->mod_amp  = 1.5f + 2.5f * x;
     } else {
         r->in_lp    = 0.75f    - 0.375f * drv;
         r->damp_c   = 0.625f   - 0.375f * drv;
         r->tank_sat = 0.15625f + 0.625f * drv;
-        r->mod_amp  = (0.375f  + 0.625f * x) * (4.0f + 6.0f * drv);
-        t           = (0.375f  + 0.625f * x) * (0.625f - 0.4375f * drv);
+        r->mod_amp  = (0.375f  + 0.625f * x) * (3.5f + 4.5f * drv);
     }
-
-    float inv_t = 1.0f - t;
-    r->bq_coeffs[0] = t * 0.911580026f  + inv_t * 0.689279974f;
-    r->bq_coeffs[1] = t * 1.82319999f   + inv_t * 1.37860000f;
-    r->bq_coeffs[2] = t * -1.81529999f  + inv_t * -1.27960002f;
-    r->bq_coeffs[3] = t * -0.830980003f + inv_t * -0.477530003f;
 }
 
 #ifdef __ARM_EABI__
@@ -342,10 +321,7 @@ void REVERB_SECT vm_reverb_init(vm_reverb_t *r)
     r->last_raw_param = -1;
     r->preset         = 1u; /* Studio Plate default */
     r->raw_decay      = rvb_presets[1].def_decay;
-    r->raw_drive      = 0u;
     r->decay          = (float)r->raw_decay * (1.0f / 255.0f);
-    r->drive          = 0.0f;
-    r->quality        = VM_RVB_Q_CLEAN;
     rvb_recalc_params(r);
 }
 
@@ -412,6 +388,13 @@ void REVERB_SECT vm_reverb_set_param(vm_reverb_t *r, int32_t raw_param)
     (void)raw_param;
     uint32_t knob_u10 = fw_space_knob & 0x3FFu;
     uint32_t cv_u10   = fw_space_cv   & 0x3FFu;
+    uint32_t prev_cv  = r->last_cv_u10;
+    uint32_t adiff    = (cv_u10 >= prev_cv) ? (cv_u10 - prev_cv) : (prev_cv - cv_u10);
+    if ((cv_u10 - 1u) < 1022u && adiff <= 2u)
+        cv_u10 = prev_cv;
+    else
+        r->last_cv_u10 = (uint16_t)cv_u10;
+
     int      pat_chg  = rvb_sync_pat(r);
     int32_t  key      = (int32_t)((knob_u10 << 10) | cv_u10);
     if (!pat_chg && r->last_raw_param == key)
@@ -429,36 +412,21 @@ void REVERB_SECT vm_reverb_set_param(vm_reverb_t *r, int32_t raw_param)
 #endif
 }
 
-/* Block-rate update: sync pattern settings, smooth delay time, renormalize LFOs, smooth wet/dry */
+/* Block-rate update: sync pattern settings, renormalize LFOs, smooth wet/dry */
 void REVERB_SECT vm_reverb_update_block(vm_reverb_t *r)
 {
 #ifdef __ARM_EABI__
     if (rvb_sync_pat(r))
         rvb_recalc_params(r);
 #endif
-    /* Smooth delay time target so CV delay modulation glides without clicks */
-    r->dly_len_smooth += 0.08f * (r->dly_target - r->dly_len_smooth);
-
     /* Periodic quadrature LFO renormalization (1st-order Taylor 1/sqrt) */
-    float n1 = r->lfo1_s * r->lfo1_s + r->lfo1_c * r->lfo1_c;
-    if (n1 > 0.25f) {
-        float g1 = 1.5f - 0.5f * n1;
-        r->lfo1_s *= g1;
-        r->lfo1_c *= g1;
-    } else {
-        r->lfo1_s = 0.0f;
-        r->lfo1_c = 1.0f;
-    }
+    float g1 = 1.5f - 0.5f * (r->lfo1_s * r->lfo1_s + r->lfo1_c * r->lfo1_c);
+    r->lfo1_s *= g1;
+    r->lfo1_c *= g1;
 
-    float n2 = r->lfo2_s * r->lfo2_s + r->lfo2_c * r->lfo2_c;
-    if (n2 > 0.25f) {
-        float g2 = 1.5f - 0.5f * n2;
-        r->lfo2_s *= g2;
-        r->lfo2_c *= g2;
-    } else {
-        r->lfo2_s = 0.0f;
-        r->lfo2_c = 1.0f;
-    }
+    float g2 = 1.5f - 0.5f * (r->lfo2_s * r->lfo2_s + r->lfo2_c * r->lfo2_c);
+    r->lfo2_s *= g2;
+    r->lfo2_c *= g2;
 
     float wet = r->wet_target + r->wet_gain * 0.99000001f;
     r->wet_gain = wet;
@@ -475,9 +443,10 @@ static __attribute__((noinline)) float REVERB_SECT rvb_tank_branch(
     float *del_b_buf,   uint32_t del_b_len,   uint16_t *p_del_b,
     float mod_ofs, const vm_reverb_t *r)
 {
+    float krt = r->krt_smooth;
     *dc_state += 0.0047f * (fb_in - *dc_state);
     /* Sum input + feedback before saturation & soft ceiling so tank can never overload */
-    float a = rvb_drive_and_limit(d + (fb_in - *dc_state) * r->krt, r->tank_sat);
+    float a = rvb_drive_and_limit(d + (fb_in - *dc_state) * krt, r->tank_sat);
     a = rvb_allpass_mod(dap_mod_buf, dap_mod_len, p_dap_mod, a, -r->diff1, mod_ofs);
 
     uint32_t pa = *p_del_a;
@@ -488,7 +457,7 @@ static __attribute__((noinline)) float REVERB_SECT rvb_tank_branch(
     *p_del_a = (uint16_t)pa;
 
     *damp_state += r->damp_c * (da_out - *damp_state);
-    float a2 = rvb_allpass(dap_buf, dap_len, p_dap, (*damp_state) * r->krt, r->diff2);
+    float a2 = rvb_allpass(dap_buf, dap_len, p_dap, (*damp_state) * krt, r->diff2);
 
     uint32_t pb = *p_del_b;
     del_b_buf[pb] = a2;
@@ -522,12 +491,16 @@ void REVERB_SECT vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const in
         float dry0 = (float)in_mono[i]     * s32_to_f32;
         float dry1 = (float)in_mono[i + 1] * s32_to_f32;
 
-        /* 1. 2x decimation lowpass biquad; bypass input LP in Clean mode (in_lp == 1.0) */
-        float x = reverb_biquad(r->bq_coeffs, r->in_bq_state, 0.5f * (dry0 + dry1));
+        /* 1. 2x decimation + ~5 kHz anti-aliasing lowpass; extra tape bandwidth LP in Mode 4 */
+        r->in_lp_aa += 0.625f * (0.5f * (dry0 + dry1) - r->in_lp_aa);
+        float x = r->in_lp_aa;
         if (in_lp < 0.99f) {
             r->lp_in += in_lp * (x - r->lp_in);
             x = r->lp_in;
         }
+
+        /* Per-sample reverb feedback gain smoothing to prevent CV zipper noise */
+        r->krt_smooth += (1.0f / 256.0f) * (r->krt - r->krt_smooth);
 
         /* 2. Quadrature LFO step */
         float s1 = r->lfo1_s + lfo1_inc * r->lfo1_c;
@@ -542,27 +515,38 @@ void REVERB_SECT vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const in
 
         /* 3. Stereo / Ping-Pong / Tape Delay stage (active in Presets 9-16) */
         float rvb_in = x;
+        float cur_dl = 0.0f;
+        float cur_dr = 0.0f;
         if (dly_mix > 0.0f) {
             r->dly_phase ^= 1u;
             if (r->dly_phase != 0u) {
-                float dlen = r->dly_len_smooth + s2 * (mod_amp * 0.5f);
+                /* 2-pole C1-continuous per-sample delay-time smoother (eliminates CV zipper/robotic steps) */
+                r->dly_lp_s1      += (3.0f / 512.0f) * (r->dly_target - r->dly_lp_s1);
+                r->dly_len_smooth += (3.0f / 512.0f) * (r->dly_lp_s1  - r->dly_len_smooth);
+
+                float dlen = r->dly_len_smooth + s2 * (r->tank_sat * 1.5f);
                 dlen       = reverb_clamp(dlen, 16.0f, (float)(VM_RVB_DLY_LEN - 4u));
                 uint32_t w = r->p_dly;
                 float dr   = rvb_dly_read_frac(r->dly, w, dlen);
                 float dl   = rvb_dly_read_frac(r->dly, w, dlen * r->dly_ratio);
 
-                /* Delay loop damping (bypassed in Clean mode) + Tape Drive + soft ceiling */
-                if (in_lp < 0.99f)
-                    r->dly_lp += r->damp_c * (dr - r->dly_lp);
-                else
-                    r->dly_lp = dr;
-
-                r->dly[w]    = rvb_drive_and_limit(x + r->dly_lp * r->dly_fb, r->tank_sat);
-                r->p_dly     = (uint16_t)((w + 1u) & (VM_RVB_DLY_LEN - 1u));
-                r->dly_out_l = dl;
-                r->dly_out_r = dr;
+                /* Delay loop damping + Tape Drive + soft ceiling */
+                r->dly_lp    += r->damp_c * (dr - r->dly_lp);
+                float dly_in  = 0.5f * (x + r->dly_in_prev);
+                r->dly[w]     = rvb_drive_and_limit(dly_in + r->dly_lp * r->dly_fb, r->tank_sat);
+                r->p_dly      = (uint16_t)((w + 1u) & (VM_RVB_DLY_LEN - 1u));
+                r->dly_prev_l = r->dly_out_l;
+                r->dly_prev_r = r->dly_out_r;
+                r->dly_out_l  = dl;
+                r->dly_out_r  = dr;
+                cur_dl        = 0.5f * (r->dly_prev_l + dl);
+                cur_dr        = 0.5f * (r->dly_prev_r + dr);
+            } else {
+                r->dly_in_prev = x;
+                cur_dl         = r->dly_out_l;
+                cur_dr         = r->dly_out_r;
             }
-            rvb_in = x * r->rvb_in_gain + r->dly_out_r * r->dly_to_rvb;
+            rvb_in = x * r->rvb_in_gain + cur_dr * r->dly_to_rvb;
         }
 
         /* 4. 4-Stage All-Pass Input Diffuser */
@@ -613,14 +597,25 @@ void REVERB_SECT vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const in
                     - 0.24f * rvb_delay_tap(r->del3, VM_RVB_DEL3_LEN, p_del3, 489)
                     - 0.22f * rvb_delay_tap(r->del4, VM_RVB_DEL4_LEN, p_del4, 281);
 
-        float wet_l = rev_l * rvb_wet + r->dly_out_l * dly_mix;
-        float wet_r = rev_r * rvb_wet + r->dly_out_r * dly_mix;
+        float wet_l = (rev_l * rvb_wet + cur_dl * dly_mix) * 1.5f;
+        float wet_r = (rev_r * rvb_wet + cur_dr * dly_mix) * 1.5f;
 
-        /* 7. 2x zero-stuffed upsampling through output reconstruction biquads */
-        float wl0 = reverb_biquad(r->bq_coeffs, r->out_l_bq_state, wet_l) * 1.5f;
-        float wr0 = reverb_biquad(r->bq_coeffs, r->out_r_bq_state, wet_r) * 1.5f;
-        float wl1 = reverb_biquad(r->bq_coeffs, r->out_l_bq_state, 0.0f)  * 1.5f;
-        float wr1 = reverb_biquad(r->bq_coeffs, r->out_r_bq_state, 0.0f)  * 1.5f;
+        /* 7a. 200 Hz 1-pole highpass filter on wet reverb/delay signal (at 24 kHz) */
+        r->wet_hp_l += (13.0f / 256.0f) * (wet_l - r->wet_hp_l);
+        wet_l       -= r->wet_hp_l;
+        r->wet_hp_r += (13.0f / 256.0f) * (wet_r - r->wet_hp_r);
+        wet_r       -= r->wet_hp_r;
+
+        /* 7b. 2x linear upsampling + 5 kHz 6 dB/octave (1-pole) lowpass rolloff (at 48 kHz) */
+        float wl0 = r->wet_lp_l + 0.46875f * (0.5f * (r->wet_prev_l + wet_l) - r->wet_lp_l);
+        float wl1 = wl0         + 0.46875f * (wet_l - wl0);
+        r->wet_prev_l = wet_l;
+        r->wet_lp_l   = wl1;
+
+        float wr0 = r->wet_lp_r + 0.46875f * (0.5f * (r->wet_prev_r + wet_r) - r->wet_lp_r);
+        float wr1 = wr0         + 0.46875f * (wet_r - wr0);
+        r->wet_prev_r = wet_r;
+        r->wet_lp_r   = wr1;
 
         /* 8. Mid/Side stereo width, Dry/Wet mix & C1-continuous soft-knee output protection */
         float mid0  = (wl0 + wr0) * 0.5f;

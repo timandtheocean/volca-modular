@@ -272,9 +272,9 @@ Stock 1.08 locks out recording whenever a pattern chain is active. With this fir
 - Turning a physical knob takes priority for 500 ms (ignoring incoming CCs while you tweak); after an incoming CC takes over, the physical knob is ignored until it reaches or crosses the CC value.
 
 ### 16-Preset Stereo Delay + Dattorro / Beads Reverb (`SPACE OUT`)
-- Replaces the stock 4-delay reverb with a **2,048-sample Stereo / Ping-Pong / Tape Delay + 4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, Mode 4 `[TAPE]` harmonic saturation, passivity ceiling, C1-continuous output soft-clipping protection, and 12-tap decorrelated stereo readout.
+- Replaces the stock 4-delay reverb with a **2,048-sample Stereo / Ping-Pong / Tape Delay + 4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, Mode 4 `[TAPE]` harmonic saturation, passivity ceiling, **200 Hz wet highpass filter + 5 kHz 6 dB/octave wet lowpass rolloff**, C1-continuous output soft-clipping protection, and 12-tap decorrelated stereo readout.
 - **`SPACE OUT` knob**: Controls **Dry/Wet mix** and stereo width *(isolated from CV)*.
-- **`SPACE OUT` CV input**: Modulates **Reverb Decay** (in Reverb Presets `1–8`) or **Delay Time** (in Delay Presets `9–16`) without altering the Dry/Wet balance.
+- **`SPACE OUT` CV input**: Modulates **Reverb Decay** (in Reverb Presets `1–8`) or **Delay Time only** (in Delay & Delay+Reverb Presets `9–16`) with per-sample 2-pole smoothing (zipper-free, no Dry/Wet changes).
 - **`[MEMORY] + TIME` knob**: Adjusts **Reverb Decay / Delay Feedback** (`1–16` LED bar, Catch-protected on `EG2 TIME`, saved per pattern).
 - **`[MEMORY] + LPG2` knob**: Adjusts **Clean / Mode 4 `[TAPE]` Drive** (Catch-protected on `LPG2 CUTOFF`, saved per pattern):
   - **Full CCW (`0`, all LEDs off) — Clean Mode**: No quality DSP (bypasses `tanh` saturation, input LP & extra tape warble).

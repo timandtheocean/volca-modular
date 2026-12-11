@@ -1,38 +1,38 @@
 
 Discarded input sections
 
- .text          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
- .text          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x00000000       0x34 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .text          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x00000000       0x34 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
- .text          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
- .bss           0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
+                0x00000000       0x34 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
+ .bss           0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
- .text          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
+                0x00000000       0x34 /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
- .text          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/reverb.o
- .data          0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/reverb.o
- .bss           0x00000000        0x0 /home/timbos/temp/tmpw0zw8vt_/reverb.o
- .comment       0x00000000       0x27 /home/timbos/temp/tmpw0zw8vt_/reverb.o
+                0x00000000       0x34 /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/reverb.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/reverb.o
+ .bss           0x00000000        0x0 /home/timbos/temp/tmp7cfyy3nh/reverb.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp7cfyy3nh/reverb.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/tmpw0zw8vt_/reverb.o
+                0x00000000       0x34 /home/timbos/temp/tmp7cfyy3nh/reverb.o
 
 Memory Configuration
 
@@ -48,89 +48,89 @@ PRAM             0x2000e800         0x00000600         rw
 Linker script and memory map
 
                 0x080196d0                        cs_next_toggle_rec = cr_toggle_rec
-                0x0801ff74                        cs_next_knob_set_param = rvb_knob_set_param
+                0x0801fefc                        cs_next_knob_set_param = rvb_knob_set_param
                 0x0801fc30                        rvb_next_knob_set_param = knob_set_param
                 0x08019780                        cs_next_pre_step = cr_pre_step
                 0x080197a4                        cs_next_load_pat = cr_chain_load_pat
                 0x0801fb44                        cs_next_set_note = seq_note_on
                 0x08019a84                        cs_next_clear_all = cr_clear_all
-LOAD /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
-LOAD /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
-LOAD /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
-LOAD /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
-LOAD /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
-LOAD /home/timbos/temp/tmpw0zw8vt_/reverb.o
+LOAD /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
+LOAD /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+LOAD /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
+LOAD /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
+LOAD /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
+LOAD /home/timbos/temp/tmp7cfyy3nh/reverb.o
 
-.text_reverb    0x08015cf4      0xaa4
+.text_reverb    0x08015cf4      0xad8
  *(.text.reverb*)
- .text.reverb   0x08015cf4      0xa54 /home/timbos/temp/tmpw0zw8vt_/reverb.o
-                0x08016038                vm_reverb_init
-                0x08016084                vm_reverb_set_param
-                0x080160e8                vm_reverb_update_block
-                0x080161c4                vm_reverb_process
-                0x08016714                reverb_init
-                0x08016730                reverb_set_param
-                0x0801673a                reverb_process
+ .text.reverb   0x08015cf4      0xa88 /home/timbos/temp/tmp7cfyy3nh/reverb.o
+                0x08015fe8                vm_reverb_init
+                0x08016028                vm_reverb_set_param
+                0x080160b0                vm_reverb_update_block
+                0x0801613c                vm_reverb_process
+                0x08016748                reverb_init
+                0x08016764                reverb_set_param
+                0x0801676e                reverb_process
  *(.rodata.reverb*)
  .rodata.reverb
-                0x08016748       0x50 /home/timbos/temp/tmpw0zw8vt_/reverb.o
+                0x0801677c       0x50 /home/timbos/temp/tmp7cfyy3nh/reverb.o
 
 .text_ext2      0x080193cc      0x738
  *(.text.ext2*)
- .text.ext2     0x080193cc      0x240 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+ .text.ext2     0x080193cc      0x240 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x080193cc                ls_midi_rx_note_on
                 0x08019550                ls_midi_rx_note_off
                 0x08019588                ls_kbd_note_on
  *(.rodata.ext2*)
  *link_swarm.o(.rodata*)
- .rodata        0x0801960c       0x7a /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+ .rodata        0x0801960c       0x7a /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  *chain_rec.o(.text* .rodata*)
  *fill*         0x08019686        0x2 
  .text.cr_flush_cur_pat
-                0x08019688       0x44 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019688       0x44 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
  .text.cr_allow_edit
-                0x080196cc        0x4 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x080196cc        0x4 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x080196cc                cr_allow_edit
  .text.cr_toggle_rec
-                0x080196d0       0x50 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x080196d0       0x50 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x080196d0                cr_toggle_rec
  .text.cr_stop_rec_flush
-                0x08019720       0x1c /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019720       0x1c /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019720                cr_stop_rec_flush
  .text.cr_seq_stop_flush
-                0x0801973c       0x20 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x0801973c       0x20 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x0801973c                cr_seq_stop_flush
  .text.cr_play_load_pat
-                0x0801975c       0x24 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x0801975c       0x24 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x0801975c                cr_play_load_pat
  .text.cr_pre_step
-                0x08019780       0x24 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019780       0x24 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019780                cr_pre_step
  .text.cr_chain_load_pat
-                0x080197a4       0xa0 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x080197a4       0xa0 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x080197a4                cr_chain_load_pat
  .text.cr_motion_step_end
-                0x08019844       0xa0 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019844       0xa0 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019844                cr_motion_step_end
  .text.cr_step_rec_enter
-                0x080198e4       0x3c /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x080198e4       0x3c /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x080198e4                cr_step_rec_enter
  .text.cr_step_rec_exit
-                0x08019920       0x14 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019920       0x14 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019920                cr_step_rec_exit
  .text.cr_step_rec_adv
-                0x08019934       0xd4 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019934       0xd4 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019934                cr_step_rec_adv
  .text.cr_save_pat
-                0x08019a08       0x7c /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019a08       0x7c /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019a08                cr_save_pat
  .text.cr_clear_all
-                0x08019a84       0x80 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
+                0x08019a84       0x80 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
                 0x08019a84                cr_clear_all
 
 .text_ext3      0x08019b68      0x634
  *(.text.ext3*)
- .text.ext3     0x08019b68      0x578 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+ .text.ext3     0x08019b68      0x578 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x08019b68                ls_always_true
                 0x08019b6c                ls_midi_rx_cc
                 0x08019c94                ls_on_ms_tick
@@ -141,277 +141,277 @@ LOAD /home/timbos/temp/tmpw0zw8vt_/reverb.o
                 0x08019f54                ls_ui_on_knob
                 0x0801a0c0                ls_ui_on_live_depth
  .text.ext3.rvb
-                0x0801a0e0       0xbc /home/timbos/temp/tmpw0zw8vt_/reverb.o
+                0x0801a0e0       0xbc /home/timbos/temp/tmp7cfyy3nh/reverb.o
  *(.rodata.ext3*)
 
 .text_ext       0x08018120     0x11d4
  *(.text.ext.*)
- .text.ext.cs   0x08018120       0xbc /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+ .text.ext.cs   0x08018120       0xbc /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x08018120                cs_on_step_tap
  *(.text.ext)
  *link_swarm.o(.text*)
  .text.ls_my_id
-                0x080181dc       0x10 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080181dc       0x10 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_depth_scale
-                0x080181ec       0x1c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080181ec       0x1c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_scale_len
-                0x08018208       0x24 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018208       0x24 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_clamp
-                0x0801822c       0x12 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x0801822c       0x12 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_rate_zone
-                0x0801823e       0x22 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x0801823e       0x22 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_get_prog
-                0x08018260       0x40 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018260       0x40 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_target_dst
-                0x080182a0       0x24 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080182a0       0x24 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_prog_len
-                0x080182c4       0x12 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080182c4       0x12 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  *fill*         0x080182d6        0x2 
  .text.ls_prog_chord
-                0x080182d8       0x24 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080182d8       0x24 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_floor_div
-                0x080182fc       0x14 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080182fc       0x14 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_deg_to_oct_key
-                0x08018310       0x3c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018310       0x3c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_oct_key_to_deg
-                0x0801834c       0x12 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x0801834c       0x12 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  *fill*         0x0801835e        0x2 
  .text.ls_midi_to_deg
-                0x08018360       0x88 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018360       0x88 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_midi_to_pat_note
-                0x080183e8       0x2c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080183e8       0x2c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_oct_key_to_semi
-                0x08018414       0x50 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018414       0x50 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_diatonic_voice_deg
-                0x08018464       0x38 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018464       0x38 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_syx_header
-                0x0801849c       0x38 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x0801849c       0x38 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_send_ctrl
-                0x080184d4       0x4c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080184d4       0x4c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_mutate_notes
-                0x08018520      0x100 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018520      0x100 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_send_pattern
-                0x08018620      0x17c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018620      0x17c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_pattern_is_empty
-                0x0801879c       0x20 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x0801879c       0x20 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_output_chromatic
-                0x080187bc       0x40 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080187bc       0x40 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_voice_harmony
-                0x080187fc      0x1e8 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080187fc      0x1e8 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_apply_pattern
-                0x080189e4       0xec /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080189e4       0xec /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_send_harmony.constprop.0
-                0x08018ad0       0x80 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018ad0       0x80 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_conductor_load_chord
-                0x08018b50       0x54 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018b50       0x54 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_conductor_step
-                0x08018ba4       0x38 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018ba4       0x38 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_handle_sysex
-                0x08018bdc      0x310 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018bdc      0x310 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
  .text.ls_midi_rx_pop
-                0x08018eec       0xa0 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018eec       0xa0 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x08018eec                ls_midi_rx_pop
  .text.ls_on_pre_step
-                0x08018f8c       0xb4 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08018f8c       0xb4 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x08018f8c                ls_on_pre_step
  .text.ls_on_step_drop
-                0x08019040       0x50 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08019040       0x50 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x08019040                ls_on_step_drop
  .text.ls_should_force_play
-                0x08019090       0x38 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08019090       0x38 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x08019090                ls_should_force_play
  .text.ls_transform_note
-                0x080190c8      0x14c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080190c8      0x14c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x080190c8                ls_transform_note
  .text.ls_eff_mod1
-                0x08019214       0x48 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x08019214       0x48 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x08019214                ls_eff_mod1
  .text.ls_eff_mod2
-                0x0801925c       0x48 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x0801925c       0x48 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x0801925c                ls_eff_mod2
  .text.ls_consume_poke_ratchet
-                0x080192a4       0x14 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080192a4       0x14 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x080192a4                ls_consume_poke_ratchet
  .text.ls_consume_poke_step
-                0x080192b8       0x3c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+                0x080192b8       0x3c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
                 0x080192b8                ls_consume_poke_step
 
-.text           0x0801e0a0     0x1f32
+.text           0x0801e0a0     0x1eba
  *(.text.*)
- .text.cs_rnd   0x0801e0a0        0x8 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .text.cs_rnd8  0x0801e0a8       0x10 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .text.cs_led   0x0801e0b8        0x8 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+ .text.cs_rnd   0x0801e0a0        0x8 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .text.cs_rnd8  0x0801e0a8       0x10 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .text.cs_led   0x0801e0b8        0x8 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_led_mask
-                0x0801e0c0        0xc /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e0c0        0xc /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_midi_off
-                0x0801e0cc       0x24 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e0cc       0x24 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_gate_midi_off
-                0x0801e0f0       0x14 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e0f0       0x14 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_clamp
-                0x0801e104       0x12 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e104       0x12 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  *fill*         0x0801e116        0x2 
  .text.cs_live_param
-                0x0801e118       0x14 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e118       0x14 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_active_mode
-                0x0801e12c       0x2c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e12c       0x2c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_scale_len
-                0x0801e158       0x24 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e158       0x24 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_find_in_list
-                0x0801e17c       0x16 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e17c       0x16 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_to_deg
-                0x0801e192       0x12 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e192       0x12 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_from_deg
-                0x0801e1a4       0x3c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e1a4       0x3c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_note_to_deg
-                0x0801e1e0       0x10 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e1e0       0x10 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_wrap_deg
-                0x0801e1f0       0x14 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e1f0       0x14 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_oct_jump
-                0x0801e204       0x90 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e204       0x90 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_reflect_step
-                0x0801e294       0x44 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e294       0x44 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_gravity_mask
-                0x0801e2d8       0x44 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e2d8       0x44 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_reset_runtime
-                0x0801e31c       0x2c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e31c       0x2c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_flush_if_chained
-                0x0801e348       0x44 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e348       0x44 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_write_step_note
-                0x0801e38c       0x2c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e38c       0x2c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_catch_engage
-                0x0801e3b8       0x40 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e3b8       0x40 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_stop_preview
-                0x0801e3f8       0x20 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e3f8       0x20 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_preview_note
-                0x0801e418       0x48 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e418       0x48 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_show_bar
-                0x0801e460       0x2c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e460       0x2c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_draw_ui_leds
-                0x0801e48c       0xbc /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .text.cs_exit  0x0801e548       0x50 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e48c       0xbc /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .text.cs_exit  0x0801e548       0x50 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_active_list
-                0x0801e598       0x3c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e598       0x3c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_euclid_mask
-                0x0801e5d4       0x86 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e5d4       0x86 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
  .text.cs_link_flush_pat
-                0x0801e65a        0x4 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e65a        0x4 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e65a                cs_link_flush_pat
  .text.cs_link_reset_runtime
-                0x0801e65e        0x4 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e65e        0x4 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e65e                cs_link_reset_runtime
  *fill*         0x0801e662        0x2 
  .text.cs_link_redraw_ui
-                0x0801e664       0x20 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e664       0x20 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e664                cs_link_redraw_ui
  .text.cs_link_show_bar
-                0x0801e684        0x4 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e684        0x4 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e684                cs_link_show_bar
  .text.cs_link_output_note
-                0x0801e688        0x4 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e688        0x4 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e688                cs_link_output_note
  .text.cs_link_inject_turing
-                0x0801e68c       0x18 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e68c       0x18 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e68c                cs_link_inject_turing
  .text.cs_keep_stoch
-                0x0801e6a4       0x20 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e6a4       0x20 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e6a4                cs_keep_stoch
  .text.cs_keep_bounce
-                0x0801e6c4       0x20 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e6c4       0x20 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e6c4                cs_keep_bounce
  .text.cs_toggle_rec
-                0x0801e6e4      0x114 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e6e4      0x114 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e6e4                cs_toggle_rec
  .text.cs_on_func_press
-                0x0801e7f8       0x1c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e7f8       0x1c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e7f8                cs_on_func_press
  .text.cs_on_close_modals
-                0x0801e814       0x20 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e814       0x20 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e814                cs_on_close_modals
  .text.cs_on_func_step
-                0x0801e834       0x18 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e834       0x18 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e834                cs_on_func_step
  .text.cs_view_led_update
-                0x0801e84c       0x94 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e84c       0x94 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e84c                cs_view_led_update
  .text.cs_knob_set_param
-                0x0801e8e0      0x404 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801e8e0      0x404 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801e8e0                cs_knob_set_param
  .text.cs_pre_step
-                0x0801ece4       0x60 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801ece4       0x60 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801ece4                cs_pre_step
  .text.cs_chain_load_pat
-                0x0801ed44       0x6c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801ed44       0x6c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801ed44                cs_chain_load_pat
  .text.cs_post_step
-                0x0801edb0      0x684 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801edb0      0x684 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801edb0                cs_post_step
  .text.cs_play_step
-                0x0801f434      0x288 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801f434      0x288 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801f434                cs_play_step
  .text.cs_seq_note_on
-                0x0801f6bc      0x2fc /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801f6bc      0x2fc /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801f6bc                cs_seq_note_on
  .text.cs_subtick
-                0x0801f9b8       0xb0 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801f9b8       0xb0 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801f9b8                cs_subtick
  .text.cs_ms_tick
-                0x0801fa68       0x70 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801fa68       0x70 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801fa68                cs_ms_tick
  .text.cs_clear_all
-                0x0801fad8       0x6c /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+                0x0801fad8       0x6c /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
                 0x0801fad8                cs_clear_all
  .text.seq_note_on
-                0x0801fb44       0x64 /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
+                0x0801fb44       0x64 /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
                 0x0801fb44                seq_note_on
  .text.seq_gate_release
-                0x0801fba8       0x2c /home/timbos/temp/tmpw0zw8vt_/seq_midi_out.o
+                0x0801fba8       0x2c /home/timbos/temp/tmp7cfyy3nh/seq_midi_out.o
                 0x0801fba8                seq_gate_release
  .text.cc_set_param
-                0x0801fbd4       0x5c /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
+                0x0801fbd4       0x5c /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
                 0x0801fbd4                cc_set_param
  .text.knob_set_param
-                0x0801fc30       0x94 /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
+                0x0801fc30       0x94 /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
                 0x0801fc30                knob_set_param
  .text.rvb_recalc_params
-                0x0801fcc4      0x2b0 /home/timbos/temp/tmpw0zw8vt_/reverb.o
+                0x0801fcc4      0x238 /home/timbos/temp/tmp7cfyy3nh/reverb.o
  .text.rvb_knob_set_param
-                0x0801ff74        0x4 /home/timbos/temp/tmpw0zw8vt_/reverb.o
-                0x0801ff74                rvb_knob_set_param
+                0x0801fefc        0x4 /home/timbos/temp/tmp7cfyy3nh/reverb.o
+                0x0801fefc                rvb_knob_set_param
  *(.text)
  *(.rodata*)
- .rodata        0x0801ff78       0x5a /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
+ .rodata        0x0801ff00       0x5a /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
 
-.glue_7         0x0801ffd4        0x0
- .glue_7        0x0801ffd4        0x0 linker stubs
+.glue_7         0x0801ff5c        0x0
+ .glue_7        0x0801ff5c        0x0 linker stubs
 
-.glue_7t        0x0801ffd4        0x0
- .glue_7t       0x0801ffd4        0x0 linker stubs
+.glue_7t        0x0801ff5c        0x0
+ .glue_7t       0x0801ff5c        0x0 linker stubs
 
-.vfp11_veneer   0x0801ffd4        0x0
- .vfp11_veneer  0x0801ffd4        0x0 linker stubs
+.vfp11_veneer   0x0801ff5c        0x0
+ .vfp11_veneer  0x0801ff5c        0x0 linker stubs
 
-.v4_bx          0x0801ffd4        0x0
- .v4_bx         0x0801ffd4        0x0 linker stubs
+.v4_bx          0x0801ff5c        0x0
+ .v4_bx         0x0801ff5c        0x0 linker stubs
 
-.iplt           0x0801ffd4        0x0
- .iplt          0x0801ffd4        0x0 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+.iplt           0x0801ff5c        0x0
+ .iplt          0x0801ff5c        0x0 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
 
-.rel.dyn        0x0801ffd4        0x0
- .rel.iplt      0x0801ffd4        0x0 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+.rel.dyn        0x0801ff5c        0x0
+ .rel.iplt      0x0801ff5c        0x0 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
 
 .bss            0x2000e800      0x198
  *(.bss*)
- .bss           0x2000e800       0x9c /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
- .bss           0x2000e89c       0x58 /home/timbos/temp/tmpw0zw8vt_/custom_seq.o
- .bss           0x2000e8f4        0x4 /home/timbos/temp/tmpw0zw8vt_/chain_rec.o
- .bss           0x2000e8f8       0xa0 /home/timbos/temp/tmpw0zw8vt_/cc_takeover.o
+ .bss           0x2000e800       0x9c /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
+ .bss           0x2000e89c       0x58 /home/timbos/temp/tmp7cfyy3nh/custom_seq.o
+ .bss           0x2000e8f4        0x4 /home/timbos/temp/tmp7cfyy3nh/chain_rec.o
+ .bss           0x2000e8f8       0xa0 /home/timbos/temp/tmp7cfyy3nh/cc_takeover.o
  *(COMMON)
 
 .data
  *(.data*)
 
 .igot.plt       0x2000e998        0x0
- .igot.plt      0x2000e998        0x0 /home/timbos/temp/tmpw0zw8vt_/link_swarm.o
+ .igot.plt      0x2000e998        0x0 /home/timbos/temp/tmp7cfyy3nh/link_swarm.o
 
 /DISCARD/
  *(.ARM.*)
