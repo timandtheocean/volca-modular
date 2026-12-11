@@ -5,10 +5,11 @@
 Welcome to the custom firmware for the **Korg volca modular** (based on stock **v1.08**, combined image `build/all/volcamodular_0108_mod.wav`).
 
 This firmware keeps **100% of stock volca modular functionality intact** while adding:
-- **Step Edit Mode** with Elektron-style hold-step p-locks, scale-honouring pitch, 0–100% probability, and `1:2..8:8` trig conditions
+- **Step Edit Mode**: tap any step `1–16` to select it, then turn **`LPG2`** for scale-honouring pitch and **`SPACE OUT`** for 0–100% probability or `1:2..8:8` trig conditions (Catch-protected so filter and reverb never change!)
 - **16 Generative West Coast Sequencer Modes** saved per pattern
+- **16-Preset Stereo Delay + Dattorro / Beads Reverb (`SPACE OUT`)**: 8 Reverb + 8 Delay/Delay→Reverb presets (`[MEM] + SPACE OUT`), tweakable Decay/Feedback (`[MEM] + TIME`), Clean (`0`) vs. Mode 4 `[TAPE]` Drive (`[MEM] + LPG2`), and CV modulation of Reverb Decay / Delay Time
 - **Mode 4 — Inter-Volca Link / Swarm Engine**: unique Device ID (`1–16`) from one firmware, **16 embedded Blues/Jazz/Modal/Neo-Soul chord progressions** (1 Conductor + 2 Triads + 1 Bass), **~59-byte live SysEx Pattern Relay** (pass & mutate around a 4-Volca ring without stopping playback), Cross-Mod, Step Poke, Note/Turing Inject, Hocket, Pattern Sync, Ring-Safe Soft Thru, and custom **MIDI CCs 102–109**
-- **Triple Modifiers with Automatic Catch Mode** (`LPG1 CUTOFF`, `LPG2 CUTOFF` & `SPACE OUT` never alter your sound during or after editing!)
+- **Automatic Catch Mode** (`TIME`, `LPG1 CUTOFF`, `LPG2 CUTOFF` & `SPACE OUT` never alter your sound during or after editing!)
 - **Pattern-Chain Recording** (record live notes, 64-step motion, and multi-pattern step sequences across chained patterns)
 - **Sequencer MIDI Out** & **Knob / MIDI CC Soft Takeover**
 
@@ -53,15 +54,14 @@ Step Edit Mode works on top of **all 16 Sequencer Modes** and keeps stock Live `
 
 | Action | Result |
 |---|---|
-| **Tap step 1–16** | Select step for editing (plays a 140 ms pitch preview when stopped). |
-| **Press `REC`** | Toggle note **ON / Rest** on the selected step (remembers last edited note; clears ties on that step). |
+| **Tap step 1–16** | Select step for editing (stays selected until you tap another step or exit; plays a 140 ms pitch preview when stopped). |
+| **Turn `LPG2 CUTOFF`** | Directly set the selected step's **pitch** in the active scale & tonic (no need to hold a step or `FUNC`; Catch-protected so filter cutoff never changes!). |
+| **Turn `SPACE OUT`** | Directly set the selected step's **probability (`0–100%`)** or **`A:B` trig condition** (no need to hold a step or `FUNC`; Catch-protected so reverb never changes!). |
+| **Press `REC`** | Toggle note **ON / Rest** silently on the selected step (remembers last edited note; clears ties on that step). |
 | **Press `PLAY`** | Start / stop audition loop while remaining in Step Edit Mode. |
-| **Hold step 1–16 + turn `LPG2 CUTOFF`** | **Elektron-style p-lock**: set that step's pitch in the active scale & tonic (no `FUNC` needed!). |
-| **Hold step 1–16 + turn `SPACE OUT`** | **Elektron-style p-lock**: set that step's probability (`0–100%`) or `A:B` trig condition (no `FUNC` needed!). |
-| **Tap step, then `[FUNC] + LPG2 CUTOFF`** | One-handed pitch editing for the selected step. |
-| **Tap step, then `[FUNC] + SPACE OUT`** | One-handed probability / `A:B` editing for the selected step. |
+| **Hold step 1–16 + turn `LPG2` / `SPACE OUT`** | Also selects that held step on the fly while editing pitch or probability. |
 
-*(Releasing your finger after a hold-step p-lock immediately snaps the step strip back to showing all recorded notes.)*
+*(Step LEDs return automatically to showing recorded notes + blinking selected step ~0.9 s after you stop turning `LPG2` or `SPACE OUT`.)*
 
 ### Reading the Step Pitch LEDs (`LPG2 CUTOFF`)
 Pitch sweeps monotonically across **3 full octaves (`-1, 0, +1`)** strictly locked to the pattern's active **Scale & Tonic** (all 14 stock scales including Pentatonic, Pelog, Major/Minor, and Chromatic Reverse):
@@ -271,18 +271,47 @@ Stock 1.08 locks out recording whenever a pattern chain is active. With this fir
 - Incoming MIDI CCs 40–49 control parameters smoothly without fighting physical knobs.
 - Turning a physical knob takes priority for 500 ms (ignoring incoming CCs while you tweak); after an incoming CC takes over, the physical knob is ignored until it reaches or crosses the CC value.
 
-### Beads / Dattorro Stereo Algorithmic Reverb (`SPACE OUT`)
-- Replaces the stock 4-delay reverb with a **4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, soft `tanh` harmonic saturation, passivity ceiling, and 12-tap decorrelated stereo readout.
-- **`SPACE OUT` knob + CV**: Controls wet/dry mix, decay time (`0.35..0.95`), diffusion, damping, and LFO depth.
-- **`[MEMORY] + SPACE OUT` knob**: Selects the **4 Beads Quality Modes** (lights **Step LED `1–4`**, locks Catch Mode so reverb level never jumps, and saves the mode per pattern with `FUNC + MEMORY`):
-  - **Step `1` — Hi-Fi**: Wide bandwidth, clean uncolored tank, subtle chorus.
-  - **Step `2` — Clouds**: Warm 10.5 kHz bandwidth, lush diffuser smear, gentle harmonic drive.
-  - **Step `3` — Tape**: Vintage 8 kHz tape roll-off, warm tape saturation, wow/flutter LFO.
-  - **Step `4` — Cassette**: Lo-fi 5.2 kHz bandwidth, thick cassette compression & warble.
+### 16-Preset Stereo Delay + Dattorro / Beads Reverb (`SPACE OUT`)
+- Replaces the stock 4-delay reverb with a **2,048-sample Stereo / Ping-Pong / Tape Delay + 4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, Mode 4 `[TAPE]` harmonic saturation, passivity ceiling, C1-continuous output soft-clipping protection, and 12-tap decorrelated stereo readout.
+- **`SPACE OUT` knob**: Controls **Dry/Wet mix** and stereo width *(isolated from CV)*.
+- **`SPACE OUT` CV input**: Modulates **Reverb Decay** (in Reverb Presets `1–8`) or **Delay Time** (in Delay Presets `9–16`) without altering the Dry/Wet balance.
+- **`[MEMORY] + TIME` knob**: Adjusts **Reverb Decay / Delay Feedback** (`1–16` LED bar, Catch-protected on `EG2 TIME`, saved per pattern).
+- **`[MEMORY] + LPG2` knob**: Adjusts **Clean / Mode 4 `[TAPE]` Drive** (Catch-protected on `LPG2 CUTOFF`, saved per pattern):
+  - **Full CCW (`0`, all LEDs off) — Clean Mode**: No quality DSP (bypasses `tanh` saturation, input LP & extra tape warble).
+  - **Turning CW (`> 0`, `1–16` LED bar) — Mode 4 `[TAPE]`**: Progressively increases tape harmonic saturation, warm tape LP roll-off, loop damping & wow/flutter modulation.
+- **`[MEMORY] + SPACE OUT` knob**: Selects **Space Out Preset `1–16`** (lights **Step LED `1–16`**, loads preset default Decay & Drive, locks Catch Mode, and saves per pattern with `FUNC + MEMORY`):
+
+| Step | Preset | Type | Default Quality | CV Target |
+|---|---|---|---|---|
+| **1** | **Tight Room** | Short wooden room reverb | Clean (`Drive = 0`) | Reverb Decay |
+| **2** | **Studio Plate** | Crisp dense studio plate | Clean (`Drive = 0`) | Reverb Decay |
+| **3** | **Warm Chamber** | Medium-long acoustic chamber | Gentle Tape | Reverb Decay |
+| **4** | **Concert Hall** | Wide stereo hall | Clean (`Drive = 0`) | Reverb Decay |
+| **5** | **Vintage Spring** | Punchy spring/tape bounce | Medium Tape | Reverb Decay |
+| **6** | **Lush Clouds** | Deep diffuser smear & bloom | Warm Tape | Reverb Decay |
+| **7** | **Cathedral** | Huge soaring hall tail | Subtle Tape | Reverb Decay |
+| **8** | **Infinite Tape Cloud** | Near-infinite 95% feedback cloud | Heavy Tape | Reverb Decay |
+| **9** | **Slapback Echo** | ~45 ms tight rockabilly/modular slapback | Clean (`Drive = 0`) | Delay Time |
+| **10** | **Clean Stereo Delay** | ~93 ms wide stereo echo | Clean (`Drive = 0`) | Delay Time |
+| **11** | **Ping-Pong Delay** | ~117 ms 1:2 L/R bouncing delay | Clean (`Drive = 0`) | Delay Time |
+| **12** | **Vintage Tape Echo** | ~136 ms warm tape echo + subtle room | Medium-Heavy Tape | Delay Time |
+| **13** | **Slapback + Plate** | ~50 ms slapback feeding Studio Plate | Clean (`Drive = 0`) | Delay Time |
+| **14** | **Stereo Echo + Hall** | ~104 ms stereo delay feeding Concert Hall | Clean (`Drive = 0`) | Delay Time |
+| **15** | **Ping-Pong + Clouds** | ~125 ms ping-pong delay into Lush Clouds | Warm Tape | Delay Time |
+| **16** | **Dub Tape Space** | ~152 ms dub tape echo into deep Tape Cavern | Heavy Tape | Delay Time |
 
 ---
 
-## 7. Flashing & Recovery Guide
+## 7. Power-On Button Combos & Flashing Guide
+
+### Power-On Button Combos
+| Hold at Power-On | Function |
+|---|---|
+| **`REC`** | Display firmware version |
+| **`FUNC`** | Global settings (steps 6 & 7 MIDI Clock/Note RX unlocked; `REC` saves) |
+| **`MEMORY`** | MIDI Channel / **Device ID (`1–16`)** select (unlocked; `REC` saves) |
+| **`MEMORY + PLAY`** | **Firmware update mode** (`MEMORY + FUNC` light solid) |
+| **`FUNC + MEMORY`** | Factory reset sequences (`PLAY + REC` blink; `REC` confirms, `PLAY` cancels) |
 
 > **Warning:** Never play firmware update `.wav` files through speakers or headphones — the full-scale FSK audio tones can damage hearing or speakers.
 

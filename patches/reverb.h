@@ -1,29 +1,24 @@
 /*
- * Korg Volca Modular "SPACE OUT" — Beads / Dattorro Stereo Algorithmic Reverb
+ * Korg Volca Modular "SPACE OUT" — Stereo Delay + Dattorro / Beads Reverb Engine
  *
- * Ported from SoundTracker (src/core/fx/st-fx-reverb.c) to fit in the Volca
- * Modular's 32 KiB lower SRAM (0x20000000..0x20007C00) and 2.8 KiB reverb
- * flash slot (.text_reverb at 0x08015CF4).
+ * Fits in the Volca Modular's 32 KiB lower SRAM (0x20000000..0x20007FFF) and
+ * 2.8 KiB reverb flash slot (.text_reverb at 0x08015CF4).
  *
- * Architecture:
- *   - 2x decimated / 2x zero-stuffed interpolated Dattorro Figure-8 tank
- *   - 4 Beads Quality Modes (selectable via [MEMORY] + SPACE OUT knob,
- *     shown on Step LEDs 1-4 and saved per pattern in fw_cs_flags bits 6-7):
- *       0: Hi-Fi    (Step 1) - wide bandwidth, clean tank, subtle chorus
- *       1: Clouds   (Step 2) - warm 10.5 kHz bandwidth, lush smear, gentle drive
- *       2: Tape     (Step 3) - 8 kHz bandwidth, tape saturation & wow/flutter
- *       3: Cassette (Step 4) - 5.2 kHz lo-fi bandwidth, warm compression & warble
- *   - 4-stage input allpass diffuser (ap1..ap4)
- *   - Figure-8 cross-coupled stereo tank:
- *       2 modulated allpasses (dap1, dap3) driven by quadrature LFOs
- *       2 tank allpasses (dap2, dap4)
- *       4 delay lines (del1..del4) with 1-pole loop damping, soft tanh
- *       harmonic saturation, and smooth passivity ceiling (rvb_fb_soft_limit)
- *   - 12-tap decorrelated stereo output (6 taps Left, 6 taps Right)
- *   - Mid/Side stereo width + smoothed Dry/Wet mix
- *
- * Can be built into any standalone C/C++ host application or compiled into
- * the Volca Modular firmware (SRAM state at 0x20000000) via tools/patch.py.
+ * Panel & CV Controls:
+ *   - SPACE OUT knob       : Dry/Wet mix & stereo width (never modulated by CV)
+ *   - SPACE OUT CV input   : Modulates Reverb Decay (Presets 1-8) or Delay Time (Presets 9-16)
+ *   - [MEMORY] + SPACE OUT : Select Preset 1-16 (shown on Step LEDs 1-16, saved per pattern):
+ *                              1-8  = Reverb Presets (Room, Plate, Chamber, Hall, Spring,
+ *                                     Clouds, Cathedral, Infinite Tape Cloud)
+ *                              9-16 = Delay & Delay->Reverb Presets (Slapback, Stereo Delay,
+ *                                     Ping-Pong, Tape Echo, Slap+Plate, Echo+Hall,
+ *                                     Ping-Pong+Clouds, Dub Tape Space)
+ *   - [MEMORY] + TIME      : Adjust Reverb Decay / Delay Feedback (Step LEDs 1-16 bar)
+ *   - [MEMORY] + LPG2      : Adjust Tape Quality Drive (Step LEDs 1-16 bar):
+ *                              0 (CCW)  = Clean Mode (no quality DSP: bypasses saturation,
+ *                                         input LP & tape warble)
+ *                              >0 (CW)  = Mode 4 [TAPE] (warm tape bandwidth, saturation
+ *                                         drive & wow/flutter modulation)
  */
 #ifndef VM_REVERB_H
 #define VM_REVERB_H
@@ -34,32 +29,37 @@
 extern "C" {
 #endif
 
-/* 4 Beads Quality Modes (stored in bits 6..7 of fw_cs_flags per pattern) */
+/* Quality Modes: 0 = Clean (no quality DSP), 1..3 = Mode 4 [TAPE] drive */
 typedef enum {
-    VM_RVB_Q_HIFI     = 0, /* Step LED 1: Clean Hi-Fi Dattorro plate/hall */
-    VM_RVB_Q_CLOUDS   = 1, /* Step LED 2: Mutable Clouds lush diffuser + drive */
-    VM_RVB_Q_TAPE     = 2, /* Step LED 3: Warm vintage tape saturation + flutter */
-    VM_RVB_Q_CASSETTE = 3, /* Step LED 4: Lo-fi cassette bandwidth + warble */
+    VM_RVB_Q_CLEAN    = 0, /* Clean: no quality DSP (drive == 0) */
+    VM_RVB_Q_HIFI     = 0, /* Alias for backwards compatibility */
+    VM_RVB_Q_CLOUDS   = 1,
+    VM_RVB_Q_TAPE     = 2, /* Mode 4 [TAPE] saturation + wow/flutter */
+    VM_RVB_Q_CASSETTE = 3,
 } vm_reverb_quality_t;
 
-/* Coprime delay line lengths scaled to fit in 32 KiB SRAM (7,896 floats = 31,584 B) */
-#define VM_RVB_AP1_LEN   109u
-#define VM_RVB_AP2_LEN    89u
-#define VM_RVB_AP3_LEN   241u
-#define VM_RVB_AP4_LEN   179u
-#define VM_RVB_DAP1_LEN  419u
-#define VM_RVB_DEL1_LEN 1399u
-#define VM_RVB_DAP2_LEN  661u
-#define VM_RVB_DEL2_LEN 1163u
-#define VM_RVB_DAP3_LEN  499u
-#define VM_RVB_DEL3_LEN 1319u
-#define VM_RVB_DAP4_LEN  829u
-#define VM_RVB_DEL4_LEN  989u
+/* 16 Space Out Presets (0..7 = Reverb, 8..15 = Delay & Delay->Reverb) */
+#define VM_RVB_NUM_PRESETS 16u
+
+/* Coprime Dattorro delay line lengths + 2,048-sample circular Delay buffer
+ * (7,942 floats = 31,768 B; total struct size < 32 KiB below 0x20008000) */
+#define VM_RVB_AP1_LEN    89u
+#define VM_RVB_AP2_LEN    73u
+#define VM_RVB_AP3_LEN   179u
+#define VM_RVB_AP4_LEN   137u
+#define VM_RVB_DAP1_LEN  313u
+#define VM_RVB_DEL1_LEN 1039u
+#define VM_RVB_DAP2_LEN  499u
+#define VM_RVB_DEL2_LEN  863u
+#define VM_RVB_DAP3_LEN  373u
+#define VM_RVB_DEL3_LEN  977u
+#define VM_RVB_DAP4_LEN  613u
+#define VM_RVB_DEL4_LEN  739u
+#define VM_RVB_DLY_LEN  2048u
 
 /*
- * Beads / Dattorro Reverb DSP state.
- * Placed at 0x20000000 on Volca Modular (total size: 31,744 bytes = 0x7C00,
- * fitting entirely below pattern RAM at 0x20008000).
+ * Stereo Delay + Dattorro Reverb DSP state.
+ * Placed at 0x20000000 on Volca Modular (fitting entirely below pattern RAM at 0x20008000).
  */
 typedef struct vm_reverb {
     /* Decimation / reconstruction lowpass biquad */
@@ -68,16 +68,20 @@ typedef struct vm_reverb {
     float    out_l_bq_state[4];     /* output Left upsampling biquad state */
     float    out_r_bq_state[4];     /* output Right upsampling biquad state */
 
-    /* Dattorro / Beads scalar states */
-    float    lp_in;                 /* input bandwidth 1-pole lowpass state */
+    /* Delay + Dattorro scalar states */
+    float    lp_in;                 /* input tape bandwidth 1-pole lowpass state */
     float    damp1;                 /* Branch A loop damping 1-pole LP state */
     float    damp2;                 /* Branch B loop damping 1-pole LP state */
     float    tank_l;                /* Branch A figure-8 feedback output */
     float    tank_r;                /* Branch B figure-8 feedback output */
     float    dc_l;                  /* Branch A feedback DC blocker state */
     float    dc_r;                  /* Branch B feedback DC blocker state */
+    float    dly_lp;                /* Delay feedback loop damping LP state */
+    float    dly_len_smooth;        /* Smoothed fractional delay length in samples */
+    float    dly_out_l;             /* Current Left delay tap output */
+    float    dly_out_r;             /* Current Right delay tap output */
 
-    /* Quadrature tank LFOs (sin/cos state) */
+    /* Quadrature tank & tape LFOs (sin/cos state) */
     float    lfo1_s, lfo1_c;
     float    lfo2_s, lfo2_c;
 
@@ -85,28 +89,43 @@ typedef struct vm_reverb {
     uint16_t p_ap1,  p_ap2,  p_ap3,  p_ap4;
     uint16_t p_dap1, p_dap2, p_dap3, p_dap4;
     uint16_t p_del1, p_del2, p_del3, p_del4;
+    uint16_t p_dly;
+    uint8_t  dly_phase;
+    uint8_t  preset;                /* active preset (0..15) */
 
-    /* Control parameters (derived from SPACE OUT amount + Quality Mode) */
-    uint8_t  quality;               /* vm_reverb_quality_t (0..3) */
-    uint8_t  catch_locked;          /* standalone knob catch flag */
-    uint16_t catch_target;          /* standalone knob catch target (10-bit) */
-    int8_t   catch_side;            /* standalone knob catch direction */
-    uint8_t  reserved[3];
-    int32_t  last_raw_param;        /* cached raw (u10 << 22) | quality */
-    float    amount;                /* normalized SPACE OUT amount (0..1) */
-    float    krt;                   /* decay feedback gain (0.35..0.95) */
+    /* Control parameters */
+    uint8_t  quality;               /* 0 = Clean, >0 = Mode 4 [TAPE] */
+    uint8_t  raw_decay;             /* cached per-pattern decay byte (0..255) */
+    uint8_t  raw_drive;             /* cached per-pattern drive byte (0..255) */
+    uint8_t  catch_locked[3];       /* standalone knob catch flags (TIME, LPG2, SPACE) */
+    int8_t   catch_side[3];         /* standalone knob catch directions */
+    uint16_t catch_target[3];       /* standalone knob catch targets (10-bit) */
+    int32_t  last_raw_param;        /* cached raw knob/CV/pattern state key */
+
+    float    amount;                /* normalized SPACE OUT knob Dry/Wet amount (0..1) */
+    float    cv;                    /* normalized SPACE OUT CV (0..1 -> Decay or Delay Time) */
+    float    decay;                 /* normalized [MEM]+TIME decay/feedback (0..1) */
+    float    drive;                 /* normalized [MEM]+LPG2 tape drive (0=Clean, >0=Tape) */
+    float    krt;                   /* reverb decay feedback gain (0.30..0.96) */
     float    diff1;                 /* diffuser 1 & tank mod allpass coeff */
     float    diff2;                 /* diffuser 2 & tank allpass coeff */
     float    in_lp;                 /* input bandwidth LP coeff */
-    float    damp_c;                /* tank loop damping LP coeff */
-    float    tank_sat;              /* tank harmonic saturation amount */
+    float    damp_c;                /* tank & delay loop damping LP coeff */
+    float    tank_sat;              /* Mode 4 [TAPE] harmonic saturation amount (0=Clean) */
     float    mod_amp;               /* LFO excursion in samples */
+    float    dly_target;            /* target delay time in 12 kHz samples */
+    float    dly_fb;                /* delay feedback gain (0..0.93) */
+    float    dly_mix;               /* stereo delay wet gain */
+    float    dly_ratio;             /* L tap ratio relative to R tap (0.5=ping-pong, 0.75=dotted) */
+    float    dly_to_rvb;            /* delay send into reverb tank */
+    float    rvb_in_gain;           /* direct input send into reverb tank */
+    float    rvb_wet;               /* reverb tank output level */
     float    stereo_width;          /* Mid/Side stereo width (0..1) */
     float    wet_target;            /* target wet gain * 0.01 */
     float    wet_gain;              /* smoothed wet gain (0..1) */
     float    dry_gain;              /* dry gain (1 - wet_gain) */
 
-    /* 12 Dattorro delay buffers (7,896 floats = 31,584 bytes) */
+    /* 12 Dattorro reverb delay buffers + 2,048-float Delay line */
     float    ap1[VM_RVB_AP1_LEN];
     float    ap2[VM_RVB_AP2_LEN];
     float    ap3[VM_RVB_AP3_LEN];
@@ -119,36 +138,44 @@ typedef struct vm_reverb {
     float    del3[VM_RVB_DEL3_LEN];
     float    dap4[VM_RVB_DAP4_LEN];
     float    del4[VM_RVB_DEL4_LEN];
+    float    dly[VM_RVB_DLY_LEN];
 } vm_reverb_t;
 
-/* Initialize Beads/Dattorro reverb state and clear delay lines (FUN_08015dc4). */
+/* Initialize Delay + Reverb state and clear delay lines (FUN_08015dc4). */
 void vm_reverb_init(vm_reverb_t *r);
 
-/* Set Beads Quality Mode (0=Hi-Fi, 1=Clouds, 2=Tape, 3=Cassette). */
+/* Select Space Out Preset 0..15 (0..7 = Reverb, 8..15 = Delay & Delay->Reverb). */
+void vm_reverb_set_preset(vm_reverb_t *r, uint8_t preset);
+
+/* Set Decay / Feedback from normalized float in [0.0f, 1.0f] ([MEM] + TIME). */
+void vm_reverb_set_decay(vm_reverb_t *r, float decay);
+
+/* Set Tape Quality Drive in [0.0f, 1.0f] ([MEM] + LPG2: 0.0f = Clean, >0.0f = Mode 4 [TAPE]). */
+void vm_reverb_set_drive(vm_reverb_t *r, float drive);
+
+/* Set SPACE OUT CV modulation in [0.0f, 1.0f] (controls Reverb Decay or Delay Time). */
+void vm_reverb_set_cv(vm_reverb_t *r, float cv);
+
+/* Backwards-compatible quality setter (0 = Clean drive 0, 1..3 = Tape drive). */
 void vm_reverb_set_quality(vm_reverb_t *r, uint8_t quality);
 
-/* Set SPACE OUT reverb amount from normalized float in [0.0f, 1.0f]. */
+/* Set SPACE OUT Dry/Wet amount from normalized float in [0.0f, 1.0f]. */
 void vm_reverb_set_amount(vm_reverb_t *r, float amount);
 
-/* Set SPACE OUT reverb amount from raw Volca param (u10 << 22, FUN_08016652). */
+/* Set SPACE OUT parameter from raw Volca param (FUN_08016652). */
 void vm_reverb_set_param(vm_reverb_t *r, int32_t raw_param);
 
-/* Update block-rate wet/dry smoothing and quality mode sync (FUN_08015f44). */
+/* Update block-rate wet/dry smoothing, delay time slew, and pattern sync (FUN_08015f44). */
 void vm_reverb_update_block(vm_reverb_t *r);
 
 /*
  * Process a block of mono 32-bit signed PCM input into interleaved stereo 32-bit PCM output.
- *   out_stereo : output buffer of length (2 * n_in) int32_t words [L0, R0, L1, R1, ...]
- *   in_mono    : input buffer of length n_in int32_t words (must be even; firmware uses n_in = 16)
- *   n_in       : number of mono input samples
  * Matches FUN_08016040.
  */
 void vm_reverb_process(vm_reverb_t *r, int32_t *out_stereo, const int32_t *in_mono, int n_in);
 
 /*
- * Convenience float wrapper for standalone C/C++ audio apps:
- * Processes n_frames mono float samples in [-1.0f, 1.0f] into stereo float [L0, R0, L1, R1, ...].
- * n_frames must be even.
+ * Convenience float wrapper for standalone C/C++ audio apps.
  */
 void vm_reverb_process_f32(vm_reverb_t *r, float *out_stereo, const float *in_mono, int n_frames);
 

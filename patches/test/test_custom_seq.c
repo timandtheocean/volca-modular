@@ -47,6 +47,10 @@ static uint32_t fw_param_live[10];
 
 #define fw_param_val(id)  (fw_param_live[(uint32_t)(id)])
 #define fw_pat_notes      (fw_cur_pat_buf + 0x18u)
+#define fw_rvb_preset     (*(uint8_t  *)(fw_cur_pat_buf + 0x28u))
+#define fw_rvb_decay      (*(uint8_t  *)(fw_cur_pat_buf + 0x29u))
+#define fw_rvb_drive      (*(uint8_t  *)(fw_cur_pat_buf + 0x2Au))
+#define fw_rvb_flags      (*(uint8_t  *)(fw_cur_pat_buf + 0x2Bu))
 #define fw_active_steps   (*(uint16_t *)(fw_cur_pat_buf + 0x30u))
 #define fw_ties_fwd       (*(uint16_t *)(fw_cur_pat_buf + 0x34u))
 #define fw_ties_rev       (*(uint16_t *)(fw_cur_pat_buf + 0x36u))
@@ -323,12 +327,13 @@ static void run_step(uint32_t stock_lin_step, int first)
     cs_play_step();
 }
 
-/* ---- 1. UI cycle, REC & MEMORY LEDs, Hold-step p-locks, Catch Mode ---- */
+/* ---- 1. UI cycle, REC & MEMORY LEDs, Direct Step Edit Knobs, [MEM] Space Out, Catch Mode ---- */
 static void test_ui_plocks_and_catch_mode(void)
 {
     reset_all();
     fw_pat_notes[0] = pack_note(0, 3);
     fw_pat_notes[4] = pack_note(0, 5);
+    fw_param_live[FW_PARAM_TIME]  = 300u; /* real TIME sound = 300 */
     fw_param_live[FW_PARAM_LPG2]  = 200u; /* real LPG2 sound = 200 */
     fw_param_live[FW_PARAM_SPACE] = 100u; /* real Reverb sound = 100 (10%) */
 
@@ -338,26 +343,37 @@ static void test_ui_plocks_and_catch_mode(void)
     assert(led_rec_blink == 1 && led_mem_blink == 0 && led_mem_solid == 0);
     assert(led_mask[0] == ((1u << 0) | (1u << 4)));
 
-    /* Hold-step p-lock (NO FUNC!): hold step 6 + turn LPG2 -> sets note, LPG2 sound untouched! */
+    /* Tap step 6 to select it (NO hold-step and NO FUNC needed!) */
     cs_on_step_tap(1u << 6);
-    fw_touch_held = (1u << 6);
+    assert(cs.step == 6);
+    assert(fw_touch_held == 0 && fw_btn_held == 0);
+
+    /* Turn LPG2 directly -> sets step 6 pitch, LPG2 sound UNTOUCHED! */
     fw_scale = 1u; /* Major (7 notes) */
     cs_knob_set_param(FW_PARAM_LPG2, 512u, 1);
     assert(fw_pat_notes[6] & 0x80u);
     assert(next_knob_calls == 0); /* LPG2 sound UNTOUCHED */
     assert(fw_param_live[FW_PARAM_LPG2] == 200u);
 
-    /* Hold step 6 + turn SPACE OUT to 950 -> sets A:B condition, REVERB UNTOUCHED! */
+    /* Turn SPACE OUT directly to 950 -> sets step 6 A:B condition, REVERB UNTOUCHED! */
     cs_knob_set_param(FW_PARAM_SPACE, 950u, 1);
     assert(fw_step_cond[6] >= 101u && fw_step_cond[6] <= 114u);
     assert(next_knob_calls == 0); /* REVERB UNTOUCHED! */
     assert(fw_param_live[FW_PARAM_SPACE] == 100u);
 
-    /* Release step 6 -> Step Edit LEDs snap right back */
-    fw_touch_held = 0;
-    cs_on_step_tap(0u);
+    /* After 900 ms without turning knobs, Step Edit LEDs auto-restore! */
+    for (int i = 0; i < 900; i++) cs_ms_tick();
     assert(led_mask[0] == ((1u << 0) | (1u << 4) | (1u << 6)));
     assert(led_mask[2] == (1u << 6));
+
+    /* Pressing REC in Step Edit toggles note OFF and ON WITHOUT auditioning a note! */
+    int trig_before = gate_trig_calls;
+    cs_toggle_rec();
+    assert(fw_pat_notes[6] == 0u);
+    assert(gate_trig_calls == trig_before);
+    cs_toggle_rec();
+    assert(fw_pat_notes[6] & 0x80u);
+    assert(gate_trig_calls == trig_before); /* NO audition preview on REC press! */
 
     /* 2nd MEMORY+REC -> Mode Picker: BOTH REC AND MEMORY BLINK! */
     mem_rec();
@@ -388,7 +404,7 @@ static void test_ui_plocks_and_catch_mode(void)
     assert(cs.ui_mode == CS_UI_NORMAL);
     assert(led_rec_blink == 0 && led_mem_blink == 0 && stack1_len == 0 && stack2_len == 0);
 
-    /* Catch Mode test AFTER releasing FUNC/step!
+    /* Catch Mode test AFTER leaving Step Edit!
      * SPACE OUT was left at 950 while real Reverb is 100 -> bumping/sweeping MUST NOT jump reverb! */
     cs_knob_set_param(FW_PARAM_SPACE, 940u, 1);
     cs_knob_set_param(FW_PARAM_SPACE, 600u, 1);
@@ -410,10 +426,39 @@ static void test_ui_plocks_and_catch_mode(void)
     cs_knob_set_param(FW_PARAM_LPG2, 180u, 1);
     assert(next_knob_calls == 2 && next_knob_id == FW_PARAM_LPG2 && next_knob_val == 180u);
 
+    /* Test [MEMORY] + SPACE OUT (16 Presets), [MEMORY] + TIME (Decay), [MEMORY] + LPG2 (Clean/Tape Drive) */
+    fw_mem_btn(1, 0);
+    cs_knob_set_param(FW_PARAM_SPACE, 11u << 6, 1); /* Preset 12 (index 11) */
+    assert(fw_rvb_preset == 11u && fw_rvb_flags == 0u);
+    assert(led_mask[0] == (1u << 11) && led_mask[2] == 0u);
+
+    cs_knob_set_param(FW_PARAM_TIME, 800u, 1); /* Decay = 200 */
+    assert(fw_rvb_decay == 200u && (fw_rvb_flags & 1u) != 0u);
+
+    cs_knob_set_param(FW_PARAM_LPG2, 0u, 1); /* Drive = 0 -> Clean (0 LEDs) */
+    assert(fw_rvb_drive == 0u && (fw_rvb_flags & 2u) != 0u);
+    assert(led_mask[0] == 0u);
+
+    cs_knob_set_param(FW_PARAM_LPG2, 600u, 1); /* Drive = 150 -> Mode 4 [TAPE] */
+    assert(fw_rvb_drive == 150u);
+    assert(led_mask[0] != 0u);
+    fw_mem_btn(0, 0);
+
+    /* Verify TIME is Catch-protected after [MEM] + TIME! */
+    cs_knob_set_param(FW_PARAM_TIME, 750u, 1);
+    assert(next_knob_calls == 2); /* TIME still locked at 300! */
+    cs_knob_set_param(FW_PARAM_TIME, 295u, 1);
+    assert(next_knob_calls == 3 && next_knob_id == FW_PARAM_TIME && next_knob_val == 295u);
+
+    /* Unlock LPG2 and SPACE OUT as well */
+    cs_knob_set_param(FW_PARAM_LPG2, 180u, 1);
+    cs_knob_set_param(FW_PARAM_SPACE, 105u, 1);
+    int calls_after_unlock = next_knob_calls;
+
     /* Normal mode FUNC + SPACE OUT shows Euclidean LED mask and restores Normal LEDs on release */
     press_func();
     cs_knob_set_param(FW_PARAM_SPACE, 256u, 1);
-    assert(cs.mod_leds == 1 && next_knob_calls == 2); /* reverb untouched! */
+    assert(cs.mod_leds == 1 && next_knob_calls == calls_after_unlock); /* reverb untouched! */
     release_func();
     assert(cs.mod_leds == 0 && fw_ui_led_view == 0u && led_mask[0] == fw_func_leds);
 
@@ -424,11 +469,12 @@ static void test_ui_plocks_and_catch_mode(void)
     release_func();
     assert(cs.ui_mode == CS_UI_NORMAL && led_rec_blink == 0 && led_mem_blink == 0);
 
-    /* CLEAR ALL zeroes step conditions while PRESERVING selected mode & mods */
+    /* CLEAR ALL zeroes step conditions while PRESERVING selected mode, mods & Space Out preset */
     fw_step_cond[6] = 105u;
     cs_clear_all();
     assert(fw_step_cond[6] == 0u);
     assert(fw_cs_mode == MODE_EUCLID);
+    assert(fw_rvb_preset == 11u && fw_rvb_decay == 200u && fw_rvb_drive == 150u);
 }
 
 /* ---- 2. Exhaustive verification of ALL 16 Modes ---- */
@@ -677,18 +723,30 @@ static void test_all_16_modes(void)
 static void test_reverb_quality_mem_space_knob(void)
 {
     reset_all();
+    fw_param_live[FW_PARAM_TIME]  = 250u;
+    fw_param_live[FW_PARAM_LPG2]  = 300u;
     fw_param_live[FW_PARAM_SPACE] = 200u;
 
-    /* Hold MEMORY and sweep SPACE OUT across the 4 quality modes (0..3) */
+    /* Hold MEMORY and sweep SPACE OUT across all 16 Space Out presets (0..15) */
     fw_mem_btn(1, 0);
-    for (uint32_t q = 0; q < 4u; q++) {
-        uint32_t val = (q << 8) + 64u;
+    for (uint32_t p = 0; p < 16u; p++) {
+        uint32_t val = (p << 6) + 16u;
         cs_knob_set_param(FW_PARAM_SPACE, val, 1);
-        assert(((fw_cs_flags >> 6) & 3u) == q);
-        assert(led_mask[0] == (uint16_t)(1u << q));
+        assert((fw_rvb_preset & 0x0Fu) == p);
+        assert(led_mask[0] == (uint16_t)(1u << p));
         assert(led_mask[2] == 0u);
         assert(fw_param_live[FW_PARAM_SPACE] == 200u); /* real sound unchanged */
     }
+    /* Adjust Decay ([MEM]+TIME) and Tape Drive ([MEM]+LPG2) */
+    cs_knob_set_param(FW_PARAM_TIME, 768u, 1);
+    assert(fw_rvb_decay == 192u && (fw_rvb_flags & 1u) != 0u);
+    assert(fw_param_live[FW_PARAM_TIME] == 250u);
+
+    cs_knob_set_param(FW_PARAM_LPG2, 0u, 1); /* 0 = Clean */
+    assert(fw_rvb_drive == 0u && (fw_rvb_flags & 2u) != 0u && led_mask[0] == 0u);
+    cs_knob_set_param(FW_PARAM_LPG2, 512u, 1); /* >0 = Mode 4 [TAPE] */
+    assert(fw_rvb_drive == 128u && led_mask[0] == 0x00FFu);
+    assert(fw_param_live[FW_PARAM_LPG2] == 300u);
     fw_mem_btn(0, 0);
 
     /* Catch Mode must stay locked until knob crosses real value (200) */
@@ -697,12 +755,13 @@ static void test_reverb_quality_mem_space_knob(void)
     cs_knob_set_param(FW_PARAM_SPACE, 195u, 1);
     assert(fw_param_live[FW_PARAM_SPACE] == 195u);
 
-    /* Switching sequencer mode preserves pattern reverb quality (q=3) */
+    /* Switching sequencer mode preserves pattern Space Out preset (p=15), decay & drive */
     fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0); /* Step Edit */
     fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0); /* Mode Picker */
     cs_on_step_tap(1u << MODE_EUCLID);
     assert(fw_cs_mode == MODE_EUCLID);
-    assert(((fw_cs_flags >> 6) & 3u) == 3u);
+    assert((fw_rvb_preset & 0x0Fu) == 15u);
+    assert(fw_rvb_decay == 192u && fw_rvb_drive == 128u);
 }
 
 int main(void)

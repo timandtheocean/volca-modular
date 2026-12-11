@@ -1,17 +1,21 @@
 
 Discarded input sections
 
- .text          0x00000000        0x0 /home/timbos/temp/cc4tJ6KD.o
- .data          0x00000000        0x0 /home/timbos/temp/cc4tJ6KD.o
- .comment       0x00000000       0x27 /home/timbos/temp/cc4tJ6KD.o
+ .text          0x00000000        0x0 /home/timbos/temp/tmp23f11zf8/step_edit.o
+ .data          0x00000000        0x0 /home/timbos/temp/tmp23f11zf8/step_edit.o
+ .comment       0x00000000       0x27 /home/timbos/temp/tmp23f11zf8/step_edit.o
  .ARM.attributes
-                0x00000000       0x34 /home/timbos/temp/cc4tJ6KD.o
+                0x00000000       0x34 /home/timbos/temp/tmp23f11zf8/step_edit.o
 
 Memory Configuration
 
 Name             Origin             Length             Attributes
 PATCH            0x0801e0a0         0x00001f50         xr
-PRAM             0x2000e800         0x00000400         rw
+PATCH2           0x08018120         0x00001220         xr
+PATCH3           0x080193cc         0x00000798         xr
+PATCH4           0x08019b68         0x0000063c         xr
+PREVERB          0x08015cf4         0x00000b00         xr
+PRAM             0x2000e800         0x00000600         rw
 *default*        0x00000000         0xffffffff
 
 Linker script and memory map
@@ -22,90 +26,108 @@ Linker script and memory map
                 0x08013769                        se_next_load_pat = 0x8013769
                 0x080013c9                        se_next_post_step = 0x80013c9
                 0x08012f69                        se_next_clear_all = 0x8012f69
-LOAD /home/timbos/temp/cc4tJ6KD.o
+LOAD /home/timbos/temp/tmp23f11zf8/step_edit.o
 
-.text           0x0801e0a0      0x7f0
+.text_reverb
+ *(.text.reverb*)
+ *(.rodata.reverb*)
+
+.text_ext2
+ *(.text.ext2*)
+ *(.rodata.ext2*)
+ *link_swarm.o(.rodata*)
+
+.text_ext3
+ *(.text.ext3*)
+ *(.rodata.ext3*)
+
+.text_ext
+ *(.text.ext.*)
+ *(.text.ext)
+ *link_swarm.o(.text*)
+
+.text           0x0801e0a0      0x8b4
  *(.text.*)
  .text.se_flush_if_chained
-                0x0801e0a0       0x44 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e0a0       0x44 /home/timbos/temp/tmp23f11zf8/step_edit.o
  .text.se_draw_step_leds
-                0x0801e0e4       0x88 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e0e4       0x88 /home/timbos/temp/tmp23f11zf8/step_edit.o
  .text.se_stop_preview
-                0x0801e16c       0x40 /home/timbos/temp/cc4tJ6KD.o
- .text.se_preview_note
-                0x0801e1ac       0x5c /home/timbos/temp/cc4tJ6KD.o
- .text.se_exit  0x0801e208       0x48 /home/timbos/temp/cc4tJ6KD.o
+                0x0801e16c       0x40 /home/timbos/temp/tmp23f11zf8/step_edit.o
+ .text.se_preview_note.part.0
+                0x0801e1ac       0x54 /home/timbos/temp/tmp23f11zf8/step_edit.o
+ .text.se_exit  0x0801e200       0x4c /home/timbos/temp/tmp23f11zf8/step_edit.o
  .text.se_toggle_rec
-                0x0801e250      0x114 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e250                se_toggle_rec
+                0x0801e24c       0xf4 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e24c                se_toggle_rec
  .text.se_on_func_press
-                0x0801e364       0x1c /home/timbos/temp/cc4tJ6KD.o
-                0x0801e364                se_on_func_press
+                0x0801e340       0x1c /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e340                se_on_func_press
  .text.se_on_close_modals
-                0x0801e380       0x20 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e380                se_on_close_modals
+                0x0801e35c       0x20 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e35c                se_on_close_modals
  .text.se_on_func_step
-                0x0801e3a0       0x18 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e3a0                se_on_func_step
+                0x0801e37c       0x18 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e37c                se_on_func_step
  .text.se_view_led_update
-                0x0801e3b8       0x74 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e3b8                se_view_led_update
+                0x0801e394       0x74 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e394                se_view_led_update
  .text.se_on_step_tap
-                0x0801e42c       0x60 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e42c                se_on_step_tap
+                0x0801e408       0x70 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e408                se_on_step_tap
  .text.se_knob_set_param
-                0x0801e48c      0x1b8 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e48c                se_knob_set_param
+                0x0801e478      0x268 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e478                se_knob_set_param
  .text.se_pre_step
-                0x0801e644       0x34 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e644                se_pre_step
+                0x0801e6e0       0x34 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e6e0                se_pre_step
  .text.se_chain_load_pat
-                0x0801e678       0x60 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e678                se_chain_load_pat
+                0x0801e714       0x60 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e714                se_chain_load_pat
  .text.se_post_step
-                0x0801e6d8       0x78 /home/timbos/temp/cc4tJ6KD.o
-                0x0801e6d8                se_post_step
+                0x0801e774       0x78 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e774                se_post_step
  .text.se_play_step
-                0x0801e750       0x9c /home/timbos/temp/cc4tJ6KD.o
-                0x0801e750                se_play_step
+                0x0801e7ec       0x9c /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e7ec                se_play_step
  .text.se_ms_tick
-                0x0801e7ec       0x4c /home/timbos/temp/cc4tJ6KD.o
-                0x0801e7ec                se_ms_tick
+                0x0801e888       0x74 /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e888                se_ms_tick
  .text.se_clear_all
-                0x0801e838       0x3c /home/timbos/temp/cc4tJ6KD.o
-                0x0801e838                se_clear_all
+                0x0801e8fc       0x3c /home/timbos/temp/tmp23f11zf8/step_edit.o
+                0x0801e8fc                se_clear_all
  *(.text)
  *(.rodata*)
- .rodata        0x0801e874       0x1c /home/timbos/temp/cc4tJ6KD.o
+ .rodata        0x0801e938       0x1c /home/timbos/temp/tmp23f11zf8/step_edit.o
 
-.glue_7         0x0801e890        0x0
- .glue_7        0x0801e890        0x0 linker stubs
+.glue_7         0x0801e954        0x0
+ .glue_7        0x0801e954        0x0 linker stubs
 
-.glue_7t        0x0801e890        0x0
- .glue_7t       0x0801e890        0x0 linker stubs
+.glue_7t        0x0801e954        0x0
+ .glue_7t       0x0801e954        0x0 linker stubs
 
-.vfp11_veneer   0x0801e890        0x0
- .vfp11_veneer  0x0801e890        0x0 linker stubs
+.vfp11_veneer   0x0801e954        0x0
+ .vfp11_veneer  0x0801e954        0x0 linker stubs
 
-.v4_bx          0x0801e890        0x0
- .v4_bx         0x0801e890        0x0 linker stubs
+.v4_bx          0x0801e954        0x0
+ .v4_bx         0x0801e954        0x0 linker stubs
 
-.iplt           0x0801e890        0x0
- .iplt          0x0801e890        0x0 /home/timbos/temp/cc4tJ6KD.o
+.iplt           0x0801e954        0x0
+ .iplt          0x0801e954        0x0 /home/timbos/temp/tmp23f11zf8/step_edit.o
 
-.rel.dyn        0x0801e890        0x0
- .rel.iplt      0x0801e890        0x0 /home/timbos/temp/cc4tJ6KD.o
+.rel.dyn        0x0801e954        0x0
+ .rel.iplt      0x0801e954        0x0 /home/timbos/temp/tmp23f11zf8/step_edit.o
 
-.bss            0x2000e800       0x14
+.bss            0x2000e800       0x1c
  *(.bss*)
- .bss           0x2000e800       0x14 /home/timbos/temp/cc4tJ6KD.o
+ .bss           0x2000e800       0x1c /home/timbos/temp/tmp23f11zf8/step_edit.o
  *(COMMON)
 
 .data
  *(.data*)
 
-.igot.plt       0x2000e814        0x0
- .igot.plt      0x2000e814        0x0 /home/timbos/temp/cc4tJ6KD.o
+.igot.plt       0x2000e81c        0x0
+ .igot.plt      0x2000e81c        0x0 /home/timbos/temp/tmp23f11zf8/step_edit.o
 
 /DISCARD/
  *(.ARM.*)

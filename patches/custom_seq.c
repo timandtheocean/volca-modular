@@ -40,10 +40,11 @@
 #define CS_UI_MODE_PICK 2u
 #ifdef WITH_LINK_SWARM
 #define CS_UI_LINK      3u
-#define CS_CATCH_N      3u
+#define CS_EXT_SECT     __attribute__((section(".text.ext.cs")))
 #else
-#define CS_CATCH_N      2u
+#define CS_EXT_SECT
 #endif
+#define CS_CATCH_N      4u
 
 enum {
     MODE_NORMAL   = 0,
@@ -134,6 +135,7 @@ static struct {
     uint8_t catch_locked[CS_CATCH_N];
     int8_t  catch_side[CS_CATCH_N];
     uint16_t preview_ms;
+    uint16_t edit_led_ms;
     uint16_t catch_target[CS_CATCH_N];
     uint32_t loop_cnt;
     /* Cold arrays at the end (outside offset 0..31) */
@@ -342,11 +344,7 @@ static NOINLINE void cs_write_step_note(uint32_t s, uint8_t note)
 
 static NOINLINE void cs_catch_engage(int id, uint32_t knob_val)
 {
-#ifdef WITH_LINK_SWARM
-    int k = id - FW_PARAM_LPG1;
-#else
-    int k = (id == FW_PARAM_SPACE);
-#endif
+    int k = id - FW_PARAM_TIME;
     if (!cs.catch_locked[k]) {
         cs.catch_target[k] = cs_live_param(id);
         cs.catch_locked[k] = 1;
@@ -413,6 +411,7 @@ static NOINLINE void cs_draw_ui_leds(void)
 static NOINLINE void cs_exit(int pop_view)
 {
     cs.ui_mode = cs.func_used = cs.came_from_func = cs.plock_leds = cs.mod_leds = 0;
+    cs.edit_led_ms = 0;
     cs_stop_preview();
     cs_flush_if_chained();
 #ifdef WITH_LINK_SWARM
@@ -486,13 +485,13 @@ void cs_toggle_rec(void)
         if (cur & 0x80u) {
             cs.last_note = cur;
             cs_write_step_note(s, 0u);
-            cs_stop_preview();
         } else {
             uint8_t n = (cs.last_note & 0x80u) ? cs.last_note : CS_DEFAULT_NOTE;
             cs_write_step_note(s, n);
-            cs_preview_note((int)((n & 0x7Fu) >> 4) - 4, (int)(n & 0x0Fu));
         }
-        cs.plock_leds = 0;
+        cs_stop_preview();
+        cs.plock_leds  = 0;
+        cs.edit_led_ms = 0;
         cs_flush_if_chained();
         cs_draw_ui_leds();
         return;
@@ -573,7 +572,7 @@ void cs_view_led_update(uint32_t view)
     fw_view_leds(view);
 }
 
-void cs_on_step_tap(uint32_t mask)
+CS_EXT_SECT void cs_on_step_tap(uint32_t mask)
 {
     if (cs.ui_mode == CS_UI_NORMAL) { fw_active_tap(mask); return; }
     if (mask == 0u) {
@@ -596,6 +595,7 @@ void cs_on_step_tap(uint32_t mask)
             cs.step          = (uint8_t)s;
             cs.last_note_idx = 0xFFu;
             cs.plock_leds    = 0;
+            cs.edit_led_ms   = 0;
             uint8_t n        = fw_pat_notes[s];
             if (n & 0x80u) {
                 cs.last_note = n;
@@ -608,7 +608,7 @@ void cs_on_step_tap(uint32_t mask)
                 fw_cs_mode  = (uint8_t)s;
                 fw_cs_mod1  = cs_mode_def[s][0];
                 fw_cs_mod2  = cs_mode_def[s][1];
-                fw_cs_flags = (uint8_t)((fw_cs_flags & 0xC0u) | 1u);
+                fw_cs_flags = 1u;
                 cs_reset_runtime();
             }
             cs_flush_if_chained();
@@ -618,14 +618,44 @@ void cs_on_step_tap(uint32_t mask)
     }
 }
 
-/* ---- 4. Step Edit p-lock & Mode Mod 1 / Mod 2 knob handling ---- */
+/* ---- 4. Step Edit, [MEMORY] Space Out & Mode Mod 1 / Mod 2 knob handling ---- */
 
 void cs_knob_set_param(int id, uint32_t val, int send_cc)
 {
-#ifdef WITH_LINK_SWARM
-    if (id == FW_PARAM_LPG1 || id == FW_PARAM_LPG2 || id == FW_PARAM_SPACE) {
+    if ((unsigned)(id - FW_PARAM_TIME) < CS_CATCH_N) {
         int func_held = (fw_btn_held & FW_BTN_FUNC) != 0;
 
+        /* [MEMORY] + TIME (Decay), LPG2 (Clean/Tape Drive), SPACE OUT (Preset 1-16) */
+        if ((fw_btn_held & (FW_BTN_MEM | FW_BTN_FUNC)) == FW_BTN_MEM && id != FW_PARAM_LPG1) {
+            cs_catch_engage(id, val);
+            uint8_t v8 = (uint8_t)(val >> 2);
+            if (id == FW_PARAM_SPACE) {
+                uint32_t p = (val >> 6) & 0x0Fu;
+                if ((fw_rvb_preset & 0x0Fu) != p) {
+                    fw_rvb_preset = (uint8_t)p;
+                    fw_rvb_flags  = 0u;
+                }
+                cs_led_mask(0, (uint16_t)(1u << p));
+                cs_led_mask(2, 0);
+            } else {
+                if (id == FW_PARAM_TIME) {
+                    fw_rvb_decay  = v8;
+                    fw_rvb_flags |= 1u;
+                } else {
+                    v8 = (v8 < 4u) ? 0u : v8;
+                    fw_rvb_drive  = v8;
+                    fw_rvb_flags |= 2u;
+                }
+                cs_show_bar((v8 == 0u) ? 0u : (1u + (((uint32_t)v8 * 15u + 127u) >> 8)));
+            }
+            cs_flush_if_chained();
+            return;
+        }
+
+        if (id == FW_PARAM_TIME)
+            goto catch_filter;
+
+#ifdef WITH_LINK_SWARM
         if (cs.ui_mode == CS_UI_LINK) {
             cs_catch_engage(id, val);
             if (func_held) cs.func_used = 1;
@@ -642,14 +672,15 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
             goto catch_filter;
         }
 #else
-    if (id == FW_PARAM_LPG2 || id == FW_PARAM_SPACE) {
-        int func_held = (fw_btn_held & FW_BTN_FUNC) != 0;
+        if (id == FW_PARAM_LPG1)
+            goto catch_filter;
 #endif
-        uint16_t held = (cs.ui_mode == CS_UI_STEP_EDIT) ? fw_touch_held : 0u;
 
-        if (cs.ui_mode == CS_UI_STEP_EDIT && (func_held || held != 0u)) {
+        /* Step Edit Mode: turning LPG2 or SPACE OUT directly edits the selected step */
+        if (cs.ui_mode == CS_UI_STEP_EDIT) {
+            uint16_t held = fw_touch_held;
             cs_catch_engage(id, val);
-            if (func_held) cs.func_used  = 1;
+            if (func_held) cs.func_used = 1;
             if (held != 0u) {
                 cs.plock_leds = 1;
                 if (!((held >> (cs.step & 0x0Fu)) & 1u)) {
@@ -658,6 +689,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                     }
                 }
             }
+            cs.edit_led_ms = (!func_held && held == 0u) ? 900u : 0u;
             uint32_t s = cs.step & 0x0Fu;
 
             if (id == FW_PARAM_LPG2) {
@@ -676,6 +708,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                 }
                 cs_led_mask(0, (uint16_t)(1u << (uint32_t)(oct + 1)));
                 cs_led_mask(2, (uint16_t)(1u << (uint32_t)key));
+                cs_flush_if_chained();
                 return;
             }
 
@@ -701,16 +734,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                 cs_led_mask(0, (uint16_t)(((1u << cs_ab_table[idx][1]) - 1u) << 8));
                 cs_led_mask(2, (uint16_t)(1u << (cs_ab_table[idx][0] - 1u)));
             }
-            return;
-        }
-
-        /* [MEMORY] + SPACE OUT: select Beads Reverb Quality Mode 1-4 (per-pattern) */
-        if (id == FW_PARAM_SPACE && (fw_btn_held & (FW_BTN_MEM | FW_BTN_FUNC)) == FW_BTN_MEM) {
-            cs_catch_engage(id, val);
-            uint32_t q  = (val >> 8) & 3u;
-            fw_cs_flags = (uint8_t)((fw_cs_flags & 0x3Fu) | (q << 6));
-            cs_led_mask(0, (uint16_t)(1u << q));
-            cs_led_mask(2, 0);
+            cs_flush_if_chained();
             return;
         }
 
@@ -748,12 +772,8 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
         }
 
         /* Catch Mode filter: block sound changes until knob crosses real value */
-#ifdef WITH_LINK_SWARM
     catch_filter:;
-        int k = id - FW_PARAM_LPG1;
-#else
-        int k = (id == FW_PARAM_SPACE);
-#endif
+        int k = id - FW_PARAM_TIME;
         if (cs.catch_locked[k]) {
             uint16_t live = cs_live_param(id);
             if (live != cs.catch_target[k]) {
@@ -1258,6 +1278,12 @@ void cs_ms_tick(void)
 #ifdef WITH_LINK_SWARM
     ls_on_ms_tick();
 #endif
+    if (cs.edit_led_ms != 0u && --cs.edit_led_ms == 0u) {
+        if (cs.ui_mode == CS_UI_STEP_EDIT && fw_ui_view == CS_VIEW_CODE &&
+            (fw_btn_held & (FW_BTN_FUNC | FW_BTN_MEM)) == 0u && fw_touch_held == 0u) {
+            cs_draw_ui_leds();
+        }
+    }
     if (fw_playing == 0) {
         if ((cs.preview_ms != 0 && --cs.preview_ms == 0) || cs.ratch_cnt > 1u) {
             cs.ratch_cnt = 0;
@@ -1268,13 +1294,15 @@ void cs_ms_tick(void)
 
 void cs_clear_all(void)
 {
-    uint32_t keep = FW_U32(0x2000e3b4u);
+    uint32_t keep_rvb = FW_U32(0x2000e0ecu);
+    uint32_t keep     = FW_U32(0x2000e3b4u);
 #ifdef WITH_LINK_SWARM
     uint32_t keep_ls0 = FW_U32(0x2000e3b8u);
     uint32_t keep_ls1 = FW_U32(0x2000e3bcu);
 #endif
     cs_next_clear_all();
     for (uint32_t i = 0; i < 16u; i++) fw_step_cond[i] = 0u;
+    FW_U32(0x2000e0ecu) = keep_rvb;
     FW_U32(0x2000e3b4u) = keep;
 #ifdef WITH_LINK_SWARM
     FW_U32(0x2000e3b8u) = keep_ls0;

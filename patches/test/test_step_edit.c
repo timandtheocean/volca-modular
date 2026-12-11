@@ -37,6 +37,9 @@ static uint8_t  fw_ui_led_view;
 static uint8_t  fw_motion_step;
 static uint8_t  fw_seq_first_step;
 static uint8_t  fw_chain_first;
+static uint32_t fw_param_live[10];
+
+#define fw_param_val(id) (fw_param_live[(uint32_t)(id)])
 
 /* Pattern buffer overlays (exact firmware offsets from 0x2000e0c4) */
 #define fw_pat_notes  (fw_cur_pat_buf + 0x18u)                 /* 0x2000e0dc */
@@ -274,6 +277,8 @@ void se_next_knob_set_param(int id, uint32_t val, int send_cc)
     next_knob_calls++;
     next_knob_last_id  = id;
     next_knob_last_val = val;
+    if ((unsigned)id < 10u)
+        fw_param_live[id] = val;
 }
 
 void se_next_pre_step(void) {}
@@ -355,6 +360,11 @@ static void reset_all(void)
     /* Reset patch .bss */
     se_loop_cnt       = 0;
     se_preview_ms     = 0;
+    se_edit_led_ms    = 0;
+    memset(se_catch_target, 0, sizeof(se_catch_target));
+    memset(se_catch_locked, 0, sizeof(se_catch_locked));
+    memset(se_catch_side,   0, sizeof(se_catch_side));
+    memset(fw_param_live,   0, sizeof(fw_param_live));
     se_active         = 0;
     se_step           = 0;
     se_func_used      = 0;
@@ -515,13 +525,13 @@ static void test_step_select_toggle_and_preview(void)
     assert(se_preview_ms == 0);
     assert(gate_release_calls == 2);
 
-    /* Press REC on empty step 5 -> inserts remembered note (oct +1, key 6), clears ties */
+    /* Press REC on empty step 5 -> inserts remembered note (oct +1, key 6), clears ties, NO preview */
     se_toggle_rec();
     assert(fw_pat_notes[5] == (uint8_t)(0x80u | (5u << 4) | 6u));
     assert((fw_ties_fwd & (1u << 5)) == 0);
     assert((fw_ties_rev & (1u << 5)) == 0);
     assert(led_mask[0] == ((1u << 2) | (1u << 5)));
-    assert(preview_note_calls == 3);
+    assert(preview_note_calls == 2); /* no audition note on REC press */
 
     /* Press REC again on step 5 -> removes note (rest), stops preview */
     se_toggle_rec();
@@ -540,14 +550,21 @@ static void test_step_select_toggle_and_preview(void)
 static void test_func_lpg2_scales(void)
 {
     reset_all();
+    fw_param_live[FW_PARAM_LPG2] = 200u;
     fw_mem_btn(1, 0);
     se_toggle_rec();
     fw_mem_btn(0, 0);
     se_on_step_tap(1u << 7);
 
-    /* Without FUNC held, LPG2 passes through to synth */
+    /* Without FUNC held in Step Edit Mode, LPG2 directly edits step 7 pitch (Catch-locked!) */
     se_knob_set_param(FW_PARAM_LPG2, 400, 1);
-    assert(next_knob_calls == 1 && next_knob_last_id == FW_PARAM_LPG2);
+    assert(next_knob_calls == 0);
+    assert(fw_pat_notes[7] & 0x80u);
+
+    /* After 900 ms ticks, step LEDs auto-restore to notes + blinking selected step */
+    for (int i = 0; i < 900; i++)
+        se_ms_tick();
+    assert(led_mask[0] == (1u << 7) && led_mask[2] == (1u << 7));
 
     /* Sweep all 14 scales */
     for (uint8_t sc = 0; sc < 14u; sc++) {
@@ -557,7 +574,6 @@ static void test_func_lpg2_scales(void)
         uint8_t  seen[36];
         memset(seen, 0, sizeof(seen));
 
-        press_func();
         se_last_note_idx = 0xFFu;
         int prev_count_before = preview_note_calls;
         int last_idx = -1;
@@ -584,35 +600,29 @@ static void test_func_lpg2_scales(void)
             assert(seen[i] == 1);
         /* Preview triggered exactly once per bucket change (not on every ADC step!) */
         assert(preview_note_calls - prev_count_before == (int)total);
-        assert(next_knob_calls == 1); /* never leaked to synth or bounce_stoch */
-
-        release_func();
-        assert(se_active == 1);
+        assert(next_knob_calls == 0); /* never leaked to synth */
     }
 
-    /* Exit Step Edit Mode -> FUNC + LPG2 passes through again (for bounce_stoch) */
+    /* Exit Step Edit Mode -> LPG2 stays Catch-locked until crossing real value 200 */
     press_func();
     release_func();
     assert(se_active == 0);
-    fw_btn_held |= FW_BTN_FUNC;
     se_knob_set_param(FW_PARAM_LPG2, 777, 1);
-    assert(next_knob_calls == 2 && next_knob_last_id == FW_PARAM_LPG2 && next_knob_last_val == 777);
+    assert(next_knob_calls == 0);
+    se_knob_set_param(FW_PARAM_LPG2, 200, 1);
+    assert(next_knob_calls == 1 && next_knob_last_id == FW_PARAM_LPG2 && next_knob_last_val == 200);
 }
 
 static void test_func_time_prob_and_ab_encoding(void)
 {
     reset_all();
+    fw_param_live[FW_PARAM_TIME] = 333u;
     fw_mem_btn(1, 0);
     se_toggle_rec();
     fw_mem_btn(0, 0);
     se_on_step_tap(1u << 3);
 
-    /* Without FUNC held, TIME passes through */
-    se_knob_set_param(FW_PARAM_TIME, 333, 1);
-    assert(next_knob_calls == 1 && next_knob_last_id == FW_PARAM_TIME);
-
-    press_func();
-
+    /* Without FUNC held in Step Edit Mode, TIME directly edits step 3 prob/A:B (Catch-locked!) */
     /* 0..15 -> 0% (cond=1), bar = 0 */
     for (uint32_t v = 0; v < 16u; v++) {
         se_knob_set_param(FW_PARAM_TIME, v, 1);
@@ -650,9 +660,10 @@ static void test_func_time_prob_and_ab_encoding(void)
     for (int i = 0; i < 14; i++)
         assert(ab_seen[i] == 1);
 
-    assert(next_knob_calls == 1); /* never leaked to EG2 TIME */
-    release_func();
-    assert(se_active == 1);
+    assert(next_knob_calls == 0); /* never leaked to EG2 TIME */
+    for (int i = 0; i < 900; i++)
+        se_ms_tick();
+    assert(se_active == 1 && led_mask[2] == (1u << 3));
 }
 
 static void test_playback_prob_and_skip_safety(void)

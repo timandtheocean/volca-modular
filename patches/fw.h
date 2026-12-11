@@ -99,10 +99,21 @@
 #define fw_motion_base    ((volatile uint8_t *)0x2000d40c) /* 10 x 0x24-byte motion param structs */
 #define fw_param_val(id)  FW_U32(0x2000d410u + (uint32_t)(id) * 0x24u) /* live 10-bit param value */
 #define fw_motion_steps   FW_U16(0x2000d574) /* bitmask of steps where motion recording started */
+#define fw_space_knob     FW_U16(0x2000d57a) /* live 10-bit SPACE OUT knob value (0..1023) */
+#define fw_space_cv       FW_U16(0x2000d57c) /* live 10-bit SPACE OUT CV input (0..1023) */
 #define fw_midi_rx_clk    FW_U8(0x2000d631)
 #define fw_midi_rx_note   FW_U8(0x2000d632)
 #define fw_midi_tx_enable FW_U8(0x2000d633)
 #define fw_pat_notes      FW_ARR(0x2000e0dc, uint8_t) /* 16 note bytes: bit7=on, 6..4=oct+4, 3..0=key */
+/* 4 unused bytes at +0x028..+0x02B (0x2000e0ec..0x2000e0ef, saved to flash per pattern):
+ *   +0x028 (0x2000e0ec): Space Out preset (0..15: 0..7=Reverb, 8..15=Delay / Delay+Reverb)
+ *   +0x029 (0x2000e0ed): Space Out decay/feedback (0..255, [MEM]+TIME)
+ *   +0x02A (0x2000e0ee): Space Out tape drive (0=Clean, 1..255=Mode 4 [TAPE] drive, [MEM]+LPG2)
+ *   +0x02B (0x2000e0ef): Space Out flags (bit 0 = decay/drive initialised) */
+#define fw_rvb_preset     FW_U8(0x2000e0ec)
+#define fw_rvb_decay      FW_U8(0x2000e0ed)
+#define fw_rvb_drive      FW_U8(0x2000e0ee)
+#define fw_rvb_flags      FW_U8(0x2000e0ef)
 #define fw_active_steps   FW_U16(0x2000e0f4) /* 16-bit active-step mask (0 = all active) */
 #define fw_ties_fwd       FW_U16(0x2000e0f8) /* forward-direction tie mask */
 #define fw_ties_rev       FW_U16(0x2000e0fa) /* reverse-direction tie mask */

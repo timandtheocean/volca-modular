@@ -53,6 +53,10 @@ static const uint8_t se_ab_table[14][2] = {
 /* Zero-initialized .bss state in PRAM */
 static uint32_t se_loop_cnt;
 static uint16_t se_preview_ms;
+static uint16_t se_edit_led_ms;
+static uint16_t se_catch_target[2];
+static uint8_t  se_catch_locked[2];
+static int8_t   se_catch_side[2];
 static uint8_t  se_active;
 static uint8_t  se_step;
 static uint8_t  se_func_used;
@@ -121,6 +125,7 @@ static void se_exit(int pop_view)
     se_active         = 0;
     se_func_used      = 0;
     se_came_from_func = 0;
+    se_edit_led_ms    = 0;
     se_stop_preview();
     se_flush_if_chained();
     fw_led_set(2, 0x25u, 0);
@@ -162,14 +167,14 @@ void se_toggle_rec(void)
             fw_pat_notes[s]  = 0u;
             fw_ties_fwd     &= (uint16_t)~bit;
             fw_ties_rev     &= (uint16_t)~bit;
-            se_stop_preview();
         } else {
             uint8_t n = (se_last_note & 0x80u) ? se_last_note : SE_DEFAULT_NOTE;
             fw_pat_notes[s] = n;
             fw_ties_fwd    &= (uint16_t)~bit;
             fw_ties_rev    &= (uint16_t)~bit;
-            se_preview_note((int)((n & 0x7Fu) >> 4) - 4, (int)(n & 0x0Fu));
         }
+        se_stop_preview();
+        se_edit_led_ms = 0;
         se_flush_if_chained();
         se_draw_step_leds();
         return;
@@ -252,6 +257,7 @@ void se_on_step_tap(uint32_t mask)
         if ((mask >> s) & 1u) {
             se_step          = (uint8_t)s;
             se_last_note_idx = 0xFFu;
+            se_edit_led_ms   = 0;
             uint8_t n = fw_pat_notes[s];
             if (n & 0x80u) {
                 se_last_note = n;
@@ -306,47 +312,80 @@ static void se_show_cond_leds(uint8_t cond)
 
 void se_knob_set_param(int id, uint32_t val, int send_cc)
 {
-    if (se_active && (fw_btn_held & FW_BTN_FUNC)) {
-        if (id == FW_PARAM_LPG2) {
-            se_func_used = 1;
-            uint32_t scale = fw_scale;
-            uint32_t slen  = (scale < 14u) ? fw_scale_lens[scale] : 12u;
-            if (slen == 0u || slen > 12u)
-                slen = 12u;
-
-            /* 3 octaves (-1, 0, +1) strictly across the active scale's degrees */
-            uint32_t total = slen * 3u;
-            uint32_t idx   = (val * total) >> 10;
-            if (idx >= total)
-                idx = total - 1u;
-
-            int oct      = (int)(idx / slen) - 1;
-            int key      = 3 + (int)(idx % slen);
-            uint8_t note = (uint8_t)(0x80u | ((uint32_t)(oct + 4) << 4) | ((uint32_t)key & 0x0Fu));
-            uint32_t s   = se_step & 0x0Fu;
-            uint16_t bit = (uint16_t)(1u << s);
-
-            fw_pat_notes[s]  = note;
-            fw_ties_fwd     &= (uint16_t)~bit;
-            fw_ties_rev     &= (uint16_t)~bit;
-            se_last_note     = note;
-
-            if (idx != se_last_note_idx) {
-                se_last_note_idx = (uint8_t)idx;
-                se_preview_note(oct, key);
+    int k = (id == FW_PARAM_TIME) ? 0 : (id == FW_PARAM_LPG2 ? 1 : -1);
+    if (k >= 0) {
+        if (se_active && (fw_btn_held & FW_BTN_MEM) == 0u) {
+            if (!se_catch_locked[k]) {
+                se_catch_locked[k] = 1u;
+                se_catch_target[k] = (uint16_t)(fw_param_val(id) & 0x3FFu);
             }
-            /* Visual feedback: LEDs 1..3 = octave (-1/0/+1), blinking LED 4..15 = scale key */
-            fw_led_set_mask(0, 0, (uint16_t)(1u << (uint32_t)(oct + 1)));
-            fw_led_set_mask(2, 0, (uint16_t)(1u << (uint32_t)key));
-            return;
-        }
+            int d = (int)val - (int)se_catch_target[k];
+            se_catch_side[k] = (int8_t)((d > 0) - (d < 0));
 
-        if (id == FW_PARAM_TIME) {
-            se_func_used = 1;
+            if (fw_btn_held & FW_BTN_FUNC) {
+                se_func_used   = 1;
+                se_edit_led_ms = 0;
+            } else {
+                se_edit_led_ms = 900u;
+            }
+
+            if (id == FW_PARAM_LPG2) {
+                uint32_t scale = fw_scale;
+                uint32_t slen  = (scale < 14u) ? fw_scale_lens[scale] : 12u;
+                if (slen == 0u || slen > 12u)
+                    slen = 12u;
+
+                /* 3 octaves (-1, 0, +1) strictly across the active scale's degrees */
+                uint32_t total = slen * 3u;
+                uint32_t idx   = (val * total) >> 10;
+                if (idx >= total)
+                    idx = total - 1u;
+
+                int oct      = (int)(idx / slen) - 1;
+                int key      = 3 + (int)(idx % slen);
+                uint8_t note = (uint8_t)(0x80u | ((uint32_t)(oct + 4) << 4) | ((uint32_t)key & 0x0Fu));
+                uint32_t s   = se_step & 0x0Fu;
+                uint16_t bit = (uint16_t)(1u << s);
+
+                fw_pat_notes[s]  = note;
+                fw_ties_fwd     &= (uint16_t)~bit;
+                fw_ties_rev     &= (uint16_t)~bit;
+                se_last_note     = note;
+
+                if (idx != se_last_note_idx) {
+                    se_last_note_idx = (uint8_t)idx;
+                    se_preview_note(oct, key);
+                }
+                /* Visual feedback: LEDs 1..3 = octave (-1/0/+1), blinking LED 4..15 = scale key */
+                fw_led_set_mask(0, 0, (uint16_t)(1u << (uint32_t)(oct + 1)));
+                fw_led_set_mask(2, 0, (uint16_t)(1u << (uint32_t)key));
+                se_flush_if_chained();
+                return;
+            }
+
             uint8_t cond = se_encode_cond(val);
             fw_step_cond[se_step & 0x0Fu] = cond;
             se_show_cond_leds(cond);
+            se_flush_if_chained();
             return;
+        }
+
+        if (se_catch_locked[k]) {
+            uint16_t live = (uint16_t)(fw_param_val(id) & 0x3FFu);
+            if (live != se_catch_target[k]) {
+                se_catch_target[k] = live;
+                se_catch_side[k]   = 0;
+            }
+            int d  = (int)val - (int)se_catch_target[k];
+            int ad = (d < 0) ? -d : d;
+            int s  = (d > 0) - (d < 0);
+            if (ad <= 10 || (se_catch_side[k] != 0 && s != se_catch_side[k])) {
+                se_catch_locked[k] = 0u;
+            } else {
+                if (se_catch_side[k] == 0)
+                    se_catch_side[k] = (int8_t)s;
+                return;
+            }
         }
     }
 
@@ -433,6 +472,12 @@ void se_play_step(void)
 void se_ms_tick(void)
 {
     fw_ms_tick();
+    if (se_edit_led_ms != 0u && --se_edit_led_ms == 0u) {
+        if (se_active && fw_ui_view == SE_VIEW_CODE &&
+            (fw_btn_held & (FW_BTN_FUNC | FW_BTN_MEM)) == 0u) {
+            se_draw_step_leds();
+        }
+    }
     if (se_preview_ms != 0 && --se_preview_ms == 0) {
         if (fw_playing == 0) {
             fw_gate_release();

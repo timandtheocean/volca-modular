@@ -174,6 +174,10 @@ static int    cur_unit = 0;
 #define fw_param_val(id)  (V->param_live[(uint32_t)(id)])
 
 #define fw_pat_notes      (V->cur_pat_buf + 0x18u)
+#define fw_rvb_preset     (*(uint8_t  *)(V->cur_pat_buf + 0x28u))
+#define fw_rvb_decay      (*(uint8_t  *)(V->cur_pat_buf + 0x29u))
+#define fw_rvb_drive      (*(uint8_t  *)(V->cur_pat_buf + 0x2Au))
+#define fw_rvb_flags      (*(uint8_t  *)(V->cur_pat_buf + 0x2Bu))
 #define fw_active_steps   (*(uint16_t *)(V->cur_pat_buf + 0x30u))
 #define fw_ties_fwd       (*(uint16_t *)(V->cur_pat_buf + 0x34u))
 #define fw_ties_rev       (*(uint16_t *)(V->cur_pat_buf + 0x36u))
@@ -532,7 +536,7 @@ static void test_mode4_ui(void)
     cs_knob_set_param(FW_PARAM_LPG2,  700u, 1); /* Mod 1 */
     cs_knob_set_param(FW_PARAM_SPACE, 800u, 1); /* Mod 2 */
     assert(V->next_knob_calls == before_knobs);
-    assert(cs.catch_locked[0] && cs.catch_locked[1] && cs.catch_locked[2]);
+    assert(cs.catch_locked[1] && cs.catch_locked[2] && cs.catch_locked[3]);
 
     /* 900ms auto-restore snaps Mode 4 split strip LEDs back */
     for (int ms = 0; ms < 905; ms++) cs_ms_tick();
