@@ -74,6 +74,13 @@ int  ls_consume_poke_step(int *delta_out);
 void ls_on_ms_tick(void);
 
 /* ---- Helpers exported by custom_seq.c -> link_swarm.c ---- */
+uint32_t cs_scale_len(void);
+int  cs_clamp(int v, int lo, int hi);
+int  cs_to_deg(int oct, int key, int slen);
+void cs_from_deg(int deg, int slen, int *oct_out, int *key_out);
+void cs_flush_if_chained(void);
+void cs_reset_runtime(void);
+void cs_show_bar(uint32_t count);
 void cs_link_flush_pat(void);
 void cs_link_reset_runtime(void);
 void cs_link_redraw_ui(void);

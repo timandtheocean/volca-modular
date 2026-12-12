@@ -33,7 +33,7 @@
   - patch `patches/chain_rec.c`, build: `python3 tools/patch.py chain_rec` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_chain_rec.c`
   - status: built + simulated, NOT yet tested on hardware
-- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks, tap step 1–16 then turn `LPG2` for pitch & `SPACE OUT` for prob/`A:B` directly without holding step/`FUNC`, `REC` toggles note silently] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Link/Swarm [`MEMORY<->REC` alternate] -> Normal; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT`, automatic Catch Mode on `TIME`/`LPG1`/`LPG2`/`SPACE OUT` so sound never jumps)
+- [ ] unified 16-mode custom sequencer + step edit mode + catch mode (`MEMORY + REC` cycles Normal -> Step Edit [`REC` blinks, tap step 1–16 then turn `LPG2` for pitch & `SPACE OUT` for prob/`A:B` directly without holding step/`FUNC`, `REC` removes/recovers/adds note] -> Mode Picker 1–16 [`MEMORY+REC` blink] -> Normal; `FUNC + MEMORY + REC` enters/exits Link/Swarm [`MEMORY<->REC` alternate, ignores incoming CCs while open, also exits via `MEMORY+REC`]; Mod 1 `[FUNC]+LPG2`, Mod 2 `[FUNC]+SPACE OUT`, automatic Catch Mode on `TIME`/`LPG1`/`LPG2`/`SPACE OUT` so sound never jumps)
   - patch `patches/custom_seq.c`, build: `python3 tools/patch.py custom_seq` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_custom_seq.c` (all 16 modes, UI cycle, direct Step Edit knobs, Catch Mode)
   - user manual: `USER_MANUAL.md`

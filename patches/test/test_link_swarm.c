@@ -279,11 +279,22 @@ static void fw_view_pop(int view)
 }
 
 static void fw_close_modals(void) { V->stack2_len = 0; fw_view_refresh(); }
+void cs_on_close_modals(void);
 static void fw_mem_btn(int press, int cancel)
 {
     (void)cancel;
-    if (press) { V->btn_held |= FW_BTN_MEM; fw_led_set(0, 0x26u, 1); fw_view_push(0x14); }
-    else       { V->btn_held &= (uint8_t)~FW_BTN_MEM; fw_led_set(0, 0x26u, 0); fw_view_pop(0x14); }
+    if (press) {
+        V->btn_held |= FW_BTN_MEM;
+        V->hw_btns  |= FW_BTN_MEM;
+        fw_led_set(0, 0x26u, 1);
+        if (V->btn_held & FW_BTN_FUNC) cs_on_close_modals(); /* mirrors 0x08010E52 */
+        fw_view_push(0x14);
+    } else {
+        V->btn_held &= (uint8_t)~FW_BTN_MEM;
+        if (!cancel) V->hw_btns &= (uint8_t)~FW_BTN_MEM;
+        fw_led_set(0, 0x26u, 0);
+        fw_view_pop(0x14);
+    }
 }
 static void fw_func_step_btn(uint32_t mask) { (void)mask; }
 static void fw_gate_release(void) {}
@@ -378,6 +389,7 @@ static uint32_t fw_rand(uint32_t range)
 
 /* Chained-wrapper targets */
 void cs_next_toggle_rec(void) { V->rec_armed ^= 1u; }
+uint32_t cs_next_func_rec(void) { return 0u; }
 void cs_next_knob_set_param(int id, uint32_t val, int send_cc)
 {
     (void)send_cc;
@@ -496,9 +508,58 @@ static void tick_step(int idx, int step_num)
     cs_play_step();
 }
 
+/* Exact stock FUNC press / release & FUNC+REC combo simulation (0x080110BE..0x080110CA) */
+static void sim_func_press(void)
+{
+    V->btn_held |= FW_BTN_FUNC;
+    V->hw_btns  |= FW_BTN_FUNC;
+    cs_on_func_press();
+    fw_mem_btn(0, 1);
+    fw_view_push(0x13);
+}
+
+static void sim_func_release(void)
+{
+    V->hw_btns &= (uint8_t)~FW_BTN_FUNC;
+    if (!(V->btn_held & FW_BTN_FUNC)) return; /* mirrors stock case 7 release guard */
+    V->btn_held &= (uint8_t)~FW_BTN_FUNC;
+    fw_view_pop(0x13);
+}
+
+static uint32_t sim_func_rec_press(void)
+{
+    V->hw_btns |= FW_BTN_REC;
+    cs_on_close_modals();    /* 0x080110BE */
+    fw_mem_btn(0, 1);        /* 0x080110C6 */
+    uint32_t r = cs_on_func_rec(); /* 0x080110CA */
+    V->hw_btns &= (uint8_t)~FW_BTN_REC;
+    return r;
+}
+
+/* Order A: hold FUNC, hold MEMORY, press REC, release all */
+static void sim_combo_func_mem_rec(void)
+{
+    sim_func_press();
+    fw_mem_btn(1, 0);
+    assert(sim_func_rec_press() == 1u);
+    fw_mem_btn(0, 0);
+    sim_func_release();
+}
+
+/* Order B: hold MEMORY, hold FUNC, press REC, release all */
+static void sim_combo_mem_func_rec(void)
+{
+    fw_mem_btn(1, 0);
+    sim_func_press();
+    assert(sim_func_rec_press() == 1u);
+    sim_func_release();
+    fw_mem_btn(0, 0);
+}
+
 /* ================================================================
- * TEST 1: Mode 4 UI, Sequential MEMORY<->REC Blink, Split Strip,
- *         3-Knob Catch Mode, Live Depth, REC Push/Beam, CLEAR ALL
+ * TEST 1: Mode 4 UI, FUNC+MEMORY+REC entry/exit, Swarm CC ignore,
+ *         Sequential MEMORY<->REC Blink, Split Strip, 3-Knob Catch,
+ *         Live Depth, REC Push/Beam, CLEAR ALL
  * ================================================================ */
 static void test_mode4_ui(void)
 {
@@ -506,21 +567,68 @@ static void test_mode4_ui(void)
     select_unit(0);
     assert(ls_always_true() == 1u);
 
-    /* Cycle: Normal -> Step Edit -> Mode Picker -> Mode 4 (Link) -> Normal */
-    fw_mem_btn(1, 0); cs_toggle_rec();
+    /* [MEMORY]+[REC] cycles ONLY Normal -> Step Edit -> Mode Picker -> Normal (no Swarm!) */
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0);
     assert(cs.ui_mode == CS_UI_STEP_EDIT);
     assert(V->led_rec_l2 == 1 && V->led_mem_l2 == 0);
 
-    fw_mem_btn(1, 0); cs_toggle_rec();
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0);
     assert(cs.ui_mode == CS_UI_MODE_PICK);
     assert(V->led_rec_l2 == 1 && V->led_mem_l2 == 1 && V->led_mem_l0 == 0); /* in-phase */
 
-    fw_mem_btn(1, 0); cs_toggle_rec();
-    assert(cs.ui_mode == CS_UI_LINK);
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0);
+    assert(cs.ui_mode == CS_UI_NORMAL && ls.ui_active == 0u);
+
+    /* Stock [FUNC]+[REC] (without MEMORY) still passes through to Step Rec (returns 0)! */
+    sim_func_press();
+    assert(sim_func_rec_press() == 0u);
+    sim_func_release();
+    assert(cs.ui_mode == CS_UI_NORMAL);
+
+    /* Enter Swarm Mode via [FUNC]+[MEMORY]+[REC] (Order A: FUNC -> MEM -> REC) */
+    sim_combo_func_mem_rec();
+    assert(cs.ui_mode == CS_UI_LINK && ls.ui_active == 1u);
     /* Verify sequential alternating blink via hardware XOR:
      * REC (L0=0, L2=1) vs MEMORY (L0=1, L2=1) -> exact anti-phase! */
     assert(V->led_rec_l0 == 0 && V->led_rec_l2 == 1);
     assert(V->led_mem_l0 == 1 && V->led_mem_l2 == 1);
+
+    /* Clean FUNC tap inside Swarm Mode does NOT exit Swarm Mode! */
+    sim_func_press();
+    sim_func_release();
+    assert(cs.ui_mode == CS_UI_LINK && ls.ui_active == 1u);
+
+    /* Incoming MIDI CCs (40-49, 102-109, 110-115) are IGNORED while inside Swarm Mode! */
+    int cc_before = V->stock_cc_calls;
+    fw_cs_mod1 = 10u;
+    fw_ls_prog = 0u;
+    fw_rvb_preset = 1u;
+    ls_midi_rx_cc(0, 44u, 99u);   /* stock CC 44 */
+    ls_midi_rx_cc(0, 102u, 7u);   /* Link progression CC */
+    ls_midi_rx_cc(0, 110u, 80u);  /* Mod 1 CC */
+    ls_midi_rx_cc(0, 114u, 120u); /* FX preset CC */
+    assert(V->stock_cc_calls == cc_before);
+    assert(fw_ls_prog == 0u && fw_cs_mod1 == 10u && fw_rvb_preset == 1u);
+
+    /* Toggle Swarm Mode OFF via [FUNC]+[MEMORY]+[REC] (Order A), then re-enter via Order B! */
+    sim_combo_func_mem_rec();
+    assert(cs.ui_mode == CS_UI_NORMAL && ls.ui_active == 0u);
+    /* After exiting Swarm Mode, incoming CCs work normally again! */
+    ls_midi_rx_cc(0, 44u, 99u);
+    ls_midi_rx_cc(0, 110u, 25u);
+    assert(V->stock_cc_calls == cc_before + 1 && fw_cs_mod1 == 50u);
+
+    /* Order B (MEMORY -> FUNC -> REC) enters AND exits Swarm Mode cleanly */
+    sim_combo_mem_func_rec();
+    assert(cs.ui_mode == CS_UI_LINK && ls.ui_active == 1u);
+    sim_combo_mem_func_rec();
+    assert(cs.ui_mode == CS_UI_NORMAL && ls.ui_active == 0u);
+
+    /* Re-enter Swarm Mode from Step Edit via [FUNC]+[MEMORY]+[REC] for split-strip tests */
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0);
+    assert(cs.ui_mode == CS_UI_STEP_EDIT);
+    sim_combo_func_mem_rec();
+    assert(cs.ui_mode == CS_UI_LINK && ls.ui_active == 1u);
 
     /* Split strip: tap step 2 (RX_HARM_TRIAD) and step 9 (TX_HARMONY) + step 15 (SOFT_THRU) */
     cs_on_step_tap(1u << 1);  /* step 2 -> RX_HARM_TRIAD */
@@ -569,10 +677,21 @@ static void test_mode4_ui(void)
     assert(V->tx_head == 59u); /* Exact 59-byte compact live Pattern Relay packet! */
     assert(V->tx_q[5] == LS_DST_NEXT && V->tx_q[58] == 0xF7u);
 
-    /* Exit Mode 4 via 4th [MEMORY]+[REC] press: MEMORY L0 & L2 cleanly cleared! */
-    fw_mem_btn(1, 0); cs_toggle_rec();
-    assert(cs.ui_mode == CS_UI_NORMAL);
+    /* Exit Mode 4 via [MEMORY]+[REC]: MEMORY L0 & L2 cleanly cleared & CCs resumed! */
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0);
+    assert(cs.ui_mode == CS_UI_NORMAL && ls.ui_active == 0u);
     assert(V->led_rec_l2 == 0 && V->led_mem_l0 == 0 && V->led_mem_l2 == 0);
+
+    /* FUNC+MEMORY (WRITE) from Swarm Mode clears was_link on returning to Normal */
+    sim_combo_func_mem_rec();
+    assert(cs.ui_mode == CS_UI_LINK);
+    sim_func_press(); fw_mem_btn(1, 0); /* enters WRITE, exits Swarm */
+    fw_mem_btn(0, 0); sim_func_release(); /* back to Normal view 0 */
+    assert(cs.ui_mode == CS_UI_NORMAL && cs.was_link == 0u && ls.ui_active == 0u);
+    sim_combo_func_mem_rec(); /* must re-enter Swarm cleanly! */
+    assert(cs.ui_mode == CS_UI_LINK && ls.ui_active == 1u);
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0);
+    assert(cs.ui_mode == CS_UI_NORMAL && ls.ui_active == 0u);
 
     /* Catch Mode STILL protects LPG1/LPG2/SPACE in Normal Mode until crossing real values */
     cs_knob_set_param(FW_PARAM_LPG1, 880u, 1); /* real is 400 -> blocked */
@@ -592,17 +711,13 @@ static void test_mode4_ui(void)
     cs_clear_all();
     assert(fw_ls_rx == keep_rx && fw_ls_tx == keep_tx && fw_ls_depth == keep_d);
 
-    /* Re-enter Mode 4 and exit via clean FUNC tap */
-    fw_mem_btn(1, 0); cs_toggle_rec(); /* Step Edit */
-    fw_mem_btn(1, 0); cs_toggle_rec(); /* Mode Picker */
-    fw_mem_btn(1, 0); cs_toggle_rec(); /* Mode 4 */
-    assert(cs.ui_mode == CS_UI_LINK);
-    cs_on_func_press();
-    V->btn_held |= FW_BTN_FUNC; fw_view_push(0x13);
-    V->btn_held &= (uint8_t)~FW_BTN_FUNC; fw_view_pop(0x13);
+    /* Clean FUNC tap still exits Step Edit / Mode Picker, but NOT Swarm Mode */
+    fw_mem_btn(1, 0); cs_toggle_rec(); fw_mem_btn(0, 0); /* Step Edit */
+    assert(cs.ui_mode == CS_UI_STEP_EDIT);
+    sim_func_press(); sim_func_release();
     assert(cs.ui_mode == CS_UI_NORMAL);
 
-    printf("  [OK] Test 1: Mode 4 UI, sequential MEMORY<->REC blink, split strip, 3-knob Catch, REC push/beam\n");
+    printf("  [OK] Test 1: Mode 4 UI, FUNC+MEM+REC entry/exit, Swarm CC ignore, sequential blink, split strip, 3-knob Catch, REC push/beam\n");
 }
 
 /* ================================================================

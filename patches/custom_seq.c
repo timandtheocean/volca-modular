@@ -68,6 +68,7 @@ enum {
 };
 
 extern void cs_next_toggle_rec(void);
+extern uint32_t cs_next_func_rec(void);
 extern void cs_next_knob_set_param(int id, uint32_t val, int send_cc);
 extern void cs_next_pre_step(void);
 extern void cs_next_load_pat(uint32_t pat);
@@ -120,6 +121,7 @@ static struct {
     uint8_t krell_gate;
     /* UI & step-snapshot scalars */
     uint8_t ui_mode;
+    uint8_t was_link;
     uint8_t step;
     uint8_t func_used;
     uint8_t came_from_func;
@@ -152,7 +154,7 @@ static NOINLINE uint32_t cs_rnd(uint32_t range) { return fw_rand(range); }
 static NOINLINE uint32_t cs_rnd8(void)          { return fw_rand(0u) & 0xFFu; }
 static NOINLINE void cs_led(int layer, uint32_t led, int on) { fw_led_set(layer, led, on); }
 static NOINLINE void cs_led_mask(int layer, uint16_t mask)   { fw_led_set_mask(layer, 0, mask); }
-static CS_EXT2_SECT NOINLINE void cs_clear_blink(void)       { cs_led_mask(2, 0); cs_led_mask(3, 0); }
+static NOINLINE void cs_clear_blink(void)                    { cs_led_mask(2, 0); cs_led_mask(3, 0); }
 static NOINLINE void cs_set_leds(uint16_t m0, uint16_t m2)   { cs_led_mask(0, m0); cs_led_mask(2, m2); cs_led_mask(3, 0); }
 
 static NOINLINE void cs_midi_off(void)
@@ -169,7 +171,13 @@ static NOINLINE void cs_gate_midi_off(void)
     cs_midi_off();
 }
 
-static NOINLINE int cs_clamp(int v, int lo, int hi)
+#ifdef WITH_LINK_SWARM
+#define CS_SHARED
+#else
+#define CS_SHARED static
+#endif
+
+CS_SHARED NOINLINE int cs_clamp(int v, int lo, int hi)
 {
     return (v < lo) ? lo : (v > hi ? hi : v);
 }
@@ -191,7 +199,7 @@ static NOINLINE uint32_t cs_active_mode(void)
     return m;
 }
 
-static NOINLINE uint32_t cs_scale_len(void)
+CS_SHARED NOINLINE uint32_t cs_scale_len(void)
 {
     uint32_t sc = fw_scale;
     uint32_t sl = (sc < 14u) ? fw_scale_lens[sc] : 12u;
@@ -222,7 +230,7 @@ static NOINLINE uint32_t cs_find_in_list(const uint8_t *list, uint32_t cnt, uint
     return 0u;
 }
 
-static NOINLINE int cs_to_deg(int oct, int key, int slen)
+CS_SHARED NOINLINE int cs_to_deg(int oct, int key, int slen)
 {
     if (key <= 2) { key += slen; oct -= 1; }
     int rel = key - 3;
@@ -230,7 +238,7 @@ static NOINLINE int cs_to_deg(int oct, int key, int slen)
     return (oct + q) * slen + (rel - q * slen);
 }
 
-static NOINLINE void cs_from_deg(int deg, int slen, int *oct_out, int *key_out)
+CS_SHARED NOINLINE void cs_from_deg(int deg, int slen, int *oct_out, int *key_out)
 {
     deg = cs_clamp(deg, -2 * slen, 3 * slen - 1);
     int oct = 0;
@@ -328,7 +336,7 @@ static NOINLINE uint16_t cs_gravity_mask(uint32_t mod2)
     return m ? m : 0x1111u;
 }
 
-static NOINLINE void cs_reset_runtime(void)
+CS_SHARED NOINLINE void cs_reset_runtime(void)
 {
     uint8_t *p = (uint8_t *)&cs;
     for (uint32_t i = 0; i < CS_RT_SCALAR_BYTES; i++) p[i] = 0u;
@@ -337,7 +345,7 @@ static NOINLINE void cs_reset_runtime(void)
     fw_step_len   = 72u;
 }
 
-static NOINLINE void cs_flush_if_chained(void)
+CS_SHARED NOINLINE void cs_flush_if_chained(void)
 {
     uint32_t cur = fw_cur_pat;
     if (fw_chain_mask != 0 && cur < 16u && ((fw_chain_mask >> cur) & 1u))
@@ -385,7 +393,7 @@ static CS_EXT_SECT NOINLINE void cs_preview_packed(uint8_t n)
     cs_preview_note((int)((n & 0x7Fu) >> 4) - 4, (int)(n & 0x0Fu));
 }
 
-static NOINLINE void cs_show_bar(uint32_t count)
+CS_SHARED NOINLINE void cs_show_bar(uint32_t count)
 {
     cs_set_leds((count == 0u) ? 0u : (count >= 16u ? 0xFFFFu : (uint16_t)((1u << count) - 1u)), 0);
 }
@@ -437,50 +445,45 @@ static NOINLINE void cs_exit(int pop_view)
 }
 
 #ifdef WITH_LINK_SWARM
-void cs_link_flush_pat(void)       { cs_flush_if_chained(); }
-void cs_link_reset_runtime(void)   { cs_reset_runtime(); }
 void cs_link_redraw_ui(void)       { if (cs.ui_mode == CS_UI_LINK && fw_ui_view == CS_VIEW_CODE) cs_draw_ui_leds(); }
-void cs_link_show_bar(uint32_t c)  { cs_show_bar(c); }
 void cs_link_output_note(int oct, int key, int send_midi, uint32_t r3) { cs_next_set_note(oct, key, send_midi, r3); }
 void cs_link_inject_turing(int deg) { cs.turing_reg[cs.turing_pos & 0x0Fu] = (int8_t)deg; cs.turing_init = 1; }
 #endif
 
 /* ---- 1. Stock BOUNCE + STOCH mutual-exclusion bypass ---- */
 
-void cs_keep_stoch(uint32_t enable)
+static NOINLINE void cs_keep_flag(uint16_t bit)
 {
-    (void)enable;
-    if (fw_seq_flags & FW_SEQ_STOCH) fw_func_leds |= FW_SEQ_STOCH;
+    if (fw_seq_flags & bit) fw_func_leds |= bit;
 }
 
-void cs_keep_bounce(uint32_t enable)
-{
-    (void)enable;
-    if (fw_seq_flags & FW_SEQ_BOUNCE) fw_func_leds |= FW_SEQ_BOUNCE;
-}
+void cs_keep_stoch(uint32_t enable)  { (void)enable; cs_keep_flag(FW_SEQ_STOCH); }
+void cs_keep_bounce(uint32_t enable) { (void)enable; cs_keep_flag(FW_SEQ_BOUNCE); }
 
 /* ---- 2. MEMORY + REC cycle (Normal -> Step Edit -> Mode Picker -> Normal) ---- */
+
+static NOINLINE void cs_enter_ui(uint8_t mode)
+{
+    if (fw_rec_armed != 0) cs_next_toggle_rec();
+    fw_kbd_release();
+    cs.ui_mode   = mode;
+    cs.func_used = cs.came_from_func = cs.plock_leds = 0;
+    fw_view_push((int)CS_VIEW_CODE);
+}
 
 void cs_toggle_rec(void)
 {
     if (fw_btn_held & FW_BTN_MEM) {
-        cs.func_used = cs.came_from_func = cs.plock_leds = 0;
         if (cs.ui_mode == CS_UI_NORMAL) {
-            if (fw_rec_armed != 0) cs_next_toggle_rec();
             fw_mem_btn(0, 1);
-            fw_kbd_release();
             fw_close_modals();
-            cs.ui_mode       = CS_UI_STEP_EDIT;
             cs.step          = (fw_cur_step < 16u) ? fw_cur_step : 0u;
             cs.last_note_idx = 0xFFu;
-            fw_view_push((int)CS_VIEW_CODE);
+            cs_enter_ui(CS_UI_STEP_EDIT);
             return;
         }
-#ifdef WITH_LINK_SWARM
-        if (cs.ui_mode < CS_UI_LINK) {
-#else
+        cs.func_used = cs.came_from_func = cs.plock_leds = 0;
         if (cs.ui_mode < CS_UI_MODE_PICK) {
-#endif
             cs_stop_preview();
             cs_flush_if_chained();
             cs.ui_mode++;
@@ -544,8 +547,27 @@ CS_EXT_SECT void cs_on_func_press(void)
 
 CS_EXT_SECT void cs_on_close_modals(void)
 {
+#ifdef WITH_LINK_SWARM
+    if (cs.ui_mode == CS_UI_LINK) cs.was_link = 1u;
+#endif
     if (cs.ui_mode != CS_UI_NORMAL) cs_exit(0);
     fw_close_modals();
+}
+
+CS_EXT_SECT uint32_t cs_on_func_rec(void)
+{
+#ifdef WITH_LINK_SWARM
+    if ((fw_hw_btns & (FW_BTN_FUNC | FW_BTN_MEM)) == (FW_BTN_FUNC | FW_BTN_MEM)) {
+        uint8_t was = cs.was_link;
+        cs.was_link = 0u;
+        fw_btn_held &= (uint8_t)~FW_BTN_FUNC;
+        cs_led(0, 0x27u, 0);
+        fw_view_pop(0x13);
+        if (!was) cs_enter_ui(CS_UI_LINK);
+        return 1u;
+    }
+#endif
+    return cs_next_func_rec();
 }
 
 CS_EXT_SECT void cs_on_func_step(uint32_t mask)
@@ -559,10 +581,15 @@ CS_EXT_SECT void cs_view_led_update(uint32_t view)
     uint32_t cur = fw_ui_view;
 
     if (cs.ui_mode == CS_UI_NORMAL) {
-        if (cs.mod_leds && cur == 0u) {
-            cs.mod_leds    = 0;
-            cs_clear_blink();
-            fw_ui_led_view = 0xFFu;
+        if (cur == 0u) {
+#ifdef WITH_LINK_SWARM
+            cs.was_link = 0u;
+#endif
+            if (cs.mod_leds) {
+                cs.mod_leds    = 0;
+                cs_clear_blink();
+                fw_ui_led_view = 0xFFu;
+            }
         }
         fw_view_leds(view);
         return;
@@ -579,7 +606,11 @@ CS_EXT_SECT void cs_view_led_update(uint32_t view)
     if (cur == CS_VIEW_CODE) {
         if (cs.came_from_func) {
             cs.came_from_func = 0;
+#ifdef WITH_LINK_SWARM
+            if (!cs.func_used && cs.ui_mode != CS_UI_LINK) { cs_exit(1); return; }
+#else
             if (!cs.func_used) { cs_exit(1); return; }
+#endif
             cs.func_used = 0;
         }
         cs.plock_leds = 0;
@@ -718,9 +749,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
 
             if (id == FW_PARAM_LPG2) {
                 uint32_t slen  = cs_scale_len();
-                uint32_t total = slen * 3u;
-                uint32_t idx   = (val * total) >> 10;
-                if (idx >= total) idx = total - 1u;
+                uint32_t idx   = (val * (slen * 3u)) >> 10;
                 int oct      = (int)(idx / slen) - 1;
                 int key      = 3 + (int)(idx % slen);
                 uint8_t note = (uint8_t)(0x80u | ((uint32_t)(oct + 4) << 4) | ((uint32_t)key & 0x0Fu));
@@ -745,8 +774,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                     cond = (pct >= 100u) ? 0u : (uint8_t)(pct + 1u);
                 }
             } else {
-                uint32_t idx = ((val - 512u) * 14u) >> 9;
-                cond = (uint8_t)(101u + (idx > 13u ? 13u : idx));
+                cond = (uint8_t)(101u + (((val - 512u) * 14u) >> 9));
             }
             fw_step_cond[s] = cond;
             if (cond <= 100u) {
@@ -1319,10 +1347,11 @@ void cs_ms_tick(void)
 void cs_clear_all(void)
 {
     uint32_t keep_rvb = FW_U32(0x2000e0ecu);
-    uint32_t keep     = FW_U32(0x2000e3b4u);
+    volatile uint32_t *tail = &FW_U32(0x2000e3b4u);
+    uint32_t k0 = tail[0];
 #ifdef WITH_LINK_SWARM
-    uint32_t keep_ls0 = FW_U32(0x2000e3b8u);
-    uint32_t keep_ls1 = FW_U32(0x2000e3bcu);
+    uint32_t k1 = tail[1];
+    uint32_t k2 = tail[2];
 #endif
     cs_next_clear_all();
     for (uint32_t i = 0; i < 16u; i++) {
@@ -1330,10 +1359,10 @@ void cs_clear_all(void)
         cs.saved_note[i] = 0u;
     }
     FW_U32(0x2000e0ecu) = keep_rvb;
-    FW_U32(0x2000e3b4u) = keep;
+    tail[0] = k0;
 #ifdef WITH_LINK_SWARM
-    FW_U32(0x2000e3b8u) = keep_ls0;
-    FW_U32(0x2000e3bcu) = keep_ls1;
+    tail[1] = k1;
+    tail[2] = k2;
 #endif
     cs_reset_runtime();
     if (cs.ui_mode != CS_UI_NORMAL && fw_ui_view == CS_VIEW_CODE)

@@ -1,5 +1,6 @@
 /*
- * Inter-Volca Link / Swarm Engine (Mode 4 in [MEMORY] + [REC] UI Cycle).
+ * Inter-Volca Link / Swarm Engine (Mode 4 — entered/exited via [FUNC] + [MEMORY] + [REC],
+ * or exited via [MEMORY] + [REC]; ignores incoming MIDI CCs while open).
  *
  * Placed in reclaimed factory-test app flash (PATCH2 / PATCH3 — boot.bin stays
  * 100% byte-identical to stock 1.08).
@@ -119,6 +120,7 @@ static struct {
     uint8_t hocket_pend;    /* !=0 when Hocket answer note is armed */
     uint8_t hocket_note;    /* packed pattern note for Hocket answer */
     uint8_t rx_pat_pending; /* !=0 when bar-quantized Relay pattern is staged */
+    uint8_t ui_active;      /* !=0 while Mode 4 Link/Swarm UI is open (blocks incoming CCs) */
     uint8_t rec_held;       /* Mode 4 REC hold-for-beam state */
     uint8_t rec_beamed;     /* !=0 if step tapped while holding REC in Mode 4 */
     uint8_t watch_init;
@@ -152,6 +154,13 @@ static NOINLINE uint8_t ls_depth_scale(void)
     return (fw_ls_depth == 0u) ? 255u : (uint8_t)(fw_ls_depth - 1u);
 }
 
+#ifdef WITH_LINK_SWARM
+#define ls_scale_len()          ((uint8_t)cs_scale_len())
+#define ls_clamp(v,l,h)         cs_clamp((v), (l), (h))
+#define cs_link_flush_pat()     cs_flush_if_chained()
+#define cs_link_reset_runtime() cs_reset_runtime()
+#define cs_link_show_bar(c)     cs_show_bar(c)
+#else
 static NOINLINE uint8_t ls_scale_len(void)
 {
     uint32_t sc = fw_scale;
@@ -163,6 +172,7 @@ static NOINLINE int ls_clamp(int v, int lo, int hi)
 {
     return (v < lo) ? lo : (v > hi ? hi : v);
 }
+#endif
 
 static NOINLINE uint8_t ls_rate_zone(uint8_t mod2)
 {
@@ -212,6 +222,10 @@ static NOINLINE int ls_floor_div(int a, int b)
     return q;
 }
 
+#ifdef WITH_LINK_SWARM
+#define ls_deg_to_oct_key(d,s,o,k) cs_from_deg((d),(s),(o),(k))
+#define ls_oct_key_to_deg(o,k,s)   cs_to_deg((o),(k),(s))
+#else
 static NOINLINE void ls_deg_to_oct_key(int deg, int slen, int *oct_out, int *key_out)
 {
     deg = ls_clamp(deg, -2 * slen, 3 * slen - 1);
@@ -229,14 +243,14 @@ static NOINLINE int ls_oct_key_to_deg(int oct, int key, int slen)
     int q   = rel / slen;
     return (oct + q) * slen + (rel - q * slen);
 }
+#endif
 
 static NOINLINE int ls_midi_to_deg(int midi_note, int *oct_out)
 {
     uint32_t sc = fw_scale;
     int rel = midi_note - (int)fw_tonic - 60;
     if (sc == 13u) { rel = -rel; sc = 0u; }
-    int slen = (sc < 14u) ? (int)fw_scale_lens[sc] : 12;
-    if (slen <= 0 || slen > 12) slen = 12;
+    int slen = (int)ls_scale_len();
     uint8_t off = (sc < 14u) ? fw_scale_offs[sc] : 0u;
     int oct = ls_floor_div(rel, 12);
     int rem = rel - oct * 12;
@@ -692,7 +706,7 @@ static NOINLINE void ls_handle_sysex(void)
 }
 
 /* ---- Hook 1: Unhide power-on MEMORY Device ID (1-16) & FUNC MIDI toggles ---- */
-LS_SEC3 uint32_t ls_always_true(void)
+uint32_t ls_always_true(void)
 {
     return 1u;
 }
@@ -819,6 +833,7 @@ LS_SEC4 uint32_t ls_midi_rx_pop(void)
 /* ---- Hook 3: Custom MIDI CCs 102..109 (chains cleanly to stock CC 40..49) ---- */
 LS_SEC3 void ls_midi_rx_cc(int ch, uint32_t cc, uint32_t val)
 {
+    if (ls.ui_active) return;
     if (cc >= 102u && cc <= 109u) {
         uint8_t me = ls_my_id();
         if (ch == (int)me || (ch == 15 && fw_ls_rx != LS_RX_OFF)) {
@@ -1186,6 +1201,7 @@ LS_SEC3 void ls_on_ms_tick(void)
 /* ---- Mode 4 UI Callbacks (MEMORY <-> REC Sequential Blink + Split Strip) ---- */
 LS_SEC3 void ls_ui_draw_leds(void)
 {
+    ls.ui_active = 1u;
     uint16_t solid = (uint16_t)((uint32_t)fw_ls_tx << 8);      /* Steps 9..16: TX toggles */
     uint16_t blink = (uint16_t)(1u << (fw_ls_rx & 7u));        /* Steps 1..8 : active RX  */
     fw_led_set_mask(0, 0, solid);
@@ -1205,6 +1221,7 @@ LS_SEC3 void ls_ui_draw_leds(void)
 
 LS_SEC2 void ls_ui_on_exit(void)
 {
+    ls.ui_active   = 0u;
     ls.rec_held    = 0u;
     ls.rec_beamed  = 0u;
     ls.knob_led_ms = 0u;
@@ -1212,7 +1229,7 @@ LS_SEC2 void ls_ui_on_exit(void)
     fw_led_set(2, 0x26u, 0);
 }
 
-LS_SEC3 void ls_ui_on_rec_press(void)
+LS_SEC2 void ls_ui_on_rec_press(void)
 {
     ls.rec_held   = 1u;
     ls.rec_beamed = 0u;

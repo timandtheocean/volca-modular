@@ -22,18 +22,19 @@ This firmware keeps **100% of stock volca modular functionality intact** while a
 
 ## 1. Quick-Reference Cheat Sheet
 
-### Mode Cycle (`[MEMORY] + [REC]`)
-Hold **`MEMORY`** and press **`REC`** at any time (stopped or playing) to cycle through the four UI modes:
+### Mode Cycle (`[MEMORY] + [REC]`) & Link / Swarm (`[FUNC] + [MEMORY] + [REC]`)
+Hold **`MEMORY`** and press **`REC`** at any time (stopped or playing) to cycle between the everyday edit modes:
 
-| Press `[MEMORY] + [REC]` | Mode | `REC` LED | `MEMORY` LED | Step LEDs 1–16 |
+| Shortcut | Mode | `REC` LED | `MEMORY` LED | Step LEDs 1–16 |
 |---|---|---|---|---|
 | *(Default)* | **Normal Mode** | Stock (off / solid Live REC) | Stock (off / solid when held) | Stock keyboard / playhead |
-| **1st press** | **Step Edit Mode** | **Blinking** | **Off** | Solid = steps with notes · Blinking = selected step |
-| **2nd press** | **Mode Picker (1–16)** | **Blinking** *(in sync)* | **Blinking** *(in sync)* | Blinking LED = active Sequencer Mode (1–16) |
-| **3rd press** | **Link / Swarm Mode** | **Alternating blink** | **Alternating blink** *(sequential `MEM ↔ REC`)* | **1–8** (blinking) = RX Mode · **9–16** (solid) = TX & Routing |
-| **4th press** | **Back to Normal** | Stock | Stock | Stock |
+| **`[MEMORY] + [REC]` (1st)** | **Step Edit Mode** | **Blinking** | **Off** | Solid = steps with notes · Asymmetric pulse = selected step |
+| **`[MEMORY] + [REC]` (2nd)** | **Mode Picker (1–16)** | **Blinking** *(in sync)* | **Blinking** *(in sync)* | Blinking LED = active Sequencer Mode (1–16) |
+| **`[MEMORY] + [REC]` (3rd)** | **Back to Normal** | Stock | Stock | Stock |
+| **`[FUNC] + [MEMORY] + [REC]`** | **Link / Swarm Mode** *(toggle)* | **Alternating blink** | **Alternating blink** *(sequential `MEM ↔ REC`)* | **1–8** (blinking) = RX Mode · **9–16** (solid) = TX & Routing |
 
-- **Instant Exit**: cleanly **tap `FUNC`** (press and release without turning a knob or pressing `FUNC + step`) from Step Edit, Mode Picker, or Link / Swarm Mode to return straight to Normal Mode.
+- **Entering & Exiting Link / Swarm Mode**: hold **`FUNC` + `MEMORY`** (in either order) and press **`REC`** to enter Link / Swarm Mode directly from Normal, Step Edit, or Mode Picker. While inside Link / Swarm Mode, **all incoming MIDI CCs are ignored** (MIDI Clock, Notes, Link SysEx, and Thru still work) and tapping `FUNC` alone stays in Swarm Mode; exit back to Normal with **`[MEMORY] + [REC]`** or **`[FUNC] + [MEMORY] + [REC]`** (incoming CCs resume immediately on exit).
+- **Instant Exit (Step Edit / Mode Picker)**: cleanly **tap `FUNC`** (press and release without turning a knob or pressing `FUNC + step`) from Step Edit or Mode Picker to return straight to Normal Mode.
 - **Quick Jump**: pressing **`REC`** alone inside **Mode Picker** jumps directly to **Step Edit Mode**; inside **Link / Swarm Mode**, tapping **`REC`** immediately pushes your current pattern via live SysEx (and **holding `REC` + tapping step `1–16`** beams directly to Device ID `1–16`).
 - **Switch Patterns While Editing**: hold **`MEMORY`** inside any editor page to view/select patterns normally — `MEMORY` LED switches to solid while held, then restores your editor LEDs on release.
 
@@ -139,7 +140,8 @@ You flash the **exact same WAV** (`build/all/volcamodular_0108_mod.wav`) onto ev
 3. Press **`REC`** to save to flash (`PLAY` cancels).
 *(Holding **`FUNC`** at power-on also always exposes MIDI Clock RX on step 6 and MIDI Note/CC RX on step 7.)*
 
-### Split Strip Controls Inside Mode 4 (`[MEMORY] + [REC]` 3rd Press)
+### Split Strip Controls Inside Mode 4 (`[FUNC] + [MEMORY] + [REC]`)
+*(Enter by holding `FUNC` + `MEMORY` in either order and pressing `REC`; exit with `[MEMORY] + [REC]` or `[FUNC] + [MEMORY] + [REC]`. Incoming MIDI CCs are ignored while this screen is open and resume normally on exit.)*
 
 | Steps | Function | LED |
 |---|---|---|

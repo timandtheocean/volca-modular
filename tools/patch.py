@@ -155,6 +155,7 @@ PATCHES = {
         (0x08010EFC, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on Scale/Tonic
         (0x0801104C, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on Active Step
         (0x080110BE, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on Step Rec
+        (0x080110CA, FW_IS_CHAINED, 'cs_on_func_rec', 'cs_next_func_rec'),  # FUNC+MEM+REC -> Swarm
         (0x0801140E, FW_FUNC_STEP_BTN, 'cs_on_func_step'),    # mark FUNC used on FUNC+step
         (0x08010C36, FW_VIEW_LEDS, 'cs_view_led_update'),     # UI LEDs, tap-FUNC exit, meter restore
         (0x08011432, FW_ACTIVE_TAP, 'cs_on_step_tap'),        # step select / mode pick / release

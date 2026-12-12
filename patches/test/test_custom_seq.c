@@ -246,6 +246,7 @@ static uint32_t fw_rand(uint32_t range)
 }
 
 void cs_next_toggle_rec(void) { next_rec_calls++; fw_rec_armed = (uint8_t)!fw_rec_armed; }
+uint32_t cs_next_func_rec(void) { return 0u; }
 void cs_next_knob_set_param(int id, uint32_t val, int send_cc)
 {
     (void)send_cc;

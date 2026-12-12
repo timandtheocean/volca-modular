@@ -25,9 +25,9 @@ All patches execute out of application flash (`0x08010000–0x0801FFFF`) while l
 
 | File | Modules Included | Patch Flash / PRAM `.bss` |
 |---|---|---|
-| `build/all/volcamodular_0108_mod.wav` | `link_swarm` + `custom_seq` + `chain_rec` + `seq_midi_out` + `cc_takeover` + `reverb` | 19,410 B / 428 B (+ 32,032 B DSP SRAM) |
+| `build/all/volcamodular_0108_mod.wav` | `link_swarm` + `custom_seq` + `chain_rec` + `seq_midi_out` + `cc_takeover` + `reverb` | 19,374 B / 430 B (+ 32,032 B DSP SRAM) |
 | `build/reverb/volcamodular_0108_reverb.wav` | `reverb` (16-preset Stereo Delay + Dattorro/Beads Reverb) | 4,300 B / 0 B (+ 32,032 B DSP SRAM) |
-| `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` (16 generative modes + Step Edit + Catch Mode) | 6,666 B / 104 B |
+| `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` (16 generative modes + Step Edit + Catch Mode) | 6,658 B / 104 B |
 | `build/step_edit/volcamodular_0108_step_edit.wav` | `step_edit` (standalone Step Edit + probability / `A:B` conditions) | 2,228 B / 28 B |
 | `build/chain_rec/volcamodular_0108_chain_rec.wav` | `chain_rec` (live, 64-step motion & step recording across chains) | 1,148 B / 4 B |
 | `build/bounce_stoch/volcamodular_0108_bounce_stoch.wav` | `bounce_stoch` (simultaneous Bounce + Stochastic playback) | 872 B / 6 B |
@@ -87,6 +87,7 @@ Stock 1.08 leaves several zeroed regions inside each `0x300`-byte pattern record
 - Implements 4-channel Soft-Takeover Catch (`CS_CATCH_N = 4` covering `FW_PARAM_TIME=6`, `FW_PARAM_LPG1=7`, `FW_PARAM_LPG2=8`, `FW_PARAM_SPACE=9`) so `[MEM] + knob`, `[FUNC] + knob`, Step Edit direct knob turns, and Mode 4 Link knob turns never jump underlying synth parameters.
 
 ### 3. `patches/link_swarm.c` — Inter-Volca MIDI SysEx & Harmony Engine
+- Entered/exited directly via **`[FUNC] + [MEMORY] + [REC]`** (hooked at `0x080110CA` via `fw_hw_btns`, works in either `FUNC`/`MEMORY` press order, removed from the everyday `[MEMORY] + [REC]` cycle; `[MEMORY] + [REC]` also exits back to Normal). While the Link/Swarm UI is open (`ls.ui_active`), `ls_midi_rx_cc` ignores all incoming MIDI CCs (resuming automatically on exit).
 - Intercepts `fw_midi_rx_pop` (`0x08016B7A`) to parse non-commercial SysEx frames (`F0 7D 56 <cmd> <src> <dst> <ttl> <payload...> F7`) without disturbing stock Korg `F0 42` / `F0 7E` SysEx or interleaved `0xF8` real-time clock bytes.
 - Packs 37 bytes of pattern notes, step conditions, and sequencer mode state into 44 7-bit MIDI data bytes (59 B total SysEx frame, ~19 ms on wire at 31,250 baud) with ring loop protection (`src_id != me` and decrementing `TTL`).
 
