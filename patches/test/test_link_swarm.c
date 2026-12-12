@@ -1053,8 +1053,12 @@ static void test_midi_options(void)
     assert(fw_rvb_drive == 0u && (fw_rvb_flags & 2u));
     ls_midi_rx_cc(ch, 113u, 60u);
     assert(fw_rvb_drive == 120u);
-    ls_midi_rx_cc(ch, 114u, 127u);
-    assert(fw_rvb_preset == 15u && fw_rvb_flags == 0u);
+    ls_midi_rx_cc(ch, 115u, 16u); /* CV Target 1 (Preset Scan) */
+    assert((fw_rvb_flags >> 4) == 1u);
+    ls_midi_rx_cc(ch, 114u, 127u); /* Preset 16 preserves CV target */
+    assert(fw_rvb_preset == 15u && (fw_rvb_flags & 0x0Fu) == 0u && (fw_rvb_flags >> 4) == 1u);
+    ls_midi_rx_cc(ch, 115u, 127u); /* CV Target 7 (Mod Depth) */
+    assert((fw_rvb_flags >> 4) == 7u);
     ls_midi_rx_cc(ch, 110u, 10u);
     assert(fw_cs_mod1 == 20u);
     ls_midi_rx_cc((ch + 1) & 15, 110u, 99u); /* other channel ignored */

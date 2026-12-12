@@ -1,4 +1,4 @@
-# Korg volca modular – Custom Firmware & Reverse Engineering
+# Korg volca modular – C266 mod
 
 ![Korg volca modular](docs/KorgVolcaModular.jpg)
 
@@ -25,9 +25,9 @@ All patches execute out of application flash (`0x08010000–0x0801FFFF`) while l
 
 | File | Modules Included | Patch Flash / PRAM `.bss` |
 |---|---|---|
-| `build/all/volcamodular_0108_mod.wav` | `link_swarm` + `custom_seq` + `chain_rec` + `seq_midi_out` + `cc_takeover` + `reverb` | 18,710 B / 402 B (+ 32,028 B DSP SRAM) |
-| `build/reverb/volcamodular_0108_reverb.wav` | `reverb` (16-preset Stereo Delay + Dattorro/Beads Reverb) | 3,984 B / 0 B (+ 32,028 B DSP SRAM) |
-| `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` (16 generative modes + Step Edit + Catch Mode) | 6,574 B / 82 B |
+| `build/all/volcamodular_0108_mod.wav` | `link_swarm` + `custom_seq` + `chain_rec` + `seq_midi_out` + `cc_takeover` + `reverb` | 19,410 B / 428 B (+ 32,032 B DSP SRAM) |
+| `build/reverb/volcamodular_0108_reverb.wav` | `reverb` (16-preset Stereo Delay + Dattorro/Beads Reverb) | 4,300 B / 0 B (+ 32,032 B DSP SRAM) |
+| `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` (16 generative modes + Step Edit + Catch Mode) | 6,666 B / 104 B |
 | `build/step_edit/volcamodular_0108_step_edit.wav` | `step_edit` (standalone Step Edit + probability / `A:B` conditions) | 2,228 B / 28 B |
 | `build/chain_rec/volcamodular_0108_chain_rec.wav` | `chain_rec` (live, 64-step motion & step recording across chains) | 1,148 B / 4 B |
 | `build/bounce_stoch/volcamodular_0108_bounce_stoch.wav` | `bounce_stoch` (simultaneous Bounce + Stochastic playback) | 872 B / 6 B |
@@ -46,9 +46,9 @@ All patches execute out of application flash (`0x08010000–0x0801FFFF`) while l
 | **Application Flash** | `0x08010000–0x0801FFFF` | 64 KiB | Main synth/sequencer firmware (`KORG1C` header, checksum at `0x0801FFF8`) |
 | **`PREVERB` Flash Slot** | `0x08015CF4–0x080167F3` | 2,816 B | In-place `.text_reverb` DSP audio loop & `.rodata.reverb` preset tables |
 | **`PATCH2..4` Flash Slots** | `0x08018120–0x0801A1A3` | 8,180 B | Reclaimed factory-test regions (`.text_ext`, `.text_ext2`, `.text_ext3`; `0x08019340–0x080193CB` preserved for bootloader, `0x08019B64` stubbed with `bx lr; nop`) |
-| **`PATCH5` Flash Slot** | `0x08017504–0x080176BB` | 440 B | Reclaimed factory hardware-test routine (`.text_ext4`: MIDI options / Thru / CC 110–114) |
+| **`PATCH5` Flash Slot** | `0x08017504–0x080176BB` | 440 B | Reclaimed factory hardware-test routine (`.text_ext4`: MIDI options / Thru / CC 110–115) |
 | **`PATCH` Flash Slot** | `0x0801E0A0–0x0801FFEF` | 8,016 B | Unused tail of app sector (`.text`, `.rodata`) |
-| **DSP Lower SRAM** | `0x20000000–0x20007FFF` | 32 KiB | `vm_reverb_t` (`32,028 B`: 12 coprime Dattorro delay lines + 2,048-float Delay line + state) |
+| **DSP Lower SRAM** | `0x20000000–0x20007FFF` | 32 KiB | `vm_reverb_t` (`32,032 B`: 12 coprime Dattorro delay lines + 2,048-float Delay line + state) |
 | **Pattern SRAM** | `0x20008000–0x2000AFFF` | 12 KiB | 16 × `0x300`-byte pattern slots (`PTHD`..`PTFT`); active edit buffer at `0x2000E0C4` |
 | **Firmware Globals & Stack** | `0x2000B000–0x2000E4D8` | ~13.2 KiB | I2S DMA buffers (`0x2000BC20`), UI/sequencer state, active pattern buffer |
 | **`PRAM` Patch `.bss`** | `0x2000E800–0x2000EDFF` | 1,536 B | Zero-initialized patch state (stack grows down from `0x20010000`) |
@@ -59,7 +59,7 @@ Stock 1.08 leaves several zeroed regions inside each `0x300`-byte pattern record
 
 | Offset | Active RAM Address | Size | Field(s) |
 |---|---|---|---|
-| `+0x028..+0x02B` | `0x2000E0EC–0x2000E0EF` | 4 B | `fw_rvb_preset` (`0..15`), `fw_rvb_decay` (`0..255`), `fw_rvb_drive` (`0`=Clean, `1..255`=Tape), `fw_rvb_flags` |
+| `+0x028..+0x02B` | `0x2000E0EC–0x2000E0EF` | 4 B | `fw_rvb_preset` (`0..15`), `fw_rvb_decay` (`0..255`), `fw_rvb_drive` (`0`=Clean, `1..255`=Tape), `fw_rvb_flags` (bits `0..1`=init, bits `4..6`=CV target `0..7`) |
 | `+0x2E0..+0x2EF` | `0x2000E3A4–0x2000E3B3` | 16 B | `fw_step_cond[0..15]` (`0`=100%, `1..100`=`0..99%` prob, `101..114`=`1:2..8:8` `A:B`) |
 | `+0x2F0..+0x2F3` | `0x2000E3B4–0x2000E3B7` | 4 B | `fw_cs_mode` (`0..15`), `fw_cs_mod1` (`0..255`), `fw_cs_mod2` (`0..255`), `fw_cs_flags` |
 | `+0x2F4..+0x2FB` | `0x2000E3B8–0x2000E3BF` | 8 B | `fw_ls_rx`, `fw_ls_tx`, `fw_ls_mod1`, `fw_ls_mod2`, `fw_ls_target`, `fw_ls_depth`, `fw_ls_prog`, `fw_ls_flags` |
@@ -78,10 +78,11 @@ Stock 1.08 leaves several zeroed regions inside each `0x300`-byte pattern record
   - When `drive == 0` (`[MEM] + LPG2` full CCW): bypasses `lp_in` and `rvb_fast_tanh` Pade saturation.
   - When `drive > 0`: engages Mode 4 `[TAPE]` input LP roll-off (`0.75 -> 0.375`), loop damping (`0.625 -> 0.25`), rational Pade `tanh` harmonic saturation, and LFO excursion.
   - Feedback stability & clipping protection: `rvb_drive_and_limit()` applies saturation and a smooth passivity ceiling (`0.82 + 0.28 * tanh(...)`) *after* summing input + feedback (`d + fb * krt`). Master output uses a C1-continuous soft-knee limiter (`rvb_out_soft_clip`, linear in `[-0.75, +0.75]`, asymptotic to `±1.0`) followed by single-cycle Cortex-M4F `vcvt.s32.f32` hardware saturation.
-- **Knob vs. CV Separation**: Reads `fw_space_knob` (`0x2000D57A`) for Dry/Wet mix and `fw_space_cv` (`0x2000D57C`, with 2-LSB ADC hysteresis + per-sample smoothing) for Reverb Decay (Presets `0..7`) or Delay Time only (Presets `8..15`).
+- **Knob vs. CV Separation & Configurable CV Target**: Reads `fw_space_knob` (`0x2000D57A`) for Dry/Wet mix and `fw_space_cv` (`0x2000D57C`, with 2-LSB ADC hysteresis + per-sample smoothing) routed to one of 8 per-pattern targets via `[MEMORY] + LPG1` or `CC 115`: Auto (Decay 1–8 / Delay Time 9–16 + Dry/Wet), FX Preset Scan (1–16), Dry/Wet only, Decay/Feedback, Delay Time/Diffusion, Tape Drive, Tone/Damping, or Mod Depth & Stereo Width.
 
 ### 2. `patches/custom_seq.c` — 16-Mode Generative Sequencer, Step Edit & Catch Engine
 - Hooks UI modal transitions (`0x08010C36`, `0x08010F78`, `0x080110BA`, `0x08011432`), knob scan (`0x08010828`), sequencer step advance (`0x08013860`, `0x08013992`, `0x080139BA`), sub-tick interpolation (`0x08013B14`), and pitch calculation (`0x080129C4`).
+- Step Edit Mode tracks per-step removed notes (`saved_note[16]`) so `REC` removes a note and pressing `REC` again recovers or adds a note (with stopped pitch preview and 0%-prob guard), using bootloader Layer 3's asymmetric 20%/80% pulse to visually distinguish occupied vs. empty selected steps.
 - Keeps all hot runtime state in the first 32 bytes of `static struct cs` so Cortex-M4 Thumb code uses 16-bit `ldrb`/`strb` encodings.
 - Implements 4-channel Soft-Takeover Catch (`CS_CATCH_N = 4` covering `FW_PARAM_TIME=6`, `FW_PARAM_LPG1=7`, `FW_PARAM_LPG2=8`, `FW_PARAM_SPACE=9`) so `[MEM] + knob`, `[FUNC] + knob`, Step Edit direct knob turns, and Mode 4 Link knob turns never jump underlying synth parameters.
 

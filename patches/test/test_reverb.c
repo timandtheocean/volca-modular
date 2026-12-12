@@ -272,10 +272,96 @@ static void test_dsp_all_16_presets_and_clipping(void)
     assert(f_energy > 1e-5);
 }
 
+static void test_cv_destinations(void)
+{
+    vm_reverb_t r;
+    vm_reverb_init(&r);
+    vm_reverb_set_preset(&r, 0u); /* Tight Room (Reverb, Clean) */
+    vm_reverb_set_amount(&r, 0.5f);
+    vm_reverb_set_decay(&r, 0.25f);
+    vm_reverb_set_drive(&r, 0.0f);
+    vm_reverb_set_cv(&r, 0.0f);
+    float base_wet = r.wet_target;
+
+    /* 1. Preset Scan: CV scans all 16 presets without moving Dry/Wet */
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_PRESET);
+    vm_reverb_set_cv(&r, 0.0f);
+    assert(near_f(r.dly_mix, 0.0f, 1e-6f));
+    vm_reverb_set_cv(&r, 11.0f / 15.0f); /* Preset 12: Vintage Tape Echo */
+    assert(near_f(r.wet_target, base_wet, 1e-6f));
+    assert(r.dly_mix > 0.5f && r.tank_sat > 0.2f);
+    vm_reverb_set_cv(&r, 1.0f); /* Preset 16: Dub Tape Space */
+    assert(r.dly_mix > 0.2f && r.krt > 0.85f && r.tank_sat > 0.5f);
+    /* Modulating CV across all 16 presets produces finite, bounded stereo audio */
+    int32_t in[16], out[32];
+    for (int i = 0; i < 16; i++) in[i] = (i & 1) ? 0x20000000 : -0x20000000;
+    for (int s = 0; s < 32; s++) {
+        vm_reverb_set_cv(&r, (float)s / 31.0f);
+        vm_reverb_process(&r, out, in, 16);
+        for (int i = 0; i < 32; i++) assert(out[i] <= 0x7FFFFFFF && out[i] >= -0x7FFFFFFF - 1);
+    }
+
+    /* 2. Dry/Wet only: CV opens wet without changing decay or delay time */
+    vm_reverb_set_preset(&r, 9u); /* Clean Stereo Delay */
+    vm_reverb_set_amount(&r, 0.4f);
+    vm_reverb_set_decay(&r, 0.3f);
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_WET);
+    vm_reverb_set_cv(&r, 0.0f);
+    float w0 = r.wet_target, k0 = r.krt, d0 = r.dly_target;
+    vm_reverb_set_cv(&r, 0.8f);
+    assert(r.wet_target > w0 && near_f(r.krt, k0, 1e-6f) && near_f(r.dly_target, d0, 1e-6f));
+
+    /* 3. Decay / Feedback: CV sweeps BOTH krt and dly_fb (even on Delay presets!) */
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_DECAY);
+    vm_reverb_set_cv(&r, 0.0f);
+    w0 = r.wet_target; k0 = r.krt; d0 = r.dly_target;
+    float fb0 = r.dly_fb;
+    vm_reverb_set_cv(&r, 0.9f);
+    assert(near_f(r.wet_target, w0, 1e-6f) && near_f(r.dly_target, d0, 1e-6f));
+    assert(r.krt > k0 && r.dly_fb > fb0);
+
+    /* 4. Delay Time / Diffusion */
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_DLY);
+    vm_reverb_set_cv(&r, 0.0f);
+    w0 = r.wet_target; d0 = r.dly_target;
+    vm_reverb_set_cv(&r, 0.8f);
+    assert(near_f(r.wet_target, w0, 1e-6f) && r.dly_target > d0);
+    vm_reverb_set_preset(&r, 0u); /* Reverb preset: CV modulates tank diffusion */
+    vm_reverb_set_cv(&r, 0.0f);
+    float df0 = r.diff1;
+    vm_reverb_set_cv(&r, 1.0f);
+    assert(r.diff1 > df0 && r.diff1 <= 0.875f + 1e-6f);
+
+    /* 5. Tape Drive */
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_DRIVE);
+    vm_reverb_set_drive(&r, 0.0f);
+    vm_reverb_set_cv(&r, 0.0f);
+    assert(near_f(r.tank_sat, 0.0f, 1e-6f));
+    vm_reverb_set_cv(&r, 0.9f);
+    assert(r.tank_sat > 0.5f && r.in_lp < 0.6f);
+
+    /* 6. Tone / Damping */
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_DAMP);
+    vm_reverb_set_cv(&r, 0.0f);
+    float damp0 = r.damp_c, lp0 = r.in_lp;
+    vm_reverb_set_cv(&r, 1.0f);
+    assert(r.damp_c < damp0 * 0.35f && r.in_lp < lp0 * 0.35f);
+
+    /* 7. Mod Depth & Stereo Width (strictly clamped <= 10.5 samples) */
+    vm_reverb_set_cv_dst(&r, VM_RVB_CV_MOD);
+    vm_reverb_set_amount(&r, 0.1f);
+    vm_reverb_set_drive(&r, 1.0f);
+    vm_reverb_set_cv(&r, 0.0f);
+    float m0 = r.mod_amp, sw0 = r.stereo_width;
+    vm_reverb_set_cv(&r, 1.0f);
+    assert(r.mod_amp > m0 && r.mod_amp <= 10.5f + 1e-6f && r.stereo_width > sw0);
+}
+
 int main(void)
 {
     test_sram_fit_and_init();
     test_presets_decay_drive_and_cv();
+    test_cv_destinations();
     test_wet_filters_and_cv_zipper_free();
     test_dsp_all_16_presets_and_clipping();
     printf("test_reverb: all checks passed (sizeof(vm_reverb_t) = %zu B)\n", sizeof(vm_reverb_t));

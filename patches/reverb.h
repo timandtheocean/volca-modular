@@ -5,8 +5,16 @@
  * 2.8 KiB reverb flash slot (.text_reverb at 0x08015CF4).
  *
  * Panel & CV Controls:
- *   - SPACE OUT knob       : Dry/Wet mix & stereo width (CV adds to it, like stock)
- *   - SPACE OUT CV input   : Modulates Reverb Decay (Presets 1-8) or Delay Time (Presets 9-16)
+ *   - SPACE OUT knob       : Dry/Wet mix & stereo width (CV adds to it in Auto / Dry/Wet modes)
+ *   - SPACE OUT CV input   : Configurable target via [MEMORY] + LPG1 (or CC 115, saved per pattern):
+ *                              1 = Auto (Default: Dry/Wet + Reverb Decay 1-8 / Delay Time 9-16)
+ *                              2 = FX Preset Scan (scans Presets 1-16 from selected base preset)
+ *                              3 = Dry/Wet Mix only (stock SPACE CV behavior)
+ *                              4 = Reverb Decay / Delay Feedback (dub swells)
+ *                              5 = Delay Time (9-16) / Tank Diffusion (1-8)
+ *                              6 = Tape Drive / Saturation (Clean -> Mode 4 [TAPE])
+ *                              7 = Wet Tone / Damping (open -> dark dub tail)
+ *                              8 = Tank Mod Depth & Stereo Width (subtle -> lush chorus)
  *   - [MEMORY] + SPACE OUT : Select Preset 1-16 (shown on Step LEDs 1-16, saved per pattern):
  *                              1-8  = Reverb Presets (Room, Plate, Chamber, Hall, Spring,
  *                                     Clouds, Cathedral, Infinite Tape Cloud)
@@ -14,6 +22,7 @@
  *                                     Ping-Pong, Tape Echo, Slap+Plate, Echo+Hall,
  *                                     Ping-Pong+Clouds, Dub Tape Space)
  *   - [MEMORY] + TIME      : Adjust Reverb Decay / Delay Feedback (Step LEDs 1-16 bar)
+ *   - [MEMORY] + LPG1      : Select SPACE OUT CV Input Target 1-8 (Step LEDs 1-8)
  *   - [MEMORY] + LPG2      : Adjust Tape Quality Drive (Step LEDs 1-16 bar):
  *                              0 (CCW)  = Clean Mode (no quality DSP: bypasses saturation,
  *                                         input LP & tape warble)
@@ -40,6 +49,20 @@ typedef enum {
 
 /* 16 Space Out Presets (0..7 = Reverb, 8..15 = Delay & Delay->Reverb) */
 #define VM_RVB_NUM_PRESETS 16u
+
+/* 8 selectable SPACE OUT CV input destinations ([MEMORY] + LPG1 or CC 115) */
+typedef enum {
+    VM_RVB_CV_AUTO   = 0, /* Default: Dry/Wet + Reverb Decay (1-8) / Delay Time (9-16) */
+    VM_RVB_CV_PRESET = 1, /* Scan through FX Presets 1-16 from base preset */
+    VM_RVB_CV_WET    = 2, /* Dry/Wet mix & stereo width only (stock) */
+    VM_RVB_CV_DECAY  = 3, /* Reverb Decay (1-8) & Delay Feedback (9-16) */
+    VM_RVB_CV_DLY    = 4, /* Delay Time (9-16) / Tank Diffusion (1-8) */
+    VM_RVB_CV_DRIVE  = 5, /* Clean -> Mode 4 [TAPE] Drive & Saturation */
+    VM_RVB_CV_DAMP   = 6, /* Wet Tone / Loop Damping (bright -> dark dub) */
+    VM_RVB_CV_MOD    = 7, /* Tank LFO Modulation Depth & Stereo Width */
+} vm_reverb_cv_dst_t;
+
+#define VM_RVB_NUM_CV_DSTS 8u
 
 /* Coprime Dattorro delay line lengths + 2,048-sample circular Delay buffer
  * (7,942 floats = 31,768 B; total struct size < 32 KiB below 0x20008000) */
@@ -104,11 +127,12 @@ typedef struct vm_reverb {
 
     /* Control parameters */
     uint8_t  quality;               /* 0 = Clean, >0 = Mode 4 [TAPE] */
+    uint8_t  cv_dst;                /* SPACE OUT CV target (vm_reverb_cv_dst_t, 0..7) */
     uint8_t  raw_decay;             /* cached per-pattern decay byte (0..255) */
     uint8_t  raw_drive;             /* cached per-pattern drive byte (0..255) */
-    uint8_t  catch_locked[3];       /* standalone knob catch flags (TIME, LPG2, SPACE) */
-    int8_t   catch_side[3];         /* standalone knob catch directions */
-    uint16_t catch_target[3];       /* standalone knob catch targets (10-bit) */
+    uint8_t  catch_locked[4];       /* standalone knob catch flags (TIME, LPG1, LPG2, SPACE) */
+    int8_t   catch_side[4];         /* standalone knob catch directions */
+    uint16_t catch_target[4];       /* standalone knob catch targets (10-bit) */
     int32_t  last_raw_param;        /* cached raw knob/CV/pattern state key */
 
     float    amount;                /* normalized SPACE OUT knob Dry/Wet amount (0..1) */
@@ -165,8 +189,11 @@ void vm_reverb_set_decay(vm_reverb_t *r, float decay);
 /* Set Tape Quality Drive in [0.0f, 1.0f] ([MEM] + LPG2: 0.0f = Clean, >0.0f = Mode 4 [TAPE]). */
 void vm_reverb_set_drive(vm_reverb_t *r, float drive);
 
-/* Set SPACE OUT CV modulation in [0.0f, 1.0f] (controls Reverb Decay or Delay Time). */
+/* Set SPACE OUT CV modulation in [0.0f, 1.0f] (routed according to cv_dst). */
 void vm_reverb_set_cv(vm_reverb_t *r, float cv);
+
+/* Set SPACE OUT CV input target 0..7 ([MEM] + LPG1 or CC 115). */
+void vm_reverb_set_cv_dst(vm_reverb_t *r, uint8_t dst);
 
 /* Backwards-compatible quality setter (0 = Clean drive 0, 1..3 = Tape drive). */
 void vm_reverb_set_quality(vm_reverb_t *r, uint8_t quality);

@@ -208,22 +208,39 @@ static __attribute__((noinline)) float REVERB_SECT rvb_dly_read_frac(
     return d0 + frac * (buf[i1] - d0);
 }
 
-/* Recompute Delay + Reverb parameters from amount, cv, preset, decay, and drive */
+/* Recompute Delay + Reverb parameters from amount, cv, cv_dst, preset, decay, and drive */
 static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
 {
-    float cv  = r->cv;
-    float x   = r->amount + cv; /* CV opens the wet amount like stock, so a patched CV is always audible */
-    if (x > 1.0f)
-        x = 1.0f;
-    float dec = r->decay;
-    float drv = r->drive;
+    uint32_t dst = r->cv_dst & 7u;
+    float cv     = r->cv;
+    float x      = r->amount;
+    if ((dst & 5u) == 0u) { /* VM_RVB_CV_AUTO (0) or VM_RVB_CV_WET (2) */
+        x += cv;
+        if (x > 1.0f)
+            x = 1.0f;
+    }
 
     uint32_t p = r->preset & 0x0Fu;
-    const rvb_preset_t *pr = &rvb_presets[p];
-    uint32_t style = pr->cfg & 3u;
-    float fstyle   = (float)style * 0.125f;
+    float dec  = r->decay;
+    float drv  = r->drive;
+    uint32_t step = 0u;
 
-    /* Piecewise wet target curve (SPACE OUT knob + CV) */
+    if (dst == VM_RVB_CV_PRESET) {
+        step = (uint32_t)(cv * 15.0f + 0.5f);
+        p    = (p + step) & 0x0Fu;
+    } else if (dst == VM_RVB_CV_DRIVE) {
+        drv += cv * (1.0f - drv);
+    }
+
+    const rvb_preset_t *pr = &rvb_presets[p];
+    if (step != 0u) {
+        dec = (float)pr->def_decay * (1.0f / 256.0f);
+        drv = (float)pr->def_drive * (1.0f / 256.0f);
+    }
+    uint32_t style = pr->cfg & 3u;
+    float fstyle   = (float)style * 0.0625f; /* 0.50 * style * 0.125 */
+
+    /* Piecewise wet target curve (SPACE OUT knob, plus CV in Auto / Dry-Wet modes) */
     float w;
     if (x < 0.25f)
         w = x + x;
@@ -231,38 +248,40 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
         w = x * 0.5f + 0.375f;
     else
         w = x * 1.75f - 0.75f;
-    r->wet_target   = w * 0.01f;
-    float sw        = x * 0.875f + 0.125f;
+    r->wet_target = w * 0.01f;
+
+    float sw = x * 0.875f + 0.125f;
+    if (dst == VM_RVB_CV_MOD)
+        sw += cv * 0.375f;
     r->stereo_width = (sw > 0.5f) ? 0.5f : sw;
 
-    /* Preset-voiced input & tank diffusion */
-    r->diff1 = 0.50f  + 0.50f * fstyle;
-    r->diff2 = 0.375f + 0.50f * fstyle;
+    /* Preset-voiced input & tank diffusion (+ CV diffusion in Delay-Time mode on Reverb presets) */
+    if (dst == VM_RVB_CV_DLY && pr->dly_time == 0u)
+        fstyle += cv * 0.1875f; /* stays <= 0.375 -> diff1 <= 0.875, diff2 <= 0.75 */
+    r->diff1 = 0.50f  + fstyle;
+    r->diff2 = 0.375f + fstyle;
 
-    /* Reverb Decay (CV sweeps Decay up to maximum in Reverb presets 1-8) */
-    float eff_dec = (pr->dly_time == 0u) ? (dec + cv * (1.0f - dec)) : dec;
-    if (eff_dec > 1.0f)
-        eff_dec = 1.0f;
-    float xs = eff_dec * (2.0f - eff_dec);
+    /* Reverb Decay / Delay Feedback */
+    if (dst == VM_RVB_CV_DECAY || (dst == VM_RVB_CV_AUTO && pr->dly_time == 0u))
+        dec += cv * (1.0f - dec);
+    float xs   = dec * (2.0f - dec);
     /* Long decay / feedback builds tank energy: trim the tank input to keep headroom */
     r->in_comp = 1.0f - 0.5f * xs;
-    r->krt   = 0.3125f + 0.64f * xs;
+    r->krt     = 0.3125f + 0.64f * xs;
     if (r->krt_smooth < 0.1f)
         r->krt_smooth = r->krt;
 
     if (pr->dly_time == 0u) {
         r->dly_target  = 0.0f;
-        r->dly_fb      = 0.0f;
         r->dly_mix     = 0.0f;
-        r->dly_to_rvb  = 0.0f;
         r->rvb_in_gain = 1.0f;
         r->rvb_wet     = 1.0f;
     } else {
-        /* Presets 9-16 (Delay & Delay->Reverb): SPACE OUT CV controls Delay Time only */
         r->dly_fb     = 0.15625f + 0.75f * xs;
         float base    = (float)((uint32_t)pr->dly_time << 3);
-        float max_dly = (float)(VM_RVB_DLY_LEN - 8u);
-        float dly_tgt = base + cv * (max_dly - base);
+        float dly_tgt = base;
+        if ((dst & 3u) == 0u) /* VM_RVB_CV_AUTO (0) or VM_RVB_CV_DLY (4) */
+            dly_tgt += cv * ((float)(VM_RVB_DLY_LEN - 8u) - base);
         r->dly_target = dly_tgt;
         if (r->dly_len_smooth < 16.0f) {
             r->dly_lp_s1      = dly_tgt;
@@ -278,35 +297,52 @@ static __attribute__((noinline)) void rvb_recalc_params(vm_reverb_t *r)
     }
 
     /* Quality Mode: drive == 0 -> Clean (no quality DSP); drive > 0 -> Mode 4 [TAPE] */
+    float in_lp, damp, sat, mod;
     if (drv <= 0.0f) {
-        r->in_lp    = 1.0f;
-        r->damp_c   = 0.8125f;
-        r->tank_sat = 0.0f;
-        r->mod_amp  = 1.5f + 2.5f * x;
+        in_lp = 1.0f;
+        damp  = 0.8125f;
+        sat   = 0.0f;
+        mod   = 1.5f + 2.5f * x;
     } else {
-        r->in_lp    = 0.75f    - 0.375f * drv;
-        r->damp_c   = 0.625f   - 0.375f * drv;
-        r->tank_sat = 0.15625f + 0.625f * drv;
-        r->mod_amp  = (0.375f  + 0.625f * x) * (3.5f + 4.5f * drv);
+        in_lp = 0.75f    - 0.375f * drv;
+        damp  = 0.625f   - 0.375f * drv;
+        sat   = 0.15625f + 0.625f * drv;
+        mod   = (0.375f  + 0.625f * x) * (3.5f + 4.5f * drv);
     }
+
+    if (dst == VM_RVB_CV_DAMP) {
+        float sc = 1.0f - 0.75f * cv;
+        in_lp *= sc;
+        damp  *= sc;
+    } else if (dst == VM_RVB_CV_MOD) {
+        mod += cv * 6.0f;
+        if (mod > 10.5f)
+            mod = 10.5f;
+    }
+    r->in_lp    = in_lp;
+    r->damp_c   = damp;
+    r->tank_sat = sat;
+    r->mod_amp  = mod;
 }
 
 #ifdef __ARM_EABI__
-/* Sync per-pattern preset, decay, and drive from pattern buffer (0x2000e0ec..0x2000e0ef) */
+/* Sync per-pattern preset, decay, drive, and CV target from pattern buffer (0x2000e0ec..0x2000e0ef) */
 static int RVB_SYNC_SECT rvb_sync_pat(vm_reverb_t *r)
 {
-    uint8_t p  = fw_rvb_preset & 0x0Fu;
-    uint8_t fl = fw_rvb_flags;
+    uint8_t p      = fw_rvb_preset & 0x0Fu;
+    uint8_t fl     = fw_rvb_flags;
+    uint8_t cv_dst = (fl >> 4) & 7u;
     if ((fl & 1u) == 0u)
         fw_rvb_decay = rvb_presets[p].def_decay;
     if ((fl & 2u) == 0u)
         fw_rvb_drive = rvb_presets[p].def_drive;
-    fw_rvb_flags = 3u;
+    fw_rvb_flags = (uint8_t)((fl & 0xF0u) | 3u);
 
     uint8_t dec8 = fw_rvb_decay;
     uint8_t drv8 = fw_rvb_drive;
-    if (r->preset != p || r->raw_decay != dec8 || r->raw_drive != drv8) {
+    if (r->preset != p || r->raw_decay != dec8 || r->raw_drive != drv8 || r->cv_dst != cv_dst) {
         r->preset    = p;
+        r->cv_dst    = cv_dst;
         r->raw_decay = dec8;
         r->raw_drive = drv8;
         r->decay     = (float)dec8 * (1.0f / 255.0f);
@@ -365,10 +401,17 @@ void vm_reverb_set_drive(vm_reverb_t *r, float drive)
     rvb_recalc_params(r);
 }
 
-/* Set SPACE OUT CV modulation in [0.0f, 1.0f] (controls Reverb Decay or Delay Time) */
+/* Set SPACE OUT CV modulation in [0.0f, 1.0f] (routed according to cv_dst) */
 void vm_reverb_set_cv(vm_reverb_t *r, float cv)
 {
     r->cv = reverb_clamp(cv, 0.0f, 1.0f);
+    rvb_recalc_params(r);
+}
+
+/* Set SPACE OUT CV input target 0..7 ([MEM] + LPG1 or CC 115) */
+void vm_reverb_set_cv_dst(vm_reverb_t *r, uint8_t dst)
+{
+    r->cv_dst = dst & 7u;
     rvb_recalc_params(r);
 }
 
@@ -706,14 +749,14 @@ void REVERB_SECT reverb_process(int32_t *out_stereo, const int32_t *in_mono, int
 }
 
 /*
- * Standalone [MEMORY] + TIME / LPG2 / SPACE OUT handler when reverb is built
+ * Standalone [MEMORY] + TIME / LPG1 / LPG2 / SPACE OUT handler when reverb is built
  * without custom_seq (when custom_seq is built, custom_seq handles these first).
  */
 void rvb_knob_set_param(int id, uint32_t val, int send_cc)
 {
 #ifndef WITH_LINK_SWARM
-    int k = (id == FW_PARAM_TIME) ? 0 : (id == FW_PARAM_LPG2 ? 1 : (id == FW_PARAM_SPACE ? 2 : -1));
-    if (k >= 0) {
+    int k = id - FW_PARAM_TIME;
+    if ((unsigned)k < 4u) {
         vm_reverb_t *r = VM_HW_REVERB;
         if ((fw_btn_held & (FW_BTN_MEM | FW_BTN_FUNC)) == FW_BTN_MEM) {
             if (!r->catch_locked[k]) {
@@ -729,9 +772,13 @@ void rvb_knob_set_param(int id, uint32_t val, int send_cc)
                 uint8_t p = (uint8_t)((val >> 6) & 0x0Fu);
                 if ((fw_rvb_preset & 0x0Fu) != p) {
                     fw_rvb_preset = p;
-                    fw_rvb_flags  = 0u;
+                    fw_rvb_flags &= 0xF0u;
                 }
                 mask = (uint16_t)(1u << p);
+            } else if (id == FW_PARAM_LPG1) {
+                uint8_t dst = (uint8_t)((val >> 7) & 7u);
+                fw_rvb_flags = (uint8_t)((fw_rvb_flags & 0x0Fu) | (dst << 4));
+                mask = (uint16_t)(1u << dst);
             } else {
                 if (id == FW_PARAM_TIME) {
                     fw_rvb_decay  = v8;

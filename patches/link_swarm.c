@@ -702,7 +702,7 @@ LS_SEC3 uint32_t ls_always_true(void)
 #define MO_THRU        0x0200u /* step 10: echo received channel messages to MIDI out */
 
 /* Stock realtime TX (clock 0xF8, start 0xFA) */
-LS_SEC4 void ls_tx_rt(uint32_t b)
+LS_SEC2 void ls_tx_rt(uint32_t b)
 {
     if (!(fw_opts & MO_CLK_OUT_OFF)) fw_midi_tx_byte(b);
 }
@@ -738,7 +738,7 @@ static LS_SEC4 NOINLINE void mo_thru(uint32_t b)
     }
 }
 
-/* CC 110..114: Mod 1, Mod 2, FX decay/feedback, FX drive, FX preset (same effect as the panel).
+/* CC 110..115: Mod 1, Mod 2, FX decay/feedback, FX drive, FX preset, FX CV target.
  * Mod 1/2 and decay/drive are adjacent bytes in RAM, so they are indexed by CC number. */
 static LS_SEC4 NOINLINE void mo_cc(uint32_t cc, uint32_t val)
 {
@@ -750,8 +750,14 @@ static LS_SEC4 NOINLINE void mo_cc(uint32_t cc, uint32_t val)
         (&fw_rvb_decay)[cc - 112u] = v8;
         fw_rvb_flags |= (uint8_t)(1u << (cc - 112u));
     } else {
-        fw_rvb_preset = (uint8_t)(val >> 3);
-        fw_rvb_flags  = 0u;
+        uint8_t fl = fw_rvb_flags;
+        if (cc == 114u) {
+            fw_rvb_preset = (uint8_t)(val >> 3);
+            fl &= 0xF0u;
+        } else {
+            fl = (uint8_t)((fl & 0x0Fu) | (val & 0x70u));
+        }
+        fw_rvb_flags = fl;
     }
 }
 
@@ -863,7 +869,7 @@ LS_SEC3 void ls_midi_rx_cc(int ch, uint32_t cc, uint32_t val)
         }
         return;
     }
-    if (cc >= 110u && cc <= 114u) {
+    if (cc >= 110u && cc <= 115u) {
         if (ch == (int)ls_my_id()) mo_cc(cc, val);
         return;
     }

@@ -110,7 +110,7 @@
  *   +0x028 (0x2000e0ec): Space Out preset (0..15: 0..7=Reverb, 8..15=Delay / Delay+Reverb)
  *   +0x029 (0x2000e0ed): Space Out decay/feedback (0..255, [MEM]+TIME)
  *   +0x02A (0x2000e0ee): Space Out tape drive (0=Clean, 1..255=Mode 4 [TAPE] drive, [MEM]+LPG2)
- *   +0x02B (0x2000e0ef): Space Out flags (bit 0 = decay/drive initialised) */
+ *   +0x02B (0x2000e0ef): Space Out flags (bit 0=decay init, bit 1=drive init, bits 4..6=CV target 0..7) */
 #define fw_rvb_preset     FW_U8(0x2000e0ec)
 #define fw_rvb_decay      FW_U8(0x2000e0ed)
 #define fw_rvb_drive      FW_U8(0x2000e0ee)

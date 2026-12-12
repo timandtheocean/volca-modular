@@ -46,4 +46,9 @@
   - patch `patches/reverb.c` + `patches/reverb.h`, build: `python3 tools/patch.py --out build/reverb reverb` (included in `build/all/volcamodular_0108_mod.wav`)
   - host test `patches/test/test_reverb.c`
   - status: reverb confirmed working on hardware; upgraded with 16 Delay/Reverb presets, Clean/Tape drive, Decay & CV modulation
+- [ ] Step Edit mode `REC` toggle/add step fix: pressing `REC` on an occupied step removes it (saving its note per step), and pressing `REC` again on an empty step recovers that step's removed note or adds a note (previews when stopped, clears 0%-prob trap, uses asymmetric Layer 3 LED pulse so occupied 80%-ON vs empty 20%-blip is unmistakable)
+  - implemented in `patches/custom_seq.c` + tested in `patches/test/test_custom_seq.c`; status: built + simulated, NOT yet tested on hardware
+- [ ] configurable `SPACE OUT` CV input target: `[MEMORY] + LPG1` (LEDs `1–8`, Catch-protected) & `CC 115`, saved per pattern in `fw_rvb_flags` bits `4..6` (`+0x02B`), routing `SPACE OUT` CV to Auto (1), FX Preset Scan 1–16 (2), Dry/Wet (3), Decay/Feedback (4), Delay Time/Diffusion (5), Tape Drive (6), Tone/Damping (7), or Mod Depth/Width (8)
+  - implemented in `patches/reverb.h`, `patches/reverb.c`, `patches/custom_seq.c`, `patches/link_swarm.c` + tested in `test_reverb`, `test_custom_seq`, `test_link_swarm`; status: built + simulated, NOT yet tested on hardware
+- [ ] custom user-savable FX presets (optional): currently active preset + Decay + Drive save per pattern (`FUNC + MEMORY` via `+0x028..+0x02B`), while the 16 factory preset definitions are read-only in app flash; investigate saving user FX preset overrides in the `GLOB` settings flash sector if global user presets are wanted
 

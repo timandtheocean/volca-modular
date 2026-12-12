@@ -41,8 +41,10 @@
 #ifdef WITH_LINK_SWARM
 #define CS_UI_LINK      3u
 #define CS_EXT_SECT     __attribute__((section(".text.ext.cs")))
+#define CS_EXT2_SECT    __attribute__((section(".text.ext2.cs")))
 #else
 #define CS_EXT_SECT
+#define CS_EXT2_SECT
 #endif
 #define CS_CATCH_N      4u
 
@@ -141,6 +143,7 @@ static struct {
     /* Cold arrays at the end (outside offset 0..31) */
     uint8_t ratch_hits[8];
     int8_t  turing_reg[16];
+    uint8_t saved_note[16];
 } cs;
 #define CS_RT_SCALAR_BYTES 23u
 
@@ -149,6 +152,8 @@ static NOINLINE uint32_t cs_rnd(uint32_t range) { return fw_rand(range); }
 static NOINLINE uint32_t cs_rnd8(void)          { return fw_rand(0u) & 0xFFu; }
 static NOINLINE void cs_led(int layer, uint32_t led, int on) { fw_led_set(layer, led, on); }
 static NOINLINE void cs_led_mask(int layer, uint16_t mask)   { fw_led_set_mask(layer, 0, mask); }
+static CS_EXT2_SECT NOINLINE void cs_clear_blink(void)       { cs_led_mask(2, 0); cs_led_mask(3, 0); }
+static NOINLINE void cs_set_leds(uint16_t m0, uint16_t m2)   { cs_led_mask(0, m0); cs_led_mask(2, m2); cs_led_mask(3, 0); }
 
 static NOINLINE void cs_midi_off(void)
 {
@@ -306,15 +311,20 @@ static NOINLINE uint16_t cs_euclid_mask(uint32_t mod1, uint32_t mod2, uint8_t *r
     return mask;
 }
 
+static NOINLINE uint16_t cs_notes_mask(void)
+{
+    uint16_t m = 0;
+    for (uint32_t i = 0; i < 16u; i++)
+        if (fw_pat_notes[i] & 0x80u) m |= (uint16_t)(1u << i);
+    return m;
+}
+
 static NOINLINE uint16_t cs_gravity_mask(uint32_t mod2)
 {
     static const uint16_t grids[3] = { 0x1111u, 0x1249u, 0x8421u };
     uint32_t g = mod2 >> 6;
     if (g < 3u) return grids[g];
-    uint16_t m = 0;
-    for (uint32_t i = 0; i < 16u; i++) {
-        if (fw_pat_notes[i] & 0x80u) m |= (uint16_t)(1u << i);
-    }
+    uint16_t m = cs_notes_mask();
     return m ? m : 0x1111u;
 }
 
@@ -370,37 +380,40 @@ static NOINLINE void cs_preview_note(int oct, int key)
     cs.preview_ms = CS_PREVIEW_MS;
 }
 
+static CS_EXT_SECT NOINLINE void cs_preview_packed(uint8_t n)
+{
+    cs_preview_note((int)((n & 0x7Fu) >> 4) - 4, (int)(n & 0x0Fu));
+}
+
 static NOINLINE void cs_show_bar(uint32_t count)
 {
-    cs_led_mask(0, (count == 0u) ? 0u : (count >= 16u ? 0xFFFFu : (uint16_t)((1u << count) - 1u)));
-    cs_led_mask(2, 0);
+    cs_set_leds((count == 0u) ? 0u : (count >= 16u ? 0xFFFFu : (uint16_t)((1u << count) - 1u)), 0);
 }
 
 static NOINLINE void cs_draw_ui_leds(void)
 {
     fw_ui_led_view = CS_VIEW_CODE;
-    cs.shown_pat   = fw_cur_pat;
+    if (cs.shown_pat != fw_cur_pat) {
+        uint32_t *z = (uint32_t *)cs.saved_note;
+        z[0] = z[1] = z[2] = z[3] = 0u;
+        cs.shown_pat = fw_cur_pat;
+    }
 
 #ifdef WITH_LINK_SWARM
     if (cs.ui_mode == CS_UI_LINK) {
+        cs_led_mask(3, 0);
         ls_ui_draw_leds();
         return;
     }
     cs_led(0, 0x26u, 0);
 #endif
 
-    uint16_t solid = 0;
-    uint32_t blink_bit;
     if (cs.ui_mode == CS_UI_STEP_EDIT) {
-        for (uint32_t i = 0; i < 16u; i++) {
-            if (fw_pat_notes[i] & 0x80u) solid |= (uint16_t)(1u << i);
-        }
-        blink_bit = cs.step & 0x0Fu;
+        cs_set_leds(cs_notes_mask(), 0);
+        cs_led_mask(3, (uint16_t)(1u << (cs.step & 0x0Fu)));
     } else {
-        blink_bit = cs_active_mode() & 0x0Fu;
+        cs_set_leds(0, (uint16_t)(1u << (cs_active_mode() & 0x0Fu)));
     }
-    cs_led_mask(0, solid);
-    cs_led_mask(2, (uint16_t)(1u << blink_bit));
     cs_led(2, 0x25u, 1);                              /* REC blinks */
     cs_led(2, 0x26u, cs.ui_mode == CS_UI_MODE_PICK);  /* MEMORY blinks in Mode Picker */
 
@@ -419,7 +432,7 @@ static NOINLINE void cs_exit(int pop_view)
 #endif
     cs_led(2, 0x25u, 0);
     cs_led(2, 0x26u, 0);
-    cs_led_mask(2, 0);
+    cs_clear_blink();
     if (pop_view) fw_view_pop((int)CS_VIEW_CODE);
 }
 
@@ -461,21 +474,20 @@ void cs_toggle_rec(void)
             cs.step          = (fw_cur_step < 16u) ? fw_cur_step : 0u;
             cs.last_note_idx = 0xFFu;
             fw_view_push((int)CS_VIEW_CODE);
-        } else if (cs.ui_mode == CS_UI_STEP_EDIT) {
+            return;
+        }
+#ifdef WITH_LINK_SWARM
+        if (cs.ui_mode < CS_UI_LINK) {
+#else
+        if (cs.ui_mode < CS_UI_MODE_PICK) {
+#endif
             cs_stop_preview();
             cs_flush_if_chained();
-            cs.ui_mode = CS_UI_MODE_PICK;
-            fw_mem_btn(0, 1);
-#ifdef WITH_LINK_SWARM
-        } else if (cs.ui_mode == CS_UI_MODE_PICK) {
-            cs_flush_if_chained();
-            cs.ui_mode = CS_UI_LINK;
-            fw_mem_btn(0, 1);
-#endif
+            cs.ui_mode++;
         } else {
             cs_exit(1);
-            fw_mem_btn(0, 1);
         }
+        fw_mem_btn(0, 1);
         return;
     }
 
@@ -483,13 +495,18 @@ void cs_toggle_rec(void)
         uint32_t s   = cs.step & 0x0Fu;
         uint8_t  cur = fw_pat_notes[s];
         if (cur & 0x80u) {
-            cs.last_note = cur;
+            cs.saved_note[s] = cur;
+            cs.last_note     = cur;
             cs_write_step_note(s, 0u);
+            cs_stop_preview();
         } else {
-            uint8_t n = (cs.last_note & 0x80u) ? cs.last_note : CS_DEFAULT_NOTE;
+            uint8_t n = cs.saved_note[s];
+            if (!(n & 0x80u)) n = (cs.last_note & 0x80u) ? cs.last_note : CS_DEFAULT_NOTE;
             cs_write_step_note(s, n);
+            if (fw_step_cond[s] == 1u) fw_step_cond[s] = 0u;
+            cs.last_note = n;
+            cs_preview_packed(n);
         }
-        cs_stop_preview();
         cs.plock_leds  = 0;
         cs.edit_led_ms = 0;
         cs_flush_if_chained();
@@ -544,17 +561,17 @@ CS_EXT_SECT void cs_view_led_update(uint32_t view)
     if (cs.ui_mode == CS_UI_NORMAL) {
         if (cs.mod_leds && cur == 0u) {
             cs.mod_leds    = 0;
-            cs_led_mask(2, 0);
+            cs_clear_blink();
             fw_ui_led_view = 0xFFu;
         }
         fw_view_leds(view);
         return;
     }
 
-    if (cur == 0x13u) { cs_led_mask(2, 0); return; }
+    if (cur == 0x13u) { cs_clear_blink(); return; }
     if (cur == 0x14u) {
         cs_flush_if_chained();
-        cs_led_mask(2, 0);
+        cs_clear_blink();
         cs_led(2, 0x26u, 0);
         fw_view_leds(view);
         return;
@@ -599,7 +616,7 @@ CS_EXT_SECT void cs_on_step_tap(uint32_t mask)
             uint8_t n        = fw_pat_notes[s];
             if (n & 0x80u) {
                 cs.last_note = n;
-                cs_preview_note((int)((n & 0x7Fu) >> 4) - 4, (int)(n & 0x0Fu));
+                cs_preview_packed(n);
             } else {
                 cs_stop_preview();
             }
@@ -625,29 +642,36 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
     if ((unsigned)(id - FW_PARAM_TIME) < CS_CATCH_N) {
         int func_held = (fw_btn_held & FW_BTN_FUNC) != 0;
 
-        /* [MEMORY] + TIME (Decay), LPG2 (Clean/Tape Drive), SPACE OUT (Preset 1-16) */
-        if ((fw_btn_held & (FW_BTN_MEM | FW_BTN_FUNC)) == FW_BTN_MEM && id != FW_PARAM_LPG1) {
+        /* [MEMORY] + TIME (Decay), LPG1 (CV Target 1-8), LPG2 (Drive), SPACE OUT (Preset 1-16) */
+        if ((fw_btn_held & (FW_BTN_MEM | FW_BTN_FUNC)) == FW_BTN_MEM) {
             cs_catch_engage(id, val);
-            uint8_t v8 = (uint8_t)(val >> 2);
-            if (id == FW_PARAM_SPACE) {
-                uint32_t p = (val >> 6) & 0x0Fu;
-                if ((fw_rvb_preset & 0x0Fu) != p) {
-                    fw_rvb_preset = (uint8_t)p;
-                    fw_rvb_flags  = 0u;
+            uint8_t fl = fw_rvb_flags;
+            if (id == FW_PARAM_SPACE || id == FW_PARAM_LPG1) {
+                uint32_t idx;
+                if (id == FW_PARAM_SPACE) {
+                    idx = (val >> 6) & 0x0Fu;
+                    if ((fw_rvb_preset & 0x0Fu) != idx) {
+                        fw_rvb_preset = (uint8_t)idx;
+                        fl &= 0xF0u;
+                    }
+                } else {
+                    idx = (val >> 7) & 7u;
+                    fl = (uint8_t)((fl & 0x0Fu) | (idx << 4));
                 }
-                cs_led_mask(0, (uint16_t)(1u << p));
-                cs_led_mask(2, 0);
+                cs_set_leds((uint16_t)(1u << idx), 0);
             } else {
+                uint8_t v8 = (uint8_t)(val >> 2);
                 if (id == FW_PARAM_TIME) {
-                    fw_rvb_decay  = v8;
-                    fw_rvb_flags |= 1u;
+                    fw_rvb_decay = v8;
+                    fl |= 1u;
                 } else {
                     v8 = (v8 < 4u) ? 0u : v8;
-                    fw_rvb_drive  = v8;
-                    fw_rvb_flags |= 2u;
+                    fw_rvb_drive = v8;
+                    fl |= 2u;
                 }
                 cs_show_bar((v8 == 0u) ? 0u : (1u + (((uint32_t)v8 * 15u + 127u) >> 8)));
             }
+            fw_rvb_flags = fl;
             cs_flush_if_chained();
             return;
         }
@@ -706,8 +730,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                     cs.last_note_idx = (uint8_t)idx;
                     cs_preview_note(oct, key);
                 }
-                cs_led_mask(0, (uint16_t)(1u << (uint32_t)(oct + 1)));
-                cs_led_mask(2, (uint16_t)(1u << (uint32_t)key));
+                cs_set_leds((uint16_t)(1u << (uint32_t)(oct + 1)), (uint16_t)(1u << (uint32_t)key));
                 cs_flush_if_chained();
                 return;
             }
@@ -731,8 +754,8 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
                 cs_show_bar((pct * 16u + 50u) / 100u);
             } else {
                 uint32_t idx = (uint32_t)(cond - 101u);
-                cs_led_mask(0, (uint16_t)(((1u << cs_ab_table[idx][1]) - 1u) << 8));
-                cs_led_mask(2, (uint16_t)(1u << (cs_ab_table[idx][0] - 1u)));
+                cs_set_leds((uint16_t)(((1u << cs_ab_table[idx][1]) - 1u) << 8),
+                            (uint16_t)(1u << (cs_ab_table[idx][0] - 1u)));
             }
             cs_flush_if_chained();
             return;
@@ -754,11 +777,10 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
             uint32_t mode = cs_active_mode();
             if (mode == MODE_EUCLID) {
                 uint8_t rot_led;
-                cs_led_mask(0, cs_euclid_mask(fw_cs_mod1, fw_cs_mod2, &rot_led));
-                cs_led_mask(2, (uint16_t)(1u << rot_led));
+                uint16_t em = cs_euclid_mask(fw_cs_mod1, fw_cs_mod2, &rot_led);
+                cs_set_leds(em, (uint16_t)(1u << rot_led));
             } else if (mode == MODE_GRAVITY && is_mod2) {
-                cs_led_mask(0, cs_gravity_mask(v8));
-                cs_led_mask(2, 0);
+                cs_set_leds(cs_gravity_mask(v8), 0);
             } else {
                 uint32_t bar = (v8 * 16u + 128u) >> 8;
                 if (mode == MODE_TURING && is_mod2)  { bar = cs_len_tbl[v8 >> 5]; if (bar < 2u) bar = 2u; }
@@ -1303,7 +1325,10 @@ void cs_clear_all(void)
     uint32_t keep_ls1 = FW_U32(0x2000e3bcu);
 #endif
     cs_next_clear_all();
-    for (uint32_t i = 0; i < 16u; i++) fw_step_cond[i] = 0u;
+    for (uint32_t i = 0; i < 16u; i++) {
+        fw_step_cond[i]  = 0u;
+        cs.saved_note[i] = 0u;
+    }
     FW_U32(0x2000e0ecu) = keep_rvb;
     FW_U32(0x2000e3b4u) = keep;
 #ifdef WITH_LINK_SWARM

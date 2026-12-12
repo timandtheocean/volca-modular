@@ -1,8 +1,13 @@
-# Korg volca modular — Custom Firmware 1.08 User Manual
+# Korg volca modular — C266 mod: User Manual
 
 ![Korg volca modular](docs/KorgVolcaModular.jpg)
 
 Welcome to the custom firmware for the **Korg volca modular** (based on stock **v1.08**, combined image `build/all/volcamodular_0108_mod.wav`).
+The sequencers where originally designed for UART (Universal Algorithmic Resample Tracker an audio app under development. 
+
+Comming soon [http://uartracker.eu]
+
+
 
 This firmware keeps **100% of stock volca modular functionality intact** while adding:
 - **Step Edit Mode**: tap any step `1–16` to select it, then turn **`LPG2`** for scale-honouring pitch and **`SPACE OUT`** for 0–100% probability or `1:2..8:8` trig conditions (Catch-protected so filter and reverb never change!)
@@ -57,7 +62,7 @@ Step Edit Mode works on top of **all 16 Sequencer Modes** and keeps stock Live `
 | **Tap step 1–16** | Select step for editing (stays selected until you tap another step or exit; plays a 140 ms pitch preview when stopped). |
 | **Turn `LPG2 CUTOFF`** | Directly set the selected step's **pitch** in the active scale & tonic (no need to hold a step or `FUNC`; Catch-protected so filter cutoff never changes!). |
 | **Turn `SPACE OUT`** | Directly set the selected step's **probability (`0–100%`)** or **`A:B` trig condition** (no need to hold a step or `FUNC`; Catch-protected so reverb never changes!). |
-| **Press `REC`** | Toggle note **ON / Rest** silently on the selected step (remembers last edited note; clears ties on that step). |
+| **Press `REC`** | Remove note on an occupied step (remembers that step's exact note), or press `REC` again on an empty step to recover that removed note / add a note (previews note when stopped, clears 0%-prob trap & ties). Selected step uses an asymmetric cursor pulse: **mostly ON (80%) with a brief dark dip** = note present; **brief bright blip (20%)** = empty step. |
 | **Press `PLAY`** | Start / stop audition loop while remaining in Step Edit Mode. |
 | **Hold step 1–16 + turn `LPG2` / `SPACE OUT`** | Also selects that held step on the fly while editing pitch or probability. |
 
@@ -246,6 +251,7 @@ Send on a unit's Device ID / MIDI channel *(CCs 102–106 also listen on Ch 16 w
 - **`CC 110` / `CC 111`**: Sequencer **Mod 1 / Mod 2** of the current pattern (`0–127`)
 - **`CC 112` / `CC 113`**: Space Out **Decay / Feedback** and **Drive** (`0–127`; Drive below ~3% = Clean)
 - **`CC 114`**: Space Out **Preset** (`0–127` → `1–16`)
+- **`CC 115`**: Space Out **CV Input Target** (`0–127` → `1–8`: Auto, Preset Scan, Dry/Wet, Decay/Feedback, Delay Time, Tape Drive, Tone/Damping, Mod Depth)
 - **`CC 109`**: Trigger live Pattern Relay Push (`0` = Next Neighbor, `1–16` = Device ID `1–16`, `127` = Broadcast All)
 - **SysEx Format**: `F0 7D 56 <cmd> <src_id> <dst_id> <ttl> <7-bit payload...> F7` (`0x01` Harmony 14 B · `0x02` Pattern Relay 59 B · `0x03` Telemetry/Hocket/Pattern Sync/Prog Control 11 B; `dst_id` `0..15` = Device ID, `0x7E` = Next Neighbor, `0x7F` = Broadcast All).
 
@@ -276,9 +282,18 @@ Stock 1.08 locks out recording whenever a pattern chain is active. With this fir
 
 ### 16-Preset Stereo Delay + Dattorro / Beads Reverb (`SPACE OUT`)
 - Replaces the stock 4-delay reverb with a **2,048-sample Stereo / Ping-Pong / Tape Delay + 4-stage input allpass diffuser + Figure-8 cross-coupled stereo Dattorro tank** with quadrature LFO modulation, Mode 4 `[TAPE]` harmonic saturation, passivity ceiling, **200 Hz wet highpass filter + 5 kHz 6 dB/octave wet lowpass rolloff**, C1-continuous output soft-clipping protection, and 12-tap decorrelated stereo readout.
-- **`SPACE OUT` knob**: Controls **Dry/Wet mix** and stereo width *(CV adds to it, like stock, so a patched CV is always audible)*.
-- **`SPACE OUT` CV input**: Modulates **Reverb Decay** (in Reverb Presets `1–8`) or **Delay Time only** (in Delay & Delay+Reverb Presets `9–16`) with per-sample 2-pole smoothing (zipper-free); the CV also opens the Dry/Wet amount.
+- **`SPACE OUT` knob**: Controls **Dry/Wet mix** and stereo width *(CV also opens Dry/Wet in Auto and Dry/Wet CV modes)*.
+- **`SPACE OUT` CV input**: Configurable modulation target via **`[MEMORY] + LPG1`** (or **`CC 115`**, Catch-protected on `LPG1 CUTOFF`, saved per pattern with `FUNC + MEMORY`):
+  - **LED 1 — Auto *(Default)***: Dry/Wet + Reverb Decay (Presets `1–8`) or Delay Time (Presets `9–16`), zipper-free 2-pole slew.
+  - **LED 2 — FX Preset Scan (`1–16`)**: CV sweeps through all 16 FX Presets starting from your selected `[MEMORY] + SPACE OUT` base preset (loads each scanned preset's Decay & Tape Drive smoothly without clearing delay lines).
+  - **LED 3 — Dry / Wet Mix**: CV adds to Dry/Wet mix & stereo width only (stock behavior).
+  - **LED 4 — Decay / Feedback**: CV sweeps Reverb Decay (`1–8`) and Delay Feedback (`9–16`) for dub swells.
+  - **LED 5 — Delay Time / Diffusion**: CV sweeps Delay Time (`9–16`) or Tank Diffusion (`1–8`).
+  - **LED 6 — Tape Drive**: CV sweeps Clean → Mode 4 `[TAPE]` saturation, warm LP & wow/flutter.
+  - **LED 7 — Tone / Damping**: CV darkens the wet tail loop damping & input LP (bright → underwater dub).
+  - **LED 8 — Mod Depth & Width**: CV sweeps tank LFO chorus/vibrato modulation depth & stereo width.
 - **`[MEMORY] + TIME` knob**: Adjusts **Reverb Decay / Delay Feedback** (`1–16` LED bar, Catch-protected on `EG2 TIME`, saved per pattern).
+- **`[MEMORY] + LPG1` knob**: Selects **`SPACE OUT` CV Input Target `1–8`** (lights **Step LED `1–8`**, Catch-protected on `LPG1 CUTOFF`, saved per pattern).
 - **`[MEMORY] + LPG2` knob**: Adjusts **Clean / Mode 4 `[TAPE]` Drive** (Catch-protected on `LPG2 CUTOFF`, saved per pattern):
   - **Full CCW (`0`, all LEDs off) — Clean Mode**: No quality DSP (bypasses `tanh` saturation, input LP & extra tape warble).
   - **Turning CW (`> 0`, `1–16` LED bar) — Mode 4 `[TAPE]`**: Progressively increases tape harmonic saturation, warm tape LP roll-off, loop damping & wow/flutter modulation.

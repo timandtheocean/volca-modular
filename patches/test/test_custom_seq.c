@@ -361,19 +361,38 @@ static void test_ui_plocks_and_catch_mode(void)
     assert(next_knob_calls == 0); /* REVERB UNTOUCHED! */
     assert(fw_param_live[FW_PARAM_SPACE] == 100u);
 
-    /* After 900 ms without turning knobs, Step Edit LEDs auto-restore! */
+    /* After 900 ms without turning knobs, Step Edit LEDs auto-restore (Layer 3 asymmetric cursor)! */
     for (int i = 0; i < 900; i++) cs_ms_tick();
     assert(led_mask[0] == ((1u << 0) | (1u << 4) | (1u << 6)));
-    assert(led_mask[2] == (1u << 6));
+    assert(led_mask[2] == 0u && led_mask[3] == (1u << 6));
 
-    /* Pressing REC in Step Edit toggles note OFF and ON WITHOUT auditioning a note! */
+    /* Pressing REC removes a step silently; visiting another step and returning recovers
+     * step 6's ORIGINAL note and previews it when stopped! */
+    uint8_t orig_step6 = fw_pat_notes[6];
     int trig_before = gate_trig_calls;
     cs_toggle_rec();
     assert(fw_pat_notes[6] == 0u);
     assert(gate_trig_calls == trig_before);
+    assert((led_mask[0] & (1u << 6)) == 0u && led_mask[3] == (1u << 6));
+
+    /* Tap step 4 (different note, updates cs.last_note), then tap back to empty step 6 */
+    cs_on_step_tap(1u << 4);
+    assert(fw_pat_notes[4] != orig_step6);
+    cs_on_step_tap(1u << 6);
+    int trig_recover = gate_trig_calls;
     cs_toggle_rec();
-    assert(fw_pat_notes[6] & 0x80u);
-    assert(gate_trig_calls == trig_before); /* NO audition preview on REC press! */
+    assert(fw_pat_notes[6] == orig_step6);
+    assert(gate_trig_calls == trig_recover + 1); /* previews recovered note when stopped */
+    assert((led_mask[0] & (1u << 6)) != 0u && led_mask[3] == (1u << 6));
+
+    /* Pressing REC on a never-occupied empty step adds a note and clears 0%-prob trap */
+    fw_step_cond[9] = 1u; /* 0% prob */
+    cs_on_step_tap(1u << 9);
+    assert(fw_pat_notes[9] == 0u);
+    cs_toggle_rec();
+    assert((fw_pat_notes[9] & 0x80u) != 0u && fw_step_cond[9] == 0u);
+    cs_toggle_rec(); /* remove step 9 again so later checks stay clean */
+    assert(fw_pat_notes[9] == 0u);
 
     /* 2nd MEMORY+REC -> Mode Picker: BOTH REC AND MEMORY BLINK! */
     mem_rec();
@@ -426,10 +445,15 @@ static void test_ui_plocks_and_catch_mode(void)
     cs_knob_set_param(FW_PARAM_LPG2, 180u, 1);
     assert(next_knob_calls == 2 && next_knob_id == FW_PARAM_LPG2 && next_knob_val == 180u);
 
-    /* Test [MEMORY] + SPACE OUT (16 Presets), [MEMORY] + TIME (Decay), [MEMORY] + LPG2 (Clean/Tape Drive) */
+    /* Test [MEMORY] + SPACE OUT (16 Presets), LPG1 (CV Target 1-8), TIME (Decay), LPG2 (Drive) */
+    fw_param_live[FW_PARAM_LPG1] = 250u;
     fw_mem_btn(1, 0);
-    cs_knob_set_param(FW_PARAM_SPACE, 11u << 6, 1); /* Preset 12 (index 11) */
-    assert(fw_rvb_preset == 11u && fw_rvb_flags == 0u);
+    cs_knob_set_param(FW_PARAM_LPG1, 1u << 7, 1); /* CV Target 2 = Preset Scan (index 1) */
+    assert((fw_rvb_flags >> 4) == 1u);
+    assert(led_mask[0] == (1u << 1) && led_mask[2] == 0u && led_mask[3] == 0u);
+
+    cs_knob_set_param(FW_PARAM_SPACE, 11u << 6, 1); /* Preset 12 (index 11) preserves CV target! */
+    assert(fw_rvb_preset == 11u && (fw_rvb_flags & 0x0Fu) == 0u && (fw_rvb_flags >> 4) == 1u);
     assert(led_mask[0] == (1u << 11) && led_mask[2] == 0u);
 
     cs_knob_set_param(FW_PARAM_TIME, 800u, 1); /* Decay = 200 */
@@ -444,11 +468,17 @@ static void test_ui_plocks_and_catch_mode(void)
     assert(led_mask[0] != 0u);
     fw_mem_btn(0, 0);
 
+    /* Verify LPG1 is Catch-protected after [MEM] + LPG1! */
+    cs_knob_set_param(FW_PARAM_LPG1, 160u, 1);
+    assert(next_knob_calls == 2); /* LPG1 still locked at 250! */
+    cs_knob_set_param(FW_PARAM_LPG1, 252u, 1);
+    assert(next_knob_calls == 3 && next_knob_id == FW_PARAM_LPG1 && next_knob_val == 252u);
+
     /* Verify TIME is Catch-protected after [MEM] + TIME! */
     cs_knob_set_param(FW_PARAM_TIME, 750u, 1);
-    assert(next_knob_calls == 2); /* TIME still locked at 300! */
+    assert(next_knob_calls == 3); /* TIME still locked at 300! */
     cs_knob_set_param(FW_PARAM_TIME, 295u, 1);
-    assert(next_knob_calls == 3 && next_knob_id == FW_PARAM_TIME && next_knob_val == 295u);
+    assert(next_knob_calls == 4 && next_knob_id == FW_PARAM_TIME && next_knob_val == 295u);
 
     /* Unlock LPG2 and SPACE OUT as well */
     cs_knob_set_param(FW_PARAM_LPG2, 180u, 1);
