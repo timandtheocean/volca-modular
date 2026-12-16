@@ -13,7 +13,7 @@ This firmware keeps **100% of stock volca modular functionality intact** while a
 - **Step Edit Mode**: tap any step `1–16` to select it, then turn **`LPG2`** for scale-honouring pitch and **`SPACE OUT`** for 0–100% probability or `1:2..8:8` trig conditions (Catch-protected so filter and reverb never change!)
 - **16 Generative West Coast Sequencer Modes** saved per pattern
 - **16-Preset Stereo Delay + Dattorro / Beads Reverb (`SPACE OUT`)**: 8 Reverb + 8 Delay/Delay→Reverb presets (`[MEM] + SPACE OUT`), tweakable Decay/Feedback (`[MEM] + TIME`), Clean (`0`) vs. Mode 4 `[TAPE]` Drive (`[MEM] + LPG2`), and CV modulation of Reverb Decay / Delay Time
-- **Mode 4 — Inter-Volca Link / Swarm Engine**: unique Device ID (`1–16`) from one firmware, **16 embedded Blues/Jazz/Modal/Neo-Soul chord progressions** (1 Conductor + 2 Triads + 1 Bass), **~59-byte live SysEx Pattern Relay** (pass & mutate around a 4-Volca ring without stopping playback), Cross-Mod, Step Poke, Note/Turing Inject, Hocket, Pattern Sync, Ring-Safe Soft Thru, and custom **MIDI CCs 102–109**
+- **Mode 4 — Global Inter-Volca Link / Swarm Engine & Hybrid On-Device Chord Progression Editor**: unique Device ID (`1–16`) from one firmware, **global flash-persisted Swarm config** (survives pattern switches & chaining!) with instant **`[FUNC] + [MEMORY] + [PLAY]`** ON/OFF toggle from any mode, **16 editable & flash-savable chord progressions** (pre-loaded with Ambient/West Coast, Cinematic/Neo-Soul, and Scale-Adaptive Diatonic progressions with smooth voice-leading & strict active-scale lock), **Hybrid Chord Editor** (per-step custom Note Builder in active scale + Root/Quality dial + **`TIME`** per-step chord length + live 4-Volca audition), **4-Voice Polyphonic MIDI Chord Out** (`FUNC + 14` / `CC 116`) for external polysynths/DAWs, **~59-byte live SysEx Pattern Relay**, Cross-Mod, Step Poke, Note/Turing Inject, Hocket, Pattern Sync, Ring-Safe Soft Thru, and custom **MIDI CCs 102–116**
 - **Automatic Catch Mode** (`TIME`, `LPG1 CUTOFF`, `LPG2 CUTOFF` & `SPACE OUT` never alter your sound during or after editing!)
 - **Pattern-Chain Recording** (record live notes, 64-step motion, and multi-pattern step sequences across chained patterns)
 - **Sequencer MIDI Out** & **Knob / MIDI CC Soft Takeover**
@@ -22,20 +22,23 @@ This firmware keeps **100% of stock volca modular functionality intact** while a
 
 ## 1. Quick-Reference Cheat Sheet
 
-### Mode Cycle (`[MEMORY] + [REC]`) & Link / Swarm (`[FUNC] + [MEMORY] + [REC]`)
+### Mode Cycle (`[MEMORY] + [REC]`), Swarm / Chord Editor (`[FUNC] + [MEMORY] + [REC]`) & Swarm Toggle (`[FUNC] + [MEMORY] + [PLAY]`)
 Hold **`MEMORY`** and press **`REC`** at any time (stopped or playing) to cycle between the everyday edit modes:
 
-| Shortcut | Mode | `REC` LED | `MEMORY` LED | Step LEDs 1–16 |
-|---|---|---|---|---|
-| *(Default)* | **Normal Mode** | Stock (off / solid Live REC) | Stock (off / solid when held) | Stock keyboard / playhead |
-| **`[MEMORY] + [REC]` (1st)** | **Step Edit Mode** | **Blinking** | **Off** | Solid = steps with notes · Asymmetric pulse = selected step |
-| **`[MEMORY] + [REC]` (2nd)** | **Mode Picker (1–16)** | **Blinking** *(in sync)* | **Blinking** *(in sync)* | Blinking LED = active Sequencer Mode (1–16) |
-| **`[MEMORY] + [REC]` (3rd)** | **Back to Normal** | Stock | Stock | Stock |
-| **`[FUNC] + [MEMORY] + [REC]`** | **Link / Swarm Mode** *(toggle)* | **Alternating blink** | **Alternating blink** *(sequential `MEM ↔ REC`)* | **1–8** (blinking) = RX Mode · **9–16** (solid) = TX & Routing |
+| Shortcut | Mode | `REC` LED | `MEMORY` LED | `FUNC` LED | Step LEDs 1–16 |
+|---|---|---|---|---|---|
+| *(Default)* | **Normal Mode** | Stock (off / solid Live REC) | Stock (off / solid when held) | Off | Stock keyboard / playhead |
+| **`[MEMORY] + [REC]` (1st)** | **Step Edit Mode** | **Blinking** | **Off** | Off | Solid = steps with notes · Asymmetric pulse = selected step |
+| **`[MEMORY] + [REC]` (2nd)** | **Mode Picker (1–16)** | **Blinking** *(in sync)* | **Blinking** *(in sync)* | Off | Blinking LED = active Sequencer Mode (1–16) |
+| **`[MEMORY] + [REC]` (3rd)** | **Back to Normal** | Stock | Stock | Off | Stock |
+| **`[FUNC] + [MEMORY] + [REC]` (1st)** | **Swarm Setup** | **Alternating blink** | **Alternating blink** *(MEM ↔ REC)* | **Solid ON** = Swarm Enabled · Off = Disabled | **1–8** (blinking) = RX Mode · **9–16** (solid) = TX & Routing |
+| **`[FUNC] + [MEMORY] + [REC]` (2nd)** | **Chord Editor (Step View)** | **Blinking** *(in sync)* | **Off** | **Blinking** *(in sync)* | Solid = steps with chords · Asymmetric pulse = selected step |
+| *(Inside Chord Editor: tap **`REC`**)* | **Chord Editor (Note Builder)** | **Solid ON** | **Off** | **Solid ON** | Solid = chord notes in active scale (`1–16`) |
+| **`[FUNC] + [MEMORY] + [PLAY]`** | **Swarm Master ON / OFF** *(from ANY mode!)* | Brief flash | Brief flash | Brief flash | Brief all-ON (enabled) or all-OFF (disabled), stays in current mode! |
 
-- **Entering & Exiting Link / Swarm Mode**: hold **`FUNC` + `MEMORY`** (in either order) and press **`REC`** to enter Link / Swarm Mode directly from Normal, Step Edit, or Mode Picker. While inside Link / Swarm Mode, **all incoming MIDI CCs are ignored** (MIDI Clock, Notes, Link SysEx, and Thru still work) and tapping `FUNC` alone stays in Swarm Mode; exit back to Normal with **`[MEMORY] + [REC]`** or **`[FUNC] + [MEMORY] + [REC]`** (incoming CCs resume immediately on exit).
-- **Instant Exit (Step Edit / Mode Picker)**: cleanly **tap `FUNC`** (press and release without turning a knob or pressing `FUNC + step`) from Step Edit or Mode Picker to return straight to Normal Mode.
-- **Quick Jump**: pressing **`REC`** alone inside **Mode Picker** jumps directly to **Step Edit Mode**; inside **Link / Swarm Mode**, tapping **`REC`** immediately pushes your current pattern via live SysEx (and **holding `REC` + tapping step `1–16`** beams directly to Device ID `1–16`).
+- **Global Swarm Freedom & Master Toggle**: Swarm configuration lives **globally in flash** (never wiped when switching or chaining patterns!). Press **`[FUNC] + [MEMORY] + [PLAY]`** from **any** mode to toggle Swarm ON or OFF without leaving your current mode or erasing your RX/TX/Target/Progression rig. While Swarm is ON, you have unrestricted access to Normal, Step Edit, Mode Picker, Pattern Switch/Chain, Scale/Tonic, Active Step, Step Rec, and Space Out FX—and **incoming synth MIDI CCs (`40–49`) are always ignored** so upstream gear never fights your knobs (custom CCs `102–116`, Clock, Notes, Link SysEx, and Thru continue working; disabling Swarm immediately restores CC `40–49`).
+- **Entering & Exiting Swarm Setup / Chord Editor**: hold **`FUNC` + `MEMORY`** (in either order) and press **`REC`** to cycle `Swarm Setup → Chord Editor → Normal`. Cleanly **tap `FUNC`** from Step Edit, Mode Picker, Swarm Setup, or Chord Editor Step View to return straight to Normal Mode (tapping `FUNC` inside Note Builder steps back to Chord Editor Step View first).
+- **Quick Jump**: pressing **`REC`** alone inside **Mode Picker** jumps directly to **Step Edit Mode**; inside **Swarm Setup**, tapping **`REC`** immediately pushes your current pattern via live SysEx (and **holding `REC` + tapping step `1–16`** beams directly to Device ID `1–16`); inside **Chord Editor**, tapping **`REC`** toggles between **Step View** and **Note Builder** (and **holding `REC` + tapping step `1–16`** quick-clears or pastes a chord).
 - **Switch Patterns While Editing**: hold **`MEMORY`** inside any editor page to view/select patterns normally — `MEMORY` LED switches to solid while held, then restores your editor LEDs on release.
 
 ### The Three Modifiers (Zero Sound Alteration!)
@@ -129,9 +132,15 @@ Enter **Mode Picker** by pressing **`[MEMORY] + [REC]` twice** from Normal Mode 
 
 ---
 
-## 4. Mode 4: Inter-Volca Link / Swarm Engine (`MEMORY ↔ REC` blink sequentially)
+## 4. Mode 4: Global Inter-Volca Link / Swarm Engine & On-Device Chord Editor
 
-Connect multiple volca modulars via MIDI (`MIDI_TX → MIDI_RX` in a daisy chain, MIDI splitter, or a closed **4-Volca ring `V1 → V2 → V3 → V4 → V1`**) to share chord progressions, harmonize in real time, cross-modulate generative engines, or pass & mutate sequences live via compact SysEx.
+Connect multiple volca modulars via MIDI (`MIDI_TX → MIDI_RX` in a daisy chain, MIDI splitter, or a closed **4-Volca ring `V1 → V2 → V3 → V4 → V1`**)—or drive an external polysynth/DAW via **4-Voice Polyphonic MIDI Out**—to compose & save custom chord progressions on the device, harmonize in real time with smooth voice-leading, cross-modulate generative engines, or pass & mutate sequences live via compact SysEx.
+
+### Global Persistence & Instant ON / OFF Toggle (`[FUNC] + [MEMORY] + [PLAY]`)
+- All Swarm settings (`enabled`, `RX`, `TX`, `Mod 1`, `Mod 2`, `Target`, `Depth`, `Progression`, `Poly MIDI Out`) plus all **16 editable chord progressions** are stored **globally in flash** (`SVDHEAD`/`GLOB` `+0x3D10`, committed automatically on power-off).
+- **Switch patterns or chain patterns freely**—Swarm stays active across all 16 patterns without losing your rig!
+- Press **`[FUNC] + [MEMORY] + [PLAY]`** from **any mode** to toggle Swarm **ON** (all 16 LEDs briefly flash solid) or **OFF** (all 16 LEDs briefly clear) without leaving your current screen or erasing your settings.
+- Whenever Swarm is **ON** (or Swarm Setup / Chord Editor is open), incoming synth **CCs `40–49` are ignored** so connected gear never fights your panel knobs (CCs `102–116` still work); disabling Swarm immediately restores CC `40–49`.
 
 ### Assigning Each Volca a Unique Device ID (`1–16`) — One Single Firmware!
 You flash the **exact same WAV** (`build/all/volcamodular_0108_mod.wav`) onto every volca modular. This firmware **unhides** Korg's built-in power-on MIDI Channel / Device ID menu immediately (no prior MIDI byte needed):
@@ -140,8 +149,8 @@ You flash the **exact same WAV** (`build/all/volcamodular_0108_mod.wav`) onto ev
 3. Press **`REC`** to save to flash (`PLAY` cancels).
 *(Holding **`FUNC`** at power-on also always exposes MIDI Clock RX on step 6 and MIDI Note/CC RX on step 7.)*
 
-### Split Strip Controls Inside Mode 4 (`[FUNC] + [MEMORY] + [REC]`)
-*(Enter by holding `FUNC` + `MEMORY` in either order and pressing `REC`; exit with `[MEMORY] + [REC]` or `[FUNC] + [MEMORY] + [REC]`. Incoming MIDI CCs are ignored while this screen is open and resume normally on exit.)*
+### Split Strip Controls Inside Swarm Setup (`[FUNC] + [MEMORY] + [REC]` 1st press)
+*(`MEMORY ↔ REC` alternating blink; **`FUNC` LED solid ON = Swarm Enabled**, OFF = Disabled. Tapping any RX `2–8` or TX `9–16` step automatically enables Swarm. Press **`[FUNC] + [MEMORY] + [REC]`** again to enter the **Chord Editor**, or tap **`FUNC`** to return to Normal while Swarm keeps running.)*
 
 | Steps | Function | LED |
 |---|---|---|
@@ -152,10 +161,10 @@ You flash the **exact same WAV** (`build/all/volcamodular_0108_mod.wav`) onto ev
 
 | Step | RX Mode | Behavior |
 |---|---|---|
-| **1** | **RX Off** | Standard MIDI Note / CC playback *(custom CCs 102–109 still work)*. |
+| **1** | **RX Off** | Standard MIDI Note / CC playback *(custom CCs 102–116 still work)*. |
 | **2** | **Harmony: Triad / Chord** | Syncs **Scale & Tonic** to Conductor and voices notes to the active chord! **Mod 1 (`LPG2`)** selects Voice Role (`1` Root · `2` **3rd** · `3` **5th** · `4` **7th/6th** · `5` 3rd +1 oct · `6` 5th +1 oct · `7` 7th +1 oct · `8` Auto-Arp Triad). **Mod 2 (`SPACE`)** selects Follow Style: **Chord Lock** (1–5) · **Rhythmic Voicing** (6–10) · **Progression Transpose** (11–16). Also reacts to plain incoming MIDI Notes! |
 | **3** | **Harmony: Bass** | Syncs **Scale & Tonic** to Conductor and anchors pitch in deep bass register! **Mod 1 (`LPG2`)** selects Bass Role (`1` Root `-2 oct` · `2` Root `-1 oct` · `3` Root/5th `-2 oct` alternating · `4` Root/5th `-1 oct` alternating). **Mod 2 (`SPACE`)** selects **Chord Lock** vs **Rhythmic Bass**. |
-| **4** | **Pattern Relay RX** | Receives live **59-byte SysEx sequences** without ever stopping playback! **Mod 1 (`LPG2`)** sets **Arrival Mutation Depth (0–100%)** so each Volca transforms the pattern before passing it on. Receiver keeps its own Link settings (`+0x2F4..+0x2FB`). |
+| **4** | **Pattern Relay RX** | Receives live **59-byte SysEx sequences** without ever stopping playback! **Mod 1 (`LPG2`)** sets **Arrival Mutation Depth (0–100%)** so each Volca transforms the pattern before passing it on. Receiver keeps its own global Swarm settings. |
 | **5** | **Cross-Mod (Mod 1 & 2)** | Incoming MIDI Notes or upstream Pitch→Mod telemetry dynamically shift this unit's `custom_seq` Mod 1 & Mod 2 (scaled by **Mod 1** × Live Depth). |
 | **6** | **Step Poke / Reverse** | Incoming MIDI Notes nudge the playhead `±1` step, flip `BOUNCE` direction, or trigger 3× ratchet bursts (selected by **Mod 1**). |
 | **7** | **Note / Turing Inject** | Incoming MIDI Notes inject pitches directly into the current step and seed the Mode 3 Turing Machine shift register in scale. |
@@ -165,7 +174,7 @@ You flash the **exact same WAV** (`build/all/volcamodular_0108_mod.wav`) onto ev
 
 | Step | Toggle | Behavior |
 |---|---|---|
-| **9** | **TX Harmony Conductor** | Runs the selected **Chord Progression (1–16)** and broadcasts Scale, Tonic, Chord Root & exact Quality (`F0 7D 56 01 ...`, ~4.5 ms) at the slow Mod 2 rate — plus immediately on scale/tonic change, touch-strip play, or MIDI note/CC! |
+| **9** | **TX Harmony Conductor** | Runs the selected **Chord Progression (1–16)** and broadcasts Scale, Tonic, Chord Root & exact Quality or custom 16-key mask (`F0 7D 56 01 ...`, 14 B / 17 B) on each step's custom `TIME` length or the slow Mod 2 rate — plus immediately on scale/tonic change, touch-strip play, Chord Editor audition, or MIDI note/CC! |
 | **10** | **TX Pattern Relay** | Auto-sends this unit's live pattern via compact 59-byte SysEx (`F0 7D 56 02 ...`, ~19 ms) every `16 / 32 / 64 / 128` steps to the configured Target (`LPG1`). |
 | **11** | **TX Bake / Mutate Engine** | Captures evolved notes from Turing / Woggle / Markov / octave engines into the outgoing Pattern Relay (plus optional outgoing mutation). |
 | **12** | **TX Pitch → Mod Telemetry** | Broadcasts this unit's live melodic contour to drive downstream `RX 5 (Cross-Mod)` units. |
@@ -189,41 +198,82 @@ All three knobs work directly inside Mode 4 (with or without `FUNC`, **Catch-pro
 - **Tap `REC`** (inside Mode 4) → **Push Pattern Now** via live 59-byte SysEx to the configured Target (`LPG1`).
 - **Hold `REC` + tap step `1–16`** (inside Mode 4) → **Direct Beam** your current pattern straight to **Device ID `1–16`** (passes silently through intermediate Soft Thru units!).
 - **Live Macro in Normal Mode**: **`[FUNC] + LPG1 CUTOFF`** *(Catch-protected)* scales **Link Depth / Mutation Intensity (`0–100%`)** live while jamming!
-- **Per-Pattern Persistence**: all Link settings (`RX, TX, Mod 1, Mod 2, Target, Depth, Progression`) save inside pattern bytes `+0x2F4..+0x2FB` with **`FUNC + MEMORY`** and survive **`CLEAR ALL`** (`FUNC + step 16`).
+- **Global Persistence**: all Swarm settings (`Enabled, RX, TX, Mod 1, Mod 2, Target, Depth, Progression, Poly MIDI Out`) and all **16 custom chord progressions + per-step lengths** save globally to flash (`GLOB +0x3D10`) on power-off and survive pattern switches, chaining, and `CLEAR ALL`.
 
 ---
 
-### The 16 Embedded Chord Progressions (Conductor `LPG2` or `CC 102`)
+### Hybrid On-Device Chord Progression Editor (`[FUNC] + [MEMORY] + [REC]` 2nd press)
 
-Chords 1–14 output **exact harmonic voicings** (true `maj7`, `7`, `m7`, `ø7`, `dim7`, `7alt`, `m6`) while keeping your unit's selected scale untouched; Modes 15 & 16 adapt diatonically to all 14 stock Volca scales.
+Create, audition, and permanently save your own **1-to-16-step chord progressions** across **all 16 editable progression slots** directly on the volca modular—with **per-step custom chord notes**, **per-step chord length**, **live 4-Volca audition**, and **4-Voice Polyphonic MIDI Out** for external polysynths and DAWs!
 
-#### Blues & Jazz Foundations
-| # | Progression | Name | Voicing Notes (in C) |
+#### Sub-View 1: Progression Step View (`FUNC` + `REC` blinking in sync)
+*Solid LEDs = steps containing a chord (empty steps are skipped automatically, so populate steps 1–4 for 4 chords, 1–6 for 6 chords, or up to all 16 steps!); asymmetric pulse = selected step.*
+
+| Control | Action |
+|---|---|
+| **Tap step `1–16`** | Select chord step & **audition live** (all 3 follower Volcas immediately sound their 3rd / 5th / Bass voices for ~450 ms even when stopped & regardless of Follow Style; standalone single Volca plays a 4-note rolled arpeggio!). |
+| **Tap `REC`** | Enter **Sub-View 2: Note Builder** for the selected step. |
+| **Hold `REC` + tap step `1–16`** | Quick-clear an occupied step (remembers chord) or paste last chord onto an empty step. |
+| **Turn `TIME`** *(Catch-protected)* | Set **per-step chord length**: Blinking LED 1 = **Auto (Global Rate)** · Solid bar `1..16` = **`4, 8, 16, 24, 32, 48, 64, 96, 128` steps** (from 1 beat to 8 bars!). |
+| **Turn `LPG1 CUTOFF`** *(Catch-protected)* | Select **Progression Slot `1–16`** (blinking LED `1–16`)—immediately sets it as the active Swarm progression. |
+| **Turn `LPG2 CUTOFF`** *(Catch-protected)* | Quick **Chord Root** on the selected step (scale degree in active scale `1–12`, or `C..B` in Chromatic). |
+| **Turn `SPACE OUT`** *(Catch-protected)* | Quick **Chord Quality / Voicing** (12 scale-native voicings in active scale: Triad, Sus2, Sus4, 7th, Add9, 9th, 6th, Open 5th, Quartal, Spread, Sus9, Dyad; or 15 chromatic qualities in Chromatic). |
+| **`[FUNC] + step 14`** | **Toggle 4-Voice Polyphonic MIDI Out ON / OFF** (flashes LEDs `1–4` = ON, auto-enables Conductor + Swarm; flashes LED `1` = OFF; hold `FUNC` to see LED `14` lit when ON). |
+| **`[FUNC] + step 15`** | **Clear Progression** (blanks all 16 steps of active slot for a fresh canvas; never clears your synth sequence!). |
+| **`[FUNC] + step 16`** | **Reset Slot to Factory** (restores active slot `1–16` to its built-in Factory progression; never clears your synth sequence!). |
+| **`[FUNC] + [MEMORY]` + slot `1–16`** | **Save / Copy** the current progression (chords + per-step lengths) to any slot `1–16` (4× LED flash confirmation; all edits also auto-save to flash on power-off!). |
+| **Tap `FUNC`** | Exit Chord Editor back to Normal Mode (pick & play your saved progression in Swarm!). |
+
+#### Sub-View 2: Note Builder (`FUNC` + `REC` solid ON)
+*Step LEDs `1–16` map **1-to-1 to the active Volca scale** (`fw_scale` & `fw_tonic`), matching the Volca Modular touch strip (`step 4 = Tonic root`). Every key always plays strictly in your active scale!*
+
+| Control | Action |
+|---|---|
+| **Tap key `1–16`** | Toggle that scale note **ON / OFF** in the selected step's chord—immediately plays that scale note locally AND triggers all 3 Swarm followers + 4-Voice Poly MIDI Out live! |
+| **Turn `LPG2` / `SPACE OUT`** | Pre-fill Root + Quality/Voicing and immediately display the generated notes on the 16 LEDs so you can add/remove individual notes freely. |
+| **Turn `TIME`** | Adjust this step's **chord length** (`Auto / 4..128` steps). |
+| **Turn `LPG1`** | Step directly across **Chord Steps `1–16`** without leaving Note Builder. |
+| **`[FUNC] + step 15`** | Clear just the selected step's chord (`0x0000`). |
+| **Tap `REC` or tap `FUNC`** | Return to **Sub-View 1 (Step View)** and audition the completed chord! |
+
+#### 4-Voice Polyphonic MIDI Chord Out (`[FUNC] + step 14` in Chord Editor, or `CC 116`)
+- Plug `MIDI_TX` into **any external polysynth or DAW** tuned to this Volca's MIDI channel.
+- Transmits **all 4 simultaneous chord voices** during both Chord Editor audition (~450 ms auto-release) and Swarm playback (smooth legato across each step's custom `TIME` length, with guaranteed Note-Off cleanup on chord advance, STOP, Swarm OFF, or Poly OFF—zero stuck notes!).
+- Suppresses mono `seq_midi_out` on that channel while active so external polysynths receive clean 4-voice chords, while your Volca Modular's own analog synth voice continues playing normally out of its audio output (and Swarm SysEx still drives connected Volcas simultaneously!).
+
+---
+
+### The 16 Upgraded Pre-Loaded Chord Progressions (All 16 Editable & Resettable!)
+
+All 16 slots feature **smooth nearest-note voice-leading** (eliminating octave leaps), **grounded bass voicing**, and **strict active-scale lock**: in **Chromatic** (`Scale 1`), slots 1–10 play lush chromatic extensions (`Sus2`, `Sus4`, `Maj9`, `Min9`, `9sus4`, `Maj6/9`, `Quartal`, `Open5`); whenever any musical **Volca scale (`2–13`)** is active, **every chord across all 16 slots strictly conforms to the active scale**!
+
+#### Ambient & West Coast Modular (`1–5`)
+| # | Name | Len | Voicings (in C) |
 |---|---|---|---|
-| **1** | **`I7 – IV7 – I7 – V7`** | Quick-Change Blues | C7 · F7 · C7 · G7 |
-| **2** | **`I7 – VI7 – ii7 – V7`** | Jazz-Blues Turnaround | C7 · A7 · Dm7 · G7 |
-| **3** | **`i – VI – III – VII`** | Anthemic Minor | Cm · Ab · Eb · Bb |
-| **4** | **`i7 – iv7 – bVI7 – V7`** | Minor Blues | Cm7 · Fm7 · Ab7 · G7 |
-| **5** | **`Imaj7 – vi7 – ii7 – V7`** | Rhythm Changes | Cmaj7 · Am7 · Dm7 · G7 |
-| **6** | **`ii7 – V7 – Imaj7 – vi7`** | Classic Jazz Turnaround | Dm7 · G7 · Cmaj7 · Am7 |
-| **7** | **`i – VII – VI – V7`** | Andalusian Cadence | Cm · Bb · Ab · G7 |
-| **8** | **`iiø7 – V7alt – i6 – V7alt`** | Smoky Minor ii–V–i | Dm7b5 · G7alt (`#5/b13`) · Cm6 · G7alt |
+| **1** | **West Coast Drift** | 4 | `Csus2 – Fmaj9 – Gsus4 – Asus2` |
+| **2** | **Buchla Fifths** | 4 | `C(Open5) – Bbsus2 – F(Open5) – Gm9` |
+| **3** | **Lydian Horizon** | 4 | `Cmaj9 – D6/9 – Em9 – Dsus2` *(true Lydian)* |
+| **4** | **Quartal Clouds** | 4 | `C(Quartal) – F(Quartal) – Ebmaj9 – Bb9sus4` |
+| **5** | **Dorian Tape Loop** | 8 | `Cm9 – F9sus4 – Ebmaj7 – Dm7 – Cm9 – Abmaj7 – Gsus4 – Gm9` |
 
-#### Modal & Soulful Grooves
-| # | Progression | Name | Voicing Notes (in C) |
+#### Cinematic, Neo-Soul & Emotional (`6–10`)
+| # | Name | Len | Voicings (in C) |
 |---|---|---|---|
-| **9** | **`I – II – IV – I`** | Lydian | C · D · F · C |
-| **10** | **`i7 – III – VII – IV7`** | Dorian Soul-Jazz | Cm7 · Eb · Bb · F7 |
-| **11** | **`i – VI – iv – VII`** | Emotional Minor | Cm · Ab · Fm · Bb |
-| **12** | **`Imaj7 – #Idim7 – ii7 – V7`** | Diminished Walk-Up | Cmaj7 · C#dim7 · Dm7 · G7 |
-| **13** | **`i7 – IV7 – bVIImaj7 – Imaj7`** | Neo-Soul Backdoor | Cm7 · F7 · Bbmaj7 · Cmaj7 |
-| **14** | **`i – iv – VII – III`** | Open Minor Fifths | Cm · Fm · Bb · Eb |
+| **6** | **Neo-Soul Velvet** | 4 | `Cmaj9 – Am9 – Fmaj9 – G9sus4` |
+| **7** | **Midnight Backdoor** | 4 | `Fm9 – Bb9sus4 – Cmaj9 – Am9` |
+| **8** | **Blade Runner Noir** | 4 | `Cm9 – Abmaj9 – Fm9 – Gsus4` |
+| **9** | **Bittersweet Cinema** | 8 | `Cmaj9 – Em7 – Fmaj9 – Fm6 – Cmaj9 – Am9 – Dm9 – G9sus4` |
+| **10** | **Cosmic Mediant** | 4 | `Cmaj9 – Abmaj9 – Ebmaj9 – Dbmaj9` |
 
-#### Sequence & Interactive Modes
-| # | Progression | Name | Behavior |
+#### Scale-Adaptive Diatonic (`11–16` — 100% Native to All 14 Volca Scales!)
+| # | Name | Len | Scale-Degree Motion |
 |---|---|---|---|
-| **15** | **`Circle of 5ths (8 chords)`** | Diatonic Cycle | 8-chord descending fifths (`I–IV–vii°–iii–vi–ii–V–I`), adapts to all 14 Volca scales. |
-| **16** | **`Live Note-Driven`** | Interactive Root | Chord root dynamically tracks live touch-keyboard, sequencer, or incoming MIDI notes! |
+| **11** | **Diatonic Drift** | 4 | `I(7th) – V(sus4) – VI(9th) – IV(7th)` |
+| **12** | **Diatonic Pendulum** | 4 | `I(9th) – IV(7th) – II(7th) – V(sus4)` |
+| **13** | **Diatonic Modal Sway** | 4 | `I(sus2) – VII(triad) – VI(7th) – VII(sus4)` |
+| **14** | **Diatonic Wave** | 8 | `I – II – III – IV – V – IV – III – II` *(open / quartal wave)* |
+| **15** | **Diatonic Circle of 5ths** | 8 | `I – IV – VII – III – VI – II – V – I` *(7th / 9th voicings)* |
+| **16** | **Live Note-Driven** | Dyn | Dynamically tracks live touch-strip, sequencer, or MIDI notes *(edit in Chord Editor to turn into a 16-step custom progression!)* |
 
 *(Tip: even during Progressions **1–15**, playing a note on the Conductor's touch keyboard jumps the chord root live, and sending a MIDI Note to the Conductor advances the progression `+1` chord!)*
 
@@ -231,22 +281,29 @@ Chords 1–14 output **exact harmonic voicings** (true `maj7`, `7`, `m7`, `ø7`,
 
 ### Quick 4-Volca Ensemble Recipes
 
-#### Recipe A — 4-Volca Jazz/Blues Harmony Ensemble (Ring `V1 → V2 → V3 → V4 → V1` or Chain)
+#### Recipe A — 4-Volca Harmony Ensemble (Ring `V1 → V2 → V3 → V4 → V1` or Chain)
 1. Assign Device IDs `1, 2, 3, 4` at power-on (`MEMORY` + step `1..4` + `REC`). Sync tempo with analog `SYNC OUT → SYNC IN` cables (recommended) or MIDI Clock.
-2. **Volca 1 (Conductor / Lead)**: Mode 4 → **TX Step `9`** *(+ `15` Soft Thru; optionally RX Step `2` Role `1` Root if you want V1 locked to chord root too)* · `LPG2` = Progression `1–16` · `SPACE OUT` = `32` or `64` steps.
+2. **Volca 1 (Conductor / Lead)**: `[FUNC]+[MEMORY]+[REC]` → **TX Step `9`** *(+ `15` Soft Thru; optionally RX Step `2` Role `1` Root if you want V1 locked to chord root too)* · `LPG2` = Progression `1–16` *(try `1` West Coast Drift, `6` Neo-Soul Velvet, or `11` Diatonic Drift)* · `SPACE OUT` = `32` or `64` steps.
 3. **Volca 2 (Triad 3rd)**: Mode 4 → **RX Step `2`** + **TX Step `15`** *(Soft Thru)* · `LPG2` = **Role `2` (3rd)** · `SPACE OUT` = Chord Lock or Rhythmic Voicing.
 4. **Volca 3 (Triad 5th / 7th)**: Mode 4 → **RX Step `2`** + **TX Step `15`** *(Soft Thru)* · `LPG2` = **Role `3` (5th)** or **Role `4` (7th/6th)** · `SPACE OUT` = Rhythmic Voicing.
 5. **Volca 4 (Bass)**: Mode 4 → **RX Step `3`** + **TX Step `15`** *(Soft Thru)* · `LPG2` = **Role `1` (`-2 oct`)** or **Role `3` (Root/5th `-2 oct`)**.
+6. **Jam & Compose Live**: Tap **`FUNC`** to exit Swarm Setup while keeping Swarm active — switch patterns, edit steps, or change FX freely! Toggle Swarm ON/OFF anytime with **`[FUNC] + [MEMORY] + [PLAY]`**, or press **`[FUNC] + [MEMORY] + [REC]`** twice on Volca 1 to build your own chords with live 4-Volca audition!
 
 #### Recipe B — 4-Volca Ring "Pass & Mutate" Pattern Relay (`V1 → V2 → V3 → V4 → V1`)
 1. On **all 4 Volcas**: Mode 4 → **RX Step `4`** (Pattern Relay RX) + **TX Step `10`** (Pattern Relay TX) + **TX Step `11`** (Bake Engine) + **TX Step `15`** (Soft Thru) + **TX Step `16`** (Bar-Quantized Apply).
 2. Set `LPG1` = **Next Neighbor** (blinking LED 1), `LPG2` = **Mutation Depth** (`15–40%`), `SPACE OUT` = **`32` or `64` steps**.
 3. Press **`PLAY`** — each Volca plays and subtly mutates the sequence (or runs Turing/Woggle/Euclidean over it), then passes the evolved 59-byte sequence seamlessly to the next Volca on the bar downbeat!
 
-### Custom MIDI CCs (`102–109`) & SysEx Spec
+#### Recipe C — Single Volca Modular + External Polysynth / DAW (4-Voice Poly MIDI Out)
+1. Connect `MIDI_TX` to an external polysynth or DAW set to this Volca's MIDI channel.
+2. Press **`[FUNC] + [MEMORY] + [REC]`** twice to open the **Chord Progression Editor**.
+3. Press **`[FUNC] + step 14`** to enable **4-Voice Polyphonic MIDI Out** (auto-enables Conductor + Swarm; LEDs `1–4` flash).
+4. Tap steps `1–16` to audition & build chords (tap **`REC`** for Note Builder, turn **`TIME`** for per-step length, **`[FUNC] + [MEMORY]`** to save), then press **`PLAY`** — your external polysynth plays lush 4-voice smooth voice-led chords while the Volca Modular plays its own analog melody!
+
+### Custom MIDI CCs (`102–116`) & SysEx Spec
 Send on a unit's Device ID / MIDI channel *(CCs 102–106 also listen on Ch 16 when any RX Link mode is active)*:
 - **`CC 102`**: Select embedded progression (`0–15`, or full `0–127` scaled to `1–16`)
-- **`CC 103`**: Jump to chord index (`0–7`) or Live Note-Driven root (`0–11`)
+- **`CC 103`**: Jump to chord step index (`0–15`) or Live Note-Driven root (`0–11`)
 - **`CC 104`**: Step progression `+1` (`val > 0`) or reset to chord 1 (`val = 0`)
 - **`CC 105` / `CC 106`**: Set Scale (`0–13`) / Tonic (`0–11`) across ensemble
 - **`CC 107` / `CC 108`**: Remote Link Mod 1 / Link Mod 2 (`0–127`)
@@ -254,8 +311,9 @@ Send on a unit's Device ID / MIDI channel *(CCs 102–106 also listen on Ch 16 w
 - **`CC 112` / `CC 113`**: Space Out **Decay / Feedback** and **Drive** (`0–127`; Drive below ~3% = Clean)
 - **`CC 114`**: Space Out **Preset** (`0–127` → `1–16`)
 - **`CC 115`**: Space Out **CV Input Target** (`0–127` → `1–8`: Auto, Preset Scan, Dry/Wet, Decay/Feedback, Delay Time, Tape Drive, Tone/Damping, Mod Depth)
+- **`CC 116`**: **4-Voice Polyphonic MIDI Chord Out** (`>= 64` = ON + auto-enables Conductor/Swarm, `< 64` = OFF + releases held chord notes)
 - **`CC 109`**: Trigger live Pattern Relay Push (`0` = Next Neighbor, `1–16` = Device ID `1–16`, `127` = Broadcast All)
-- **SysEx Format**: `F0 7D 56 <cmd> <src_id> <dst_id> <ttl> <7-bit payload...> F7` (`0x01` Harmony 14 B · `0x02` Pattern Relay 59 B · `0x03` Telemetry/Hocket/Pattern Sync/Prog Control 11 B; `dst_id` `0..15` = Device ID, `0x7E` = Next Neighbor, `0x7F` = Broadcast All).
+- **SysEx Format**: `F0 7D 56 <cmd> <src_id> <dst_id> <ttl> <7-bit payload...> F7` (`0x01` Harmony 14 B standard / 17 B custom 16-key mask `qual=15` with `LS_TRIG_AUDITION` bit · `0x02` Pattern Relay 59 B · `0x03` Telemetry/Hocket/Pattern Sync/Prog Control 11 B; `dst_id` `0..15` = Device ID, `0x7E` = Next Neighbor, `0x7F` = Broadcast All).
 
 ---
 

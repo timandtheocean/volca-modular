@@ -37,6 +37,8 @@ SECTIONS = [
     ('.text_ext2',   0x080193CC, 0x08019B64 - 0x080193CC, False),
     ('.text_ext3',   0x08019B68, 0x0801A1A4 - 0x08019B68, False),
     ('.text_ext4',   0x08017504, 0x080176BC - 0x08017504, False),
+    ('.text_ext5',   0x0801A1A4, 0x0801A75C - 0x0801A1A4, False),
+    ('.text_ext6',   0x0801BA9C, 0x0801E030 - 0x0801BA9C, False),
     ('.text_reverb', 0x08015CF4, 0x080167F4 - 0x08015CF4, False),
 ]
 
@@ -72,7 +74,9 @@ FW_MIDI_RX_CC = 0x080168A0
 FW_MIDI_RX_NOTE_ON = 0x080168EE
 FW_MIDI_RX_NOTE_OFF = 0x0801690C
 FW_MIDI_RX_POP = 0x08016AAA
+FW_GLOB_LOAD = 0x080176C0
 FW_MIDI_USED = 0x0801786C
+FW_GLOB_SAVE_PREP = 0x080178C0
 FW_MIDI_TX_BYTE = 0x080169FC
 
 # Canonical wrapper priority order (outermost -> innermost) when multiple
@@ -153,9 +157,11 @@ PATCHES = {
         (0x08010F78, FW_CLOSE_MODALS, 'cs_on_func_press'),    # keep Step Edit/Mode Picker on FUNC
         (0x08010E52, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on WRITE
         (0x08010EFC, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on Scale/Tonic
+        (0x08011042, FW_IS_CHAINED, 'cs_on_func_play', 'cs_next_func_play'),  # FUNC+MEM+PLAY -> Swarm ON/OFF
         (0x0801104C, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on Active Step
         (0x080110BE, FW_CLOSE_MODALS, 'cs_on_close_modals'),  # exit cleanly on Step Rec
-        (0x080110CA, FW_IS_CHAINED, 'cs_on_func_rec', 'cs_next_func_rec'),  # FUNC+MEM+REC -> Swarm
+        (0x080110CA, FW_IS_CHAINED, 'cs_on_func_rec', 'cs_next_func_rec'),  # FUNC+MEM+REC -> Swarm/Chord
+        (0x080114BA, FW_SAVE_PAT, 'cs_on_save_pat', 'cs_next_save_pat'),    # WRITE from Chord Editor saves prog
         (0x0801140E, FW_FUNC_STEP_BTN, 'cs_on_func_step'),    # mark FUNC used on FUNC+step
         (0x08010C36, FW_VIEW_LEDS, 'cs_view_led_update'),     # UI LEDs, tap-FUNC exit, meter restore
         (0x08011432, FW_ACTIVE_TAP, 'cs_on_step_tap'),        # step select / mode pick / release
@@ -170,6 +176,9 @@ PATCHES = {
         (0x080112AC, FW_CLEAR_ALL, 'cs_clear_all', 'cs_next_clear_all'),
     ],
     'link_swarm': [
+        (0x08014CCA, FW_GLOB_LOAD, 'ls_glob_load'),          # boot load global Swarm + 16 custom progs
+        (0x0801E048, FW_GLOB_SAVE_PREP, 'ls_glob_save_prep'), # power-off save global Swarm + 16 custom progs
+        (0x0801567A, FW_GLOB_SAVE_PREP, 'ls_glob_save_prep'), # calibration save mirror
         (0x080172B6, FW_MIDI_USED, 'ls_always_true'),        # unhide power-on FUNC MIDI toggles
         (0x080173BE, FW_MIDI_USED, 'ls_always_true'),        # unhide power-on MEMORY Device ID (1-16)
         (0x08016B7A, FW_MIDI_RX_POP, 'ls_midi_rx_pop'),      # custom SysEx F0 7D 56 + clock guard
@@ -203,6 +212,8 @@ RAW_PATCHES = {
         (0x0801737C, b'\x08\x2d', b'\x10\x2d', 'settings menu: clear 16 option LEDs'),
         # remove hardware test routine (power-on PLAY+REC, boot mode 8): frees 0x08017504..0x080176BB
         (0x08014DD8, b'\x02\xf0\x94\xfb', b'\x00\xbf\x00\xbf', 'drop call to hardware test mode 8'),
+        # redirect factory Cypress PSoC flasher (boot mode 24/25) to normal main: frees 0x0801BA9C..0x0801E02F
+        (0x08014C74, b'\x08\xb5\x0c\x49', b'\x00\xf0\x1c\xb8', 'redirect factory PSoC flasher to main'),
     ],
 }
 
@@ -383,6 +394,8 @@ def main():
             sys.exit(f'{sec} area not empty at {base:#x}')
         if not require_ff:
             used_ext = True
+        if sec == '.text_ext5' and 'reverb' not in names:
+            sys.exit('.text_ext5 reclaims stock reverb double helpers and requires reverb patch')
         app[off:off + len(blob)] = blob
         total_code += len(blob)
         print(f'patch {sec:10s}: {len(blob):4d} / {max_len:4d} B at {base:#x}')

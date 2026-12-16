@@ -55,7 +55,9 @@
 #define fw_midi_rx_note_off FW_FN(0x0801690c, void, (int ch, uint32_t note))
 #define fw_midi_tx_byte   FW_FN(0x080169fc, void, (uint32_t b))
 #define fw_midi_rx_pop    FW_FN(0x08016aaa, uint32_t, (void))      /* 0xFF if RX ring empty */
+#define fw_glob_load      FW_FN(0x080176c0, void, (void))          /* load GLOB from active flash sector */
 #define fw_midi_ch_get    FW_FN(0x08017838, uint32_t, (void))      /* saved MIDI ch / Device ID (0..15) */
+#define fw_glob_save_prep FW_FN(0x080178c0, void, (void *buf))     /* prepare 16 KiB SVDHEAD save buffer */
 #define fw_note_on_src    FW_FN(0x080129ec, void, (int oct, int key, uint32_t src))
 /* set panel parameter id (0..9) to a 10-bit value; send_cc!=0 -> transmit CC, also motion-records */
 #define fw_set_param      FW_FN(0x080140d8, void, (int id, uint32_t val, int send_cc))
@@ -104,7 +106,11 @@
 #define fw_midi_rx_clk    FW_U8(0x2000d631)
 #define fw_midi_rx_note   FW_U8(0x2000d632)
 #define fw_midi_tx_enable FW_U8(0x2000d633)
+#define fw_glob_valid     FW_U8(0x2000de60)  /* !=0 when active SVDHEAD flash sector is valid */
+#define fw_glob_sector    FW_U8(0x2000de61)  /* active flash sector index (0 or 1) */
 #define fw_opts           (*(volatile uint16_t *)0x2000de62) /* power-on FUNC settings word; bits 8.. = MIDI options */
+#define fw_glob_dirty     FW_U8(0x2000de6a)  /* !=0 triggers GLOB sector flash commit on power-off */
+#define fw_sector_tbl     ((const uint32_t *)0x0801b6ec)     /* 2-word entries: [idx*2] = flash offset (0x8000/0xC000) */
 #define fw_pat_notes      FW_ARR(0x2000e0dc, uint8_t) /* 16 note bytes: bit7=on, 6..4=oct+4, 3..0=key */
 /* 4 unused bytes at +0x028..+0x02B (0x2000e0ec..0x2000e0ef, saved to flash per pattern):
  *   +0x028 (0x2000e0ec): Space Out preset (0..15: 0..7=Reverb, 8..15=Delay / Delay+Reverb)

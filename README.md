@@ -25,9 +25,9 @@ All patches execute out of application flash (`0x08010000–0x0801FFFF`) while l
 
 | File | Modules Included | Patch Flash / PRAM `.bss` |
 |---|---|---|
-| `build/all/volcamodular_0108_mod.wav` | `link_swarm` + `custom_seq` + `chain_rec` + `seq_midi_out` + `cc_takeover` + `reverb` | 19,374 B / 430 B (+ 32,032 B DSP SRAM) |
+| `build/all/volcamodular_0108_mod.wav` | `link_swarm` + `custom_seq` + `chain_rec` + `seq_midi_out` + `cc_takeover` + `reverb` | 23,734 B / 1,116 B (+ 32,032 B DSP SRAM) |
 | `build/reverb/volcamodular_0108_reverb.wav` | `reverb` (16-preset Stereo Delay + Dattorro/Beads Reverb) | 4,300 B / 0 B (+ 32,032 B DSP SRAM) |
-| `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` (16 generative modes + Step Edit + Catch Mode) | 6,658 B / 104 B |
+| `build/custom_seq/volcamodular_0108_custom_seq.wav` | `custom_seq` (16 generative modes + Step Edit + Catch Mode) | 6,678 B / 104 B |
 | `build/step_edit/volcamodular_0108_step_edit.wav` | `step_edit` (standalone Step Edit + probability / `A:B` conditions) | 2,228 B / 28 B |
 | `build/chain_rec/volcamodular_0108_chain_rec.wav` | `chain_rec` (live, 64-step motion & step recording across chains) | 1,148 B / 4 B |
 | `build/bounce_stoch/volcamodular_0108_bounce_stoch.wav` | `bounce_stoch` (simultaneous Bounce + Stochastic playback) | 872 B / 6 B |
@@ -46,12 +46,15 @@ All patches execute out of application flash (`0x08010000–0x0801FFFF`) while l
 | **Application Flash** | `0x08010000–0x0801FFFF` | 64 KiB | Main synth/sequencer firmware (`KORG1C` header, checksum at `0x0801FFF8`) |
 | **`PREVERB` Flash Slot** | `0x08015CF4–0x080167F3` | 2,816 B | In-place `.text_reverb` DSP audio loop & `.rodata.reverb` preset tables |
 | **`PATCH2..4` Flash Slots** | `0x08018120–0x0801A1A3` | 8,180 B | Reclaimed factory-test regions (`.text_ext`, `.text_ext2`, `.text_ext3`; `0x08019340–0x080193CB` preserved for bootloader, `0x08019B64` stubbed with `bx lr; nop`) |
-| **`PATCH5` Flash Slot** | `0x08017504–0x080176BB` | 440 B | Reclaimed factory hardware-test routine (`.text_ext4`: MIDI options / Thru / CC 110–115) |
+| **`PATCH5` Flash Slot** | `0x08017504–0x080176BB` | 440 B | Reclaimed factory hardware-test routine (`.text_ext4`: MIDI options / Thru) |
+| **`PATCH6` Flash Slot** | `0x0801A1A4–0x0801A75B` | 1,464 B | Reclaimed dead stock-reverb double-float helpers (`.text_ext5`, `.rodata.ext5`: upgraded chord tables & scale builders) |
+| **`PATCH7` Flash Slot** | `0x0801BA9C–0x0801E02F` | 9,620 B | Reclaimed factory-test `.rodata` + factory Cypress PSoC flasher image (`0x08014C74` redirected to `main`; `.text_ext6`: Chord Editor, global persistence, Poly MIDI Out) |
 | **`PATCH` Flash Slot** | `0x0801E0A0–0x0801FFEF` | 8,016 B | Unused tail of app sector (`.text`, `.rodata`) |
+| **Global Swarm Flash (`GLOB`)** | `SVDHEAD` `+0x3D10–0x3F9F` | 656 B | Persistent `ls_persist_t` (`"SW03"`): global Swarm rig config + 16 editable 16-step chord progressions (`512 B`) + per-step 4-bit chord lengths (`128 B`), committed on power-off |
 | **DSP Lower SRAM** | `0x20000000–0x20007FFF` | 32 KiB | `vm_reverb_t` (`32,032 B`: 12 coprime Dattorro delay lines + 2,048-float Delay line + state) |
 | **Pattern SRAM** | `0x20008000–0x2000AFFF` | 12 KiB | 16 × `0x300`-byte pattern slots (`PTHD`..`PTFT`); active edit buffer at `0x2000E0C4` |
 | **Firmware Globals & Stack** | `0x2000B000–0x2000E4D8` | ~13.2 KiB | I2S DMA buffers (`0x2000BC20`), UI/sequencer state, active pattern buffer |
-| **`PRAM` Patch `.bss`** | `0x2000E800–0x2000EDFF` | 1,536 B | Zero-initialized patch state (stack grows down from `0x20010000`) |
+| **`PRAM` Patch `.bss`** | `0x2000E800–0x2000EDFF` | 1,536 B | Zero-initialized patch state (`1,116 B` used; stack grows down from `0x20010000`) |
 
 ### Per-Pattern Struct Extensions (`0x2000E0C4`, `0x300` B persisted to Flash)
 
@@ -62,7 +65,7 @@ Stock 1.08 leaves several zeroed regions inside each `0x300`-byte pattern record
 | `+0x028..+0x02B` | `0x2000E0EC–0x2000E0EF` | 4 B | `fw_rvb_preset` (`0..15`), `fw_rvb_decay` (`0..255`), `fw_rvb_drive` (`0`=Clean, `1..255`=Tape), `fw_rvb_flags` (bits `0..1`=init, bits `4..6`=CV target `0..7`) |
 | `+0x2E0..+0x2EF` | `0x2000E3A4–0x2000E3B3` | 16 B | `fw_step_cond[0..15]` (`0`=100%, `1..100`=`0..99%` prob, `101..114`=`1:2..8:8` `A:B`) |
 | `+0x2F0..+0x2F3` | `0x2000E3B4–0x2000E3B7` | 4 B | `fw_cs_mode` (`0..15`), `fw_cs_mod1` (`0..255`), `fw_cs_mod2` (`0..255`), `fw_cs_flags` |
-| `+0x2F4..+0x2FB` | `0x2000E3B8–0x2000E3BF` | 8 B | `fw_ls_rx`, `fw_ls_tx`, `fw_ls_mod1`, `fw_ls_mod2`, `fw_ls_target`, `fw_ls_depth`, `fw_ls_prog`, `fw_ls_flags` |
+| `+0x2F4..+0x2FB` | `0x2000E3B8–0x2000E3BF` | 8 B | Reserved / legacy `link_swarm` slot (unused since `SW03` moved Swarm config globally to `SVDHEAD` `GLOB +0x3D10`) |
 
 ---
 
@@ -86,10 +89,11 @@ Stock 1.08 leaves several zeroed regions inside each `0x300`-byte pattern record
 - Keeps all hot runtime state in the first 32 bytes of `static struct cs` so Cortex-M4 Thumb code uses 16-bit `ldrb`/`strb` encodings.
 - Implements 4-channel Soft-Takeover Catch (`CS_CATCH_N = 4` covering `FW_PARAM_TIME=6`, `FW_PARAM_LPG1=7`, `FW_PARAM_LPG2=8`, `FW_PARAM_SPACE=9`) so `[MEM] + knob`, `[FUNC] + knob`, Step Edit direct knob turns, and Mode 4 Link knob turns never jump underlying synth parameters.
 
-### 3. `patches/link_swarm.c` — Inter-Volca MIDI SysEx & Harmony Engine
-- Entered/exited directly via **`[FUNC] + [MEMORY] + [REC]`** (hooked at `0x080110CA` via `fw_hw_btns`, works in either `FUNC`/`MEMORY` press order, removed from the everyday `[MEMORY] + [REC]` cycle; `[MEMORY] + [REC]` also exits back to Normal). While the Link/Swarm UI is open (`ls.ui_active`), `ls_midi_rx_cc` ignores all incoming MIDI CCs (resuming automatically on exit).
-- Intercepts `fw_midi_rx_pop` (`0x08016B7A`) to parse non-commercial SysEx frames (`F0 7D 56 <cmd> <src> <dst> <ttl> <payload...> F7`) without disturbing stock Korg `F0 42` / `F0 7E` SysEx or interleaved `0xF8` real-time clock bytes.
-- Packs 37 bytes of pattern notes, step conditions, and sequencer mode state into 44 7-bit MIDI data bytes (59 B total SysEx frame, ~19 ms on wire at 31,250 baud) with ring loop protection (`src_id != me` and decrementing `TTL`).
+### 3. `patches/link_swarm.c` — Global Inter-Volca Swarm, Hybrid Chord Editor & 4-Voice Poly MIDI Out
+- Global flash-persisted state (`ls_persist_t`, 656 B at `SVDHEAD` `GLOB +0x3D10`, hooked at `0x08014CCA` / `0x0801E048` / `0x0801567A`) survives pattern switches, chaining, and power cycles; instant non-destructive Swarm ON/OFF toggle via **`[FUNC] + [MEMORY] + [PLAY]`** (`0x08011042`) from any mode; synth CCs `40–49` are always ignored while Swarm is ON (CCs `102–116` remain active).
+- **`[FUNC] + [MEMORY] + [REC]`** (`0x080110CA`) cycles `Normal/Edit → Swarm Setup → Chord Editor → Normal` (clean `FUNC` tap exits cleanly back to Normal).
+- 16 upgraded scale-aware Factory progressions (Ambient/West Coast, Cinematic/Neo-Soul, Scale-Adaptive Diatonic) with 15 chord qualities, smooth nearest-note voice-leading, grounded bass folding, and 16 fully editable 16-step slots with per-step `TIME` lengths (`4..128` steps), live 4-Volca audition (`LS_TRIG_AUDITION`), `FUNC+MEMORY` (`0x080114BA`) save/copy, and 4-Voice Polyphonic MIDI Chord Out (`FUNC+14` / `CC 116`).
+- Intercepts `fw_midi_rx_pop` (`0x08016B7A`) to parse non-commercial SysEx frames (`F0 7D 56 <cmd> <src> <dst> <ttl> <payload...> F7`, including 17-byte custom 16-key chord masks and 59-byte Pattern Relay) without disturbing stock Korg `F0 42` / `F0 7E` SysEx or interleaved `0xF8` real-time clock bytes.
 
 ### 4. `patches/chain_rec.c`, `patches/seq_midi_out.c`, `patches/cc_takeover.c`
 - `chain_rec.c`: Overrides `fw_is_chained` (`0x08013DAA`) and flushes `fw_cur_pat_buf` (`0x2000E0C4`) back into `fw_pat_slots + pat * 0x300` (`0x20008000`) on step/pattern transitions, stop, and multi-pattern `WRITE`.

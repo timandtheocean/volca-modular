@@ -39,12 +39,17 @@
 #define CS_UI_STEP_EDIT 1u
 #define CS_UI_MODE_PICK 2u
 #ifdef WITH_LINK_SWARM
-#define CS_UI_LINK      3u
-#define CS_EXT_SECT     __attribute__((section(".text.ext.cs")))
-#define CS_EXT2_SECT    __attribute__((section(".text.ext2.cs")))
+#define CS_UI_LINK       3u
+#define CS_UI_CHORD_EDIT 4u
+#define CS_EXT_SECT      __attribute__((section(".text.ext.cs")))
+#define CS_EXT2_SECT     __attribute__((section(".text.ext2.cs")))
+#define CS_EXT5_SECT     __attribute__((section(".text.ext5.cs")))
+#define CS_EXT6_SECT     __attribute__((section(".text.ext6.cs")))
 #else
 #define CS_EXT_SECT
 #define CS_EXT2_SECT
+#define CS_EXT5_SECT
+#define CS_EXT6_SECT
 #endif
 #define CS_CATCH_N      4u
 
@@ -68,7 +73,9 @@ enum {
 };
 
 extern void cs_next_toggle_rec(void);
+extern uint32_t cs_next_func_play(void);
 extern uint32_t cs_next_func_rec(void);
+extern void cs_next_save_pat(uint32_t pat);
 extern void cs_next_knob_set_param(int id, uint32_t val, int send_cc);
 extern void cs_next_pre_step(void);
 extern void cs_next_load_pat(uint32_t pat);
@@ -121,7 +128,8 @@ static struct {
     uint8_t krell_gate;
     /* UI & step-snapshot scalars */
     uint8_t ui_mode;
-    uint8_t was_link;
+    uint8_t prev_ui;
+    uint8_t reenter_ce;
     uint8_t step;
     uint8_t func_used;
     uint8_t came_from_func;
@@ -149,13 +157,19 @@ static struct {
 } cs;
 #define CS_RT_SCALAR_BYTES 23u
 
+#ifdef WITH_LINK_SWARM
+#define CS_SHARED
+#else
+#define CS_SHARED static
+#endif
+
 /* ---- Multi-caller compact veneers ---- */
 static NOINLINE uint32_t cs_rnd(uint32_t range) { return fw_rand(range); }
 static NOINLINE uint32_t cs_rnd8(void)          { return fw_rand(0u) & 0xFFu; }
-static NOINLINE void cs_led(int layer, uint32_t led, int on) { fw_led_set(layer, led, on); }
-static NOINLINE void cs_led_mask(int layer, uint16_t mask)   { fw_led_set_mask(layer, 0, mask); }
-static NOINLINE void cs_clear_blink(void)                    { cs_led_mask(2, 0); cs_led_mask(3, 0); }
-static NOINLINE void cs_set_leds(uint16_t m0, uint16_t m2)   { cs_led_mask(0, m0); cs_led_mask(2, m2); cs_led_mask(3, 0); }
+CS_SHARED NOINLINE void cs_led(int layer, uint32_t led, int on) { fw_led_set(layer, led, on); }
+CS_SHARED NOINLINE void cs_led_mask(int layer, uint16_t mask)   { fw_led_set_mask(layer, 0, mask); }
+static NOINLINE void cs_clear_blink(void)                       { cs_led_mask(2, 0); cs_led_mask(3, 0); }
+CS_SHARED NOINLINE void cs_set_leds(uint16_t m0, uint16_t m2)   { cs_led_mask(0, m0); cs_led_mask(2, m2); cs_led_mask(3, 0); }
 
 static NOINLINE void cs_midi_off(void)
 {
@@ -170,12 +184,6 @@ static NOINLINE void cs_gate_midi_off(void)
     fw_gate_release();
     cs_midi_off();
 }
-
-#ifdef WITH_LINK_SWARM
-#define CS_SHARED
-#else
-#define CS_SHARED static
-#endif
 
 CS_SHARED NOINLINE int cs_clamp(int v, int lo, int hi)
 {
@@ -398,7 +406,7 @@ CS_SHARED NOINLINE void cs_show_bar(uint32_t count)
     cs_set_leds((count == 0u) ? 0u : (count >= 16u ? 0xFFFFu : (uint16_t)((1u << count) - 1u)), 0);
 }
 
-static NOINLINE void cs_draw_ui_leds(void)
+static CS_EXT6_SECT NOINLINE void cs_draw_ui_leds(void)
 {
     fw_ui_led_view = CS_VIEW_CODE;
     if (cs.shown_pat != fw_cur_pat) {
@@ -413,7 +421,13 @@ static NOINLINE void cs_draw_ui_leds(void)
         ls_ui_draw_leds();
         return;
     }
+    if (cs.ui_mode == CS_UI_CHORD_EDIT) {
+        ls_ce_draw_leds();
+        return;
+    }
     cs_led(0, 0x26u, 0);
+    cs_led(0, 0x27u, 0);
+    cs_led(2, 0x27u, 0);
 #endif
 
     if (cs.ui_mode == CS_UI_STEP_EDIT) {
@@ -429,7 +443,7 @@ static NOINLINE void cs_draw_ui_leds(void)
         cs_led(1, fw_cur_step, 1);
 }
 
-static NOINLINE void cs_exit(int pop_view)
+static CS_EXT6_SECT NOINLINE void cs_exit(int pop_view)
 {
     cs.ui_mode = cs.func_used = cs.came_from_func = cs.plock_leds = cs.mod_leds = 0;
     cs.edit_led_ms = 0;
@@ -437,6 +451,9 @@ static NOINLINE void cs_exit(int pop_view)
     cs_flush_if_chained();
 #ifdef WITH_LINK_SWARM
     ls_ui_on_exit();
+    ls_ce_on_exit();
+    cs_led(0, 0x27u, 0);
+    cs_led(2, 0x27u, 0);
 #endif
     cs_led(2, 0x25u, 0);
     cs_led(2, 0x26u, 0);
@@ -445,9 +462,19 @@ static NOINLINE void cs_exit(int pop_view)
 }
 
 #ifdef WITH_LINK_SWARM
-void cs_link_redraw_ui(void)       { if (cs.ui_mode == CS_UI_LINK && fw_ui_view == CS_VIEW_CODE) cs_draw_ui_leds(); }
-void cs_link_output_note(int oct, int key, int send_midi, uint32_t r3) { cs_next_set_note(oct, key, send_midi, r3); }
-void cs_link_inject_turing(int deg) { cs.turing_reg[cs.turing_pos & 0x0Fu] = (int8_t)deg; cs.turing_init = 1; }
+CS_EXT6_SECT void cs_link_redraw_ui(void)
+{
+    if (cs.ui_mode != CS_UI_NORMAL && fw_ui_view == CS_VIEW_CODE) {
+        cs_draw_ui_leds();
+    } else if (cs.ui_mode == CS_UI_NORMAL && fw_ui_view == 0u) {
+        cs_clear_blink();
+        fw_ui_led_view = 0xFFu;
+        fw_view_leds(0u);
+    }
+}
+CS_EXT6_SECT void cs_link_output_note(int oct, int key, int send_midi, uint32_t r3) { cs_next_set_note(oct, key, send_midi, r3); }
+CS_EXT6_SECT void cs_link_inject_turing(int deg) { cs.turing_reg[cs.turing_pos & 0x0Fu] = (int8_t)deg; cs.turing_init = 1; }
+CS_EXT6_SECT void cs_link_stop_preview(void) { cs_stop_preview(); }
 #endif
 
 /* ---- 1. Stock BOUNCE + STOCH mutual-exclusion bypass ---- */
@@ -528,6 +555,10 @@ void cs_toggle_rec(void)
         ls_ui_on_rec_press();
         return;
     }
+    if (cs.ui_mode == CS_UI_CHORD_EDIT) {
+        ls_ce_on_rec_press();
+        return;
+    }
 #endif
 
     cs_next_toggle_rec();
@@ -547,32 +578,77 @@ CS_EXT_SECT void cs_on_func_press(void)
 
 CS_EXT_SECT void cs_on_close_modals(void)
 {
+    if (cs.ui_mode != CS_UI_NORMAL) {
 #ifdef WITH_LINK_SWARM
-    if (cs.ui_mode == CS_UI_LINK) cs.was_link = 1u;
+        cs.prev_ui = cs.ui_mode;
 #endif
-    if (cs.ui_mode != CS_UI_NORMAL) cs_exit(0);
+        cs_exit(0);
+    }
     fw_close_modals();
+}
+
+CS_EXT6_SECT uint32_t cs_on_func_play(void)
+{
+#ifdef WITH_LINK_SWARM
+    if ((fw_hw_btns & (FW_BTN_FUNC | FW_BTN_MEM)) == (FW_BTN_FUNC | FW_BTN_MEM)) {
+        uint8_t restore = cs.prev_ui;
+        cs.prev_ui        = 0u;
+        cs.came_from_func = 0u;
+        cs.func_used      = 1u;
+        fw_mem_btn(0, 1);
+        fw_btn_held &= (uint8_t)~FW_BTN_FUNC;
+        cs_led(0, 0x27u, 0);
+        fw_view_pop(0x13);
+        if (cs.ui_mode == CS_UI_NORMAL && restore != CS_UI_NORMAL)
+            cs_enter_ui(restore);
+        ls_toggle_enabled();
+        return 1u;
+    }
+#endif
+    return cs_next_func_play();
 }
 
 CS_EXT_SECT uint32_t cs_on_func_rec(void)
 {
 #ifdef WITH_LINK_SWARM
     if ((fw_hw_btns & (FW_BTN_FUNC | FW_BTN_MEM)) == (FW_BTN_FUNC | FW_BTN_MEM)) {
-        uint8_t was = cs.was_link;
-        cs.was_link = 0u;
+        uint8_t prev = cs.prev_ui;
+        cs.prev_ui = 0u;
         fw_btn_held &= (uint8_t)~FW_BTN_FUNC;
         cs_led(0, 0x27u, 0);
         fw_view_pop(0x13);
-        if (!was) cs_enter_ui(CS_UI_LINK);
+        if (prev == CS_UI_LINK) {
+            ls_ce_on_enter();
+            cs_enter_ui(CS_UI_CHORD_EDIT);
+        } else if (prev != CS_UI_CHORD_EDIT) {
+            cs_enter_ui(CS_UI_LINK);
+        }
         return 1u;
     }
 #endif
     return cs_next_func_rec();
 }
 
+CS_EXT6_SECT void cs_on_save_pat(uint32_t pat)
+{
+#ifdef WITH_LINK_SWARM
+    if (cs.prev_ui == CS_UI_CHORD_EDIT) {
+        cs.prev_ui    = 0u;
+        cs.reenter_ce = 1u;
+        ls_ce_save_to_slot(pat);
+        return;
+    }
+#endif
+    cs_next_save_pat(pat);
+}
+
 CS_EXT_SECT void cs_on_func_step(uint32_t mask)
 {
     if (cs.ui_mode != CS_UI_NORMAL) cs.func_used = 1;
+#ifdef WITH_LINK_SWARM
+    if (cs.ui_mode == CS_UI_CHORD_EDIT && ls_ce_on_func_step(mask))
+        return;
+#endif
     fw_func_step_btn(mask);
 }
 
@@ -583,7 +659,12 @@ CS_EXT_SECT void cs_view_led_update(uint32_t view)
     if (cs.ui_mode == CS_UI_NORMAL) {
         if (cur == 0u) {
 #ifdef WITH_LINK_SWARM
-            cs.was_link = 0u;
+            cs.prev_ui = 0u;
+            if (cs.reenter_ce) {
+                cs.reenter_ce = 0u;
+                cs_enter_ui(CS_UI_CHORD_EDIT);
+                return;
+            }
 #endif
             if (cs.mod_leds) {
                 cs.mod_leds    = 0;
@@ -595,7 +676,13 @@ CS_EXT_SECT void cs_view_led_update(uint32_t view)
         return;
     }
 
-    if (cur == 0x13u) { cs_clear_blink(); return; }
+    if (cur == 0x13u) {
+        cs_clear_blink();
+#ifdef WITH_LINK_SWARM
+        if (cs.ui_mode == CS_UI_CHORD_EDIT) ls_ce_draw_func_leds();
+#endif
+        return;
+    }
     if (cur == 0x14u) {
         cs_flush_if_chained();
         cs_clear_blink();
@@ -604,13 +691,18 @@ CS_EXT_SECT void cs_view_led_update(uint32_t view)
         return;
     }
     if (cur == CS_VIEW_CODE) {
-        if (cs.came_from_func) {
+        if (cs.came_from_func && (fw_btn_held & FW_BTN_FUNC) == 0u) {
             cs.came_from_func = 0;
+            if (!cs.func_used) {
 #ifdef WITH_LINK_SWARM
-            if (!cs.func_used && cs.ui_mode != CS_UI_LINK) { cs_exit(1); return; }
-#else
-            if (!cs.func_used) { cs_exit(1); return; }
+                if (cs.ui_mode == CS_UI_CHORD_EDIT && ls_ce_on_func_tap()) {
+                    cs_draw_ui_leds();
+                    return;
+                }
 #endif
+                cs_exit(1);
+                return;
+            }
             cs.func_used = 0;
         }
         cs.plock_leds = 0;
@@ -634,6 +726,10 @@ CS_EXT_SECT void cs_on_step_tap(uint32_t mask)
 #ifdef WITH_LINK_SWARM
     if (cs.ui_mode == CS_UI_LINK) {
         ls_ui_on_step_tap(mask);
+        return;
+    }
+    if (cs.ui_mode == CS_UI_CHORD_EDIT) {
+        ls_ce_on_step_tap(mask);
         return;
     }
 #endif
@@ -707,6 +803,15 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
             return;
         }
 
+#ifdef WITH_LINK_SWARM
+        if (cs.ui_mode == CS_UI_CHORD_EDIT) {
+            cs_catch_engage(id, val);
+            if (func_held) cs.func_used = 1;
+            ls_ce_on_knob(id, val);
+            return;
+        }
+#endif
+
         if (id == FW_PARAM_TIME)
             goto catch_filter;
 
@@ -718,7 +823,7 @@ void cs_knob_set_param(int id, uint32_t val, int send_cc)
             return;
         }
         if (id == FW_PARAM_LPG1) {
-            if (func_held && cs.ui_mode == CS_UI_NORMAL) {
+            if (func_held && cs.ui_mode == CS_UI_NORMAL && ls_is_enabled()) {
                 cs_catch_engage(id, val);
                 cs.mod_leds = 1;
                 ls_ui_on_live_depth(val);

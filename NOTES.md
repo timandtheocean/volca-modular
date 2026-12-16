@@ -88,7 +88,7 @@ ring = 1 V/oct pitch offset 0..+6 V.)
 
 ## Pattern memory & chaining
 * 16 patterns live in SRAM at `0x20008000` (`16 x 0x300 = 12 KiB`, header `"PTHD"`, footer `"PTFT"` at `+0x2FC`). Active editing buffer: `0x2000e0c4` (`0x300` B).
-* Unused tail `+0x2E0..+0x2FB` (`0x2000e3a4..0x2000e3bf`): `+0x2E0..+0x2EF` = `fw_step_cond[0..15]` (per-step prob / `A:B` cond, `0` = 100% always); `+0x2F0..+0x2F3` (`0x2000e3b4..0x2000e3b7`) = `custom_seq` mode (`0..15`), `mod1`, `mod2`, `flags`; `+0x2F4..+0x2FB` (`0x2000e3b8..0x2000e3bf`) = `link_swarm` (`rx`, `tx`, `mod1`, `mod2`, `target`, `depth`, `prog`, `flags`).
+* Unused tail `+0x2E0..+0x2FB` (`0x2000e3a4..0x2000e3bf`): `+0x2E0..+0x2EF` = `fw_step_cond[0..15]` (per-step prob / `A:B` cond, `0` = 100% always); `+0x2F0..+0x2F3` (`0x2000e3b4..0x2000e3b7`) = `custom_seq` mode (`0..15`), `mod1`, `mod2`, `flags`; `+0x2F4..+0x2FB` (`0x2000e3b8..0x2000e3bf`) = legacy/unused (Swarm config + 16 custom chord progressions now live globally in `SVDHEAD` `GLOB +0x3D10`, 656 B `"SW03"`).
 * Sub-step clock (`FUN_080137e8`): `0x2000d3b0` counts sub-ticks `0..fw_step_len-1` (`0x2000d400`, stock `72`), calling `FUN_08014230` at `0x08013b14` on every sub-tick (hooked by `custom_seq.c` for Ratchet / Bouncing Ball & Krell early gate). Live held step-strip touch mask is `*(uint16_t*)0x2000d222`.
 * `DAT_2000d372` = 16-bit chain mask (`0` = single pattern), `DAT_2000d401` = first slot in chain, `DAT_2000d374` = currently loaded slot, `DAT_2000d375` = pending slot (`0xFF` = none).
 * `DAT_2000d404` = dirty-pattern bitmask; persisted from `0x20008000` to flash sectors 2–3 at power-off by `FUN_0801e030`.
@@ -106,11 +106,15 @@ ring = 1 V/oct pitch offset 0..+6 V.)
 
 ## Patching
 * `tools/patch.py` compiles `patches/*.c` (arm-none-eabi-gcc, `patches/link.ld`) into the unused app tail
-  `0x0801E0A0-0x0801FFEF` (8,016 B) — and when `link_swarm` is included, also uses the reclaimed factory-test
-  app regions `0x08018120-0x0801933F` (4,640 B), `0x080193CC-0x08019B63` (1,944 B), and `0x08019B68-0x0801A1A3`
-  (1,596 B) with `bx lr; nop` stubbed at `0x08019B64` (keeping `0x08019340-0x080193CB` intact for bootloader
-  `FUN_08001518` and keeping `boot.bin` 100% byte-identical). Rewrites listed BL call sites (checking the
-  original target first), fixes the app checksum and writes `build/` (bins + WAV, decoded again for verification).
+  `0x0801E0A0-0x0801FFEF` (8,016 B) — and when `link_swarm` / `reverb` are included, also uses the reclaimed
+  factory-test / dead-code regions `PATCH2` (`0x08018120-0x0801933F`, 4,640 B), `PATCH3` (`0x080193CC-0x08019B63`,
+  1,944 B), `PATCH4` (`0x08019B68-0x0801A1A3`, 1,596 B), `PATCH5` (`0x08017504-0x080176BB`, 440 B),
+  `PATCH6` (`0x0801A1A4-0x0801A75B`, 1,464 B, dead stock-reverb double-float helpers), and `PATCH7`
+  (`0x0801BA9C-0x0801E02F`, 9,620 B, factory-test `.rodata` + factory Cypress PSoC flasher image with `0x08014C74`
+  redirected via `b.w 0x08014CB0` to normal `main`), with `bx lr; nop` stubbed at `0x08019B64` (keeping
+  `0x08019340-0x080193CB` intact for bootloader `FUN_08001518` and keeping `boot.bin` 100% byte-identical).
+  Rewrites listed BL call sites (checking the original target first), fixes the app checksum and writes `build/`
+  (bins + WAV, decoded again for verification).
 * Hardware LED mixer (`FUN_08001350`): layer 0 (solid) and layer 2 (blink) are XORed (`L0 ^ (phase & L2)`),
   allowing zero-CPU sequential anti-phase blinking (`MEMORY` L0=1/L2=1 vs `REC` L0=0/L2=1) in Mode 4.
 * Live debounced hardware button bitmask: `0x2000d16e` (`0x10` PLAY, `0x20` REC, `0x40` MEM, `0x80` FUNC).
@@ -123,4 +127,7 @@ ring = 1 V/oct pitch offset 0..+6 V.)
 - Stock 0xF8/0xFA TX sites are hooked to `ls_tx_rt` (drops them when clock-out is off). Thru runs in `ls_midi_rx_pop`.
 - CC 110-114 (`mo_cc`): Mod1, Mod2, FX decay, FX drive, FX preset.
 - Boot mode 8 (PLAY+REC, ADC test routine FUN_08017504) was removed; its 440 B form region PATCH5 (.text_ext4).
-- Mode Picker: LPG2/SPACE OUT edit Mod1/Mod2 directly without FUNC (like Step Edit).
+- Stock reverb double-float helpers (`0x0801A1A4..0x0801A75B`, 1,464 B, only called by replaced `FUN_08016652`) form PATCH6 (`.text_ext5`).
+- Dead factory-test `.rodata` + factory Cypress PSoC ISSP flasher image (`0x0801BA9C..0x0801E02F`, 9,620 B; boot mode 24/25 `0x08014C74` redirected to `main` via `b.w 0x08014CB0`) form PATCH7 (`.text_ext6`).
+- Global Swarm state + 16 editable 16-step chord progressions + per-step 4-bit durations (`ls_persist_t`, `"SW03"`, 656 B) persist in `SVDHEAD` `GLOB` sector at `+0x3D10..+0x3F9F` (hooks `0x08014CCA` -> `ls_glob_load`, `0x0801E048` & `0x0801567A` -> `ls_glob_save_prep`; committed on power-off whenever `fw_glob_dirty` `0x2000DE6A != 0`).
+- Mode Picker: LPG2/SPACE OUT edit Mod1/Mod2 directly without FUNC (like Step Edit); Chord Editor (`[FUNC]+[MEM]+[REC]` 2nd press) uses all 4 Catch-protected knobs (`TIME`/`LPG1`/`LPG2`/`SPACE OUT`) and `CC 116` toggles 4-Voice Poly MIDI Out.
